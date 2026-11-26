@@ -1,0 +1,37 @@
+name: "贡献新考题 (Propose New Benchmark Task)"
+description: "向 Sandbox 沙盒池提交一道高区分度、可自动验收的实战考题"
+title: "[New Task] <task_id>: <title>"
+labels: ["new-task", "sandbox"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        新考题将首先进入 **Sandbox 沙盒池**；当累计 >= 3 个模型、>= 3 位独立实测者且综合质量分 >= 4.0 时自动晋升 **Verified**。
+  - type: input
+    id: task_id
+    attributes:
+      label: "考题唯一 ID (Slug)"
+      placeholder: "t006-mini-cron-parser"
+    validations:
+      required: true
+  - type: textarea
+    id: task_yaml
+    attributes:
+      label: "task.yaml 配置"
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: prompt_md
+    attributes:
+      label: "标准化提示词 (prompt.md)"
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: tests_notes
+    attributes:
+      label: "自动化测试套件说明 (tests/)"
+      description: "说明 tests/ 覆盖的边界用例与预期执行命令"
+    validations:
+      required: true

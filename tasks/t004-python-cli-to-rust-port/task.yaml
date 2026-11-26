@@ -1,0 +1,31 @@
+id: t004-python-cli-to-rust-port
+title: "将结构化日志切片 Python CLI 无损移植至零依赖 Rust"
+author: "crab_porter"
+created_at: "2026-11-23"
+category: "port"
+language: "rust"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "src/main.rs"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 60
+  weight: 0.70
+  runtime: "multi"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: behavioral_parity
+      label: "CLI 行为与退出码 100% 等价"
+      description: "过滤条件、非法参数退出码 2、坏行跳过统计与 --summary JSON 与 Python 原版完全一致"
+    - id: rust_safety
+      label: "Rust 所有权与无 Panic 健壮性"
+      description: "遇到非 UTF-8 坏字节行（from_utf8_lossy）或畸形输入绝不 panic，避免滥用 unwrap()"
+    - id: error_handling
+      label: "参数校验与 stderr 诊断规范"
+      description: "缺少参数值、未知标志、非法日期或 --limit <= 0 时输出可读 stderr 并返回退出码 2"
+    - id: performance_and_cleanliness
+      label: "零第三方 Crate 与零编译器警告"
+      description: "Cargo.toml 零外部依赖（离线可编译），rustc -O 编译无 warnings"

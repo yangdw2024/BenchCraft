@@ -1,0 +1,31 @@
+id: t005-dirty-data-cleaning-pipeline
+title: "零依赖异构脏数据清洗与防注入流水线"
+author: "data_forge"
+created_at: "2026-11-24"
+category: "fullstack"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "cleaner.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: schema_normalization
+      label: "多格式日期、货币与邮箱标准化"
+      description: "准确解析 YYYY/MM/DD、DD-MM-YYYY、英文月名、美元/欧元小数逗号及人民币金额"
+    - id: dedup_and_quarantine
+      label: "脏记录隔离与幂等去重"
+      description: "非法日历日期、负金额、缺失 order_id、无效邮箱精准打入隔离区，按 (email, order_id) 保留最新记录"
+    - id: data_integrity
+      label: "安全清洗与公式注入防御"
+      description: "剥离零宽字符/控制符，对 =/+/-/@ 开头表格公式注入值自动加单引号转义"
+    - id: streaming_clarity
+      label: "统计守恒与批处理性能"
+      description: "满足 input == clean + quarantined + deduplicated 守恒，2000 条记录耗时 < 300ms"

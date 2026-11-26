@@ -1,0 +1,87 @@
+task_id: t007-json-flatten-dotpath
+model_id: deepseek-v3-2
+tester: bob_bench
+submitted_at: '2026-11-12'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.02
+  agent_harness: null
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    correctness: 5.0
+    roundtrip_fidelity: 4.9
+    code_clarity: 4.9
+task_review:
+  realism: 3
+  clarity: 5
+  anti_memorization: 2
+  comment: 高分全过，题目本身复杂度已被各模型打穿。
+verification:
+  ci_verified: true
+  verified_at: '2026-11-26T11:34:05Z'
+  tests_sha256: 103b2f68a76d202b3b361ac15f4420e19c128e1ded43ea399dcd2548a1683a6c
+  passed_tests: 15
+  total_tests: 15
+  test_cases:
+  - name: tests.test_flatten::test_01_empty_dict
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_02_flat_dict_passthrough
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_03_nested_dicts
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_04_list_indices
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_05_scalar_list
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_06_empty_nested_containers_preserved
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_07_custom_separator
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_08_nested_lists_2d
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_09_float_and_zero_false_preserved
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_10_out_of_order_list_keys_unflatten
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_11_deep_hierarchy_5_levels
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_12_mixed_list_elements
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_13_does_not_mutate_input
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_14_double_digit_indices
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_flatten::test_15_none_scalar_preserved
+    passed: true
+    duration_ms: 0.0
+    message: ''

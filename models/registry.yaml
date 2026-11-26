@@ -1,0 +1,89 @@
+is_demo_dataset: true
+models:
+  - id: claude-4-5-sonnet
+    name: "Claude 4.5 Sonnet"
+    provider: "Anthropic"
+    open_weights: false
+    research_preview: false
+    released: "2026-09"
+    est_cost_per_1m_tokens_usd: 9.0
+    api_available: true
+    brand_color: "#F59E0B"
+    monogram: "C"
+
+  - id: deepseek-v3-2
+    name: "DeepSeek-V3.2"
+    provider: "DeepSeek"
+    open_weights: true
+    research_preview: false
+    released: "2026-10"
+    est_cost_per_1m_tokens_usd: 0.55
+    api_available: true
+    brand_color: "#3B82F6"
+    monogram: "DS"
+
+  - id: gpt-5-2
+    name: "GPT-5.2"
+    provider: "OpenAI"
+    open_weights: false
+    research_preview: false
+    released: "2026-10"
+    est_cost_per_1m_tokens_usd: 11.2
+    api_available: true
+    brand_color: "#10B981"
+    monogram: "G5"
+
+  - id: gemini-2-5-pro
+    name: "Gemini 2.5 Pro"
+    provider: "Google"
+    open_weights: false
+    research_preview: false
+    released: "2026-08"
+    est_cost_per_1m_tokens_usd: 4.38
+    api_available: true
+    brand_color: "#6366F1"
+    monogram: "Gm"
+
+  - id: qwen3-coder-max
+    name: "Qwen3-Coder-Max"
+    provider: "Alibaba"
+    open_weights: true
+    research_preview: false
+    released: "2026-10"
+    est_cost_per_1m_tokens_usd: 1.1
+    api_available: true
+    brand_color: "#8B5CF6"
+    monogram: "Q3"
+
+  - id: glm-5
+    name: "GLM-5"
+    provider: "Zhipu AI"
+    open_weights: true
+    research_preview: false
+    released: "2026-09"
+    est_cost_per_1m_tokens_usd: 0.85
+    api_available: true
+    brand_color: "#14B8A6"
+    monogram: "Z"
+
+  - id: llama-4-maverick
+    name: "Llama 4 Maverick"
+    provider: "Meta"
+    open_weights: true
+    research_preview: false
+    released: "2026-07"
+    est_cost_per_1m_tokens_usd: null
+    api_available: false
+    brand_color: "#0EA5E9"
+    monogram: "L4"
+
+  - id: mistral-large-3-preview
+    name: "Mistral Large 3 Preview"
+    provider: "Mistral"
+    open_weights: false
+    research_preview: true
+    released: "2026-11"
+    est_cost_per_1m_tokens_usd: 3.6
+    api_available: true
+    brand_color: "#F43F5E"
+    monogram: "M"

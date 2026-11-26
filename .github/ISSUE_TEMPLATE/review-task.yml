@@ -1,0 +1,59 @@
+name: "补充考题质量评价 (Review Benchmark Task)"
+description: "对已有 BenchCraft 考题补充真实性、清晰度、防背题评分与社区短评"
+title: "[Task Review] <task_id>"
+labels: ["task-review", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交后机器人将自动校验字段并创建 PR，合入后同步更新「神题精选榜」评分与近 30 天社区动态。
+  - type: input
+    id: task_id
+    attributes:
+      label: "考题 ID (Task ID)"
+      placeholder: "t001-mini-markdown-zero-dep"
+    validations:
+      required: true
+  - type: dropdown
+    id: realism
+    attributes:
+      label: "真实性 (Realism, 1-5)"
+      options:
+        - "5"
+        - "4"
+        - "3"
+        - "2"
+        - "1"
+    validations:
+      required: true
+  - type: dropdown
+    id: clarity
+    attributes:
+      label: "清晰度 (Clarity, 1-5)"
+      options:
+        - "5"
+        - "4"
+        - "3"
+        - "2"
+        - "1"
+    validations:
+      required: true
+  - type: dropdown
+    id: anti_memorization
+    attributes:
+      label: "防背题 (Anti-Memorization, 1-5)"
+      options:
+        - "5"
+        - "4"
+        - "3"
+        - "2"
+        - "1"
+    validations:
+      required: true
+  - type: textarea
+    id: comment
+    attributes:
+      label: "评语 (Comment)"
+      placeholder: "简述该考题区分度亮点或提示词改进建议（不超过 500 字）"
+    validations:
+      required: true

@@ -1,0 +1,24 @@
+id: t001-mini-markdown-zero-dep
+title: "零依赖实现 GFM 子集 Markdown 解析器"
+author: "github_username"
+created_at: "2026-11-26"
+category: "core-algorithm"          # frontend-ui | bugfix | core-algorithm | port | fullstack
+language: "python"                  # python | typescript | rust | html-single
+tier: "sandbox"                     # sandbox | verified | core | saturated（由引擎定期提出晋升建议）
+
+# 自动化测试配置（占总分 70%）
+auto_test:
+  command: "pytest tests/ --json-report"
+  timeout_seconds: 30
+  weight: 0.70
+
+# 人工细则量表（占总分 30%，每项 0-5 分）
+rubric:
+  weight: 0.30
+  criteria:
+    - id: code_clarity
+      label: "代码结构与可读性"
+      description: "状态机/AST 分层清晰，无面条代码"
+    - id: edge_resilience
+      label: "极端边界容错"
+      description: "面对嵌套畸形语法不崩溃、不死循环"

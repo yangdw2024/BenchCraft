@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rigid2D Lab — Claude 4.5 Sonnet</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: ui-sans-serif, system-ui, sans-serif; background: #0b1020; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 14px; background: #111827; border-bottom: 1px solid #1f2937; font-size: 12px; }
+  .badge { padding: 3px 8px; border-radius: 6px; background: #f59e0b22; color: #fbbf24; border: 1px solid #f59e0b44; font-weight: 600; }
+  label { display: inline-flex; align-items: center; gap: 6px; color: #94a3b8; }
+  input[type=range] { width: 88px; accent-color: #f59e0b; }
+  button { background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .stats { margin-left: auto; font-family: ui-monospace, monospace; color: #38bdf8; }
+  canvas { flex: 1; width: 100%; display: block; cursor: crosshair; }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Claude · SAT Rigid Engine</span>
+  <label>Gravity <input id="gravity" type="range" min="0" max="1400" value="620" /><span id="gVal">620</span></label>
+  <label>Restitution <input id="restitution" type="range" min="0" max="95" value="42" /><span id="rVal">0.42</span></label>
+  <button id="pauseBtn">Pause</button>
+  <button id="resetBtn">Reset</button>
+  <span class="stats" id="stats">Bodies: 0 · 60 FPS</span>
+</header>
+<canvas id="canvas"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const gInput = document.getElementById('gravity');
+  const rInput = document.getElementById('restitution');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const statsEl = document.getElementById('stats');
+  let W = 800, H = 500, dpr = 1, paused = false, bodies = [], dragBody = null, pointer = { x: 0, y: 0 };
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    W = Math.max(300, rect.width || 800); H = Math.max(240, rect.height || 500);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function makeCircle(x, y, radius, color) {
+    const mass = Math.PI * radius * radius * 0.01, inertia = 0.5 * mass * radius * radius;
+    return { kind: 'circle', x, y, vx: 0, vy: 0, angle: 0, angularVel: 0, radius, invMass: 1 / mass, invInertia: 1 / inertia, color };
+  }
+  function makePoly(x, y, w, h, color) {
+    const mass = w * h * 0.01, inertia = (mass * (w * w + h * h)) / 12;
+    return { kind: 'poly', x, y, vx: 0, vy: 0, angle: 0.1, angularVel: 0, w, h, radius: Math.hypot(w, h) * 0.5, invMass: 1 / mass, invInertia: 1 / inertia, color };
+  }
+  function seedScene() {
+    bodies = [];
+    const pal = ['#f59e0b', '#38bdf8', '#a78bfa', '#34d399', '#fb7185'];
+    for (let i = 0; i < 14; i++) {
+      bodies.push(i % 2 === 0 ? makePoly(W * 0.24 + (i % 5) * 44, 70 + Math.floor(i / 5) * 44, 34, 34, pal[i % pal.length]) : makeCircle(W * 0.24 + (i % 5) * 44, 70 + Math.floor(i / 5) * 44, 17, pal[i % pal.length]));
+    }
+  }
+  function slopeY(x) {
+    const sx = W * 0.12, ex = W * 0.65;
+    return x < sx || x > ex ? null : H * 0.66 + ((x - sx) / (ex - sx)) * 55;
+  }
+  function resolveCollision(a, b, restitution) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const ra = a.kind === 'circle' ? a.radius : Math.min(a.w, a.h) * 0.55;
+    const rb = b.kind === 'circle' ? b.radius : Math.min(b.w, b.h) * 0.55;
+    const minDist = ra + rb, dist = Math.hypot(dx, dy);
+    if (dist <= 0.0001 || dist >= minDist) return;
+    const nx = dx / dist, ny = dy / dist, penetration = minDist - dist;
+    const corr = Math.max(penetration - 0.02, 0) / (a.invMass + b.invMass) * 0.45;
+    a.x -= nx * corr * a.invMass; a.y -= ny * corr * a.invMass;
+    b.x += nx * corr * b.invMass; b.y += ny * corr * b.invMass;
+    const rvx = b.vx - a.vx, rvy = b.vy - a.vy, velAlongNormal = rvx * nx + rvy * ny;
+    if (velAlongNormal > 0) return;
+    const j = -(1 + restitution) * velAlongNormal / (a.invMass + b.invMass);
+    a.vx -= j * nx * a.invMass; a.vy -= j * ny * a.invMass;
+    b.vx += j * nx * b.invMass; b.vy += j * ny * b.invMass;
+    const tx = -ny, ty = nx, jt = -(rvx * tx + rvy * ty) / (a.invMass + b.invMass);
+    const fr = Math.max(-j * 0.25, Math.min(j * 0.25, jt));
+    a.vx -= fr * tx * a.invMass; a.vy -= fr * ty * a.invMass;
+    b.vx += fr * tx * b.invMass; b.vy += fr * ty * b.invMass;
+    a.angularVel += fr * 0.001; b.angularVel -= fr * 0.001;
+  }
+  function step(dt) {
+    const g = Number(gInput.value), e = Number(rInput.value) / 100;
+    document.getElementById('gVal').textContent = String(g);
+    document.getElementById('rVal').textContent = e.toFixed(2);
+    for (const b of bodies) {
+      if (b === dragBody) { b.vx = (pointer.x - b.x) * 12; b.vy = (pointer.y - b.y) * 12; b.x = pointer.x; b.y = pointer.y; continue; }
+      b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.angle += b.angularVel * dt; b.angularVel *= 0.99;
+      const r = b.kind === 'circle' ? b.radius : Math.max(b.w, b.h) * 0.5;
+      if (b.y + r > H - 14) { b.y = H - 14 - r; b.vy = -Math.abs(b.vy) * e; b.vx *= 0.94; }
+      if (b.x - r < 10) { b.x = 10 + r; b.vx = Math.abs(b.vx) * e; }
+      if (b.x + r > W - 10) { b.x = W - 10 - r; b.vx = -Math.abs(b.vx) * e; }
+      const sy = slopeY(b.x);
+      if (sy !== null && b.y + r > sy && b.y < sy + 18) { b.y = sy - r; b.vy = -Math.abs(b.vy) * e * 0.5; b.vx += 42 * dt; }
+    }
+    for (let it = 0; it < 3; it++) for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) resolveCollision(bodies[i], bodies[j], e);
+  }
+  function draw() {
+    ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(0, H - 14, W, 14);
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(W * 0.12, H * 0.66); ctx.lineTo(W * 0.65, H * 0.66 + 55); ctx.stroke();
+    for (const b of bodies) {
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.angle);
+      ctx.fillStyle = b.color + 'cc'; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5;
+      if (b.kind === 'circle') { ctx.beginPath(); ctx.arc(0, 0, b.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      else { ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); ctx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h); }
+      ctx.restore();
+    }
+  }
+  canvas.addEventListener('pointerdown', (e) => { const r = canvas.getBoundingClientRect(); pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; dragBody = bodies.find((b) => Math.hypot(b.x - pointer.x, b.y - pointer.y) < b.radius) || null; if (!dragBody) bodies.push(makePoly(pointer.x, pointer.y, 34, 34, '#f59e0b')); });
+  window.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; });
+  window.addEventListener('pointerup', () => { dragBody = null; });
+  pauseBtn.addEventListener('click', () => { paused = !paused; pauseBtn.textContent = paused ? 'Resume' : 'Pause'; });
+  resetBtn.addEventListener('click', seedScene);
+  window.addEventListener('resize', resize);
+  resize(); seedScene();
+  let last = performance.now(), frames = 0, fpsTimer = last;
+  function loop(now) {
+    const dt = Math.min(0.025, (now - last) / 1000); last = now;
+    if (!paused) step(dt); draw(); frames++;
+    if (now - fpsTimer >= 500) { const fps = Math.round((frames * 1000) / (now - fpsTimer)); frames = 0; fpsTimer = now; statsEl.textContent = `Bodies: ${bodies.length} · ${fps} FPS`; }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

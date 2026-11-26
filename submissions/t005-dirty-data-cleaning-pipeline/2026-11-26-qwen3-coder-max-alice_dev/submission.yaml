@@ -1,0 +1,111 @@
+task_id: t005-dirty-data-cleaning-pipeline
+model_id: qwen3-coder-max
+tester: alice_dev
+submitted_at: '2026-11-26'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.04
+  agent_harness: null
+scores:
+  auto_pass_rate: 0.85
+  rubric_scores:
+    schema_normalization: 4.1
+    dedup_and_quarantine: 4.8
+    data_integrity: 2.4
+    streaming_clarity: 4.6
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 去重、孤立记录拦截和性能达标，但缺少欧元小数逗号支持及零宽/公式注入净化。
+verification:
+  ci_verified: true
+  verified_at: '2026-11-26T11:33:56Z'
+  tests_sha256: 57dbf8bfa0c9d18827578f6bdb626ce12b42e79e07b991d66073b10ed4e76fc4
+  passed_tests: 17
+  total_tests: 20
+  test_cases:
+  - name: tests.test_cleaner::test_01_empty_input
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_02_iso_date_passthrough
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_cleaner::test_03_slash_date_normalized
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_04_european_dd_mm_yyyy_normalized
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_05_month_name_date_normalized
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_06_iso_timestamp_extracts_date
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_07_invalid_calendar_date_quarantined
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_08_usd_currency_and_thousands_comma
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_09_eur_decimal_comma_parsed
+    passed: false
+    duration_ms: 0.0
+    message: assert 4520.0 == 45.2
+  - name: tests.test_cleaner::test_10_cny_currency_parsed
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_11_negative_and_nan_amounts_quarantined
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_12_email_lowercased_and_trimmed
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_13_invalid_email_quarantined
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_14_phone_normalized_and_optional
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_15_zero_width_and_control_chars_stripped
+    passed: false
+    duration_ms: 0.0
+    message: "AssertionError: assert '\\ufeffAl\\u200bice\\x00' == 'Alice'\n  \n \
+      \ - Alice\n  + \uFEFFAl​ice#x00\n  ? +  +   +"
+  - name: tests.test_cleaner::test_16_csv_formula_injection_neutralized
+    passed: false
+    duration_ms: 0.0
+    message: "assert False\n +  where False = <built-in method startswith of str object\
+      \ at 0x0000024DF1837AF0>(\"'\")\n +    where <built-in method startswith of\
+      \ str object at 0x0000024DF1837AF0> = \"=CMD|'/C calc'!A0\".startswith"
+  - name: tests.test_cleaner::test_17_missing_order_id_quarantined
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_18_deduplication_keeps_latest_updated_at
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_19_deterministic_sort_and_accounting_invariant
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cleaner::test_20_batch_2000_rows_performance
+    passed: true
+    duration_ms: 15.0
+    message: ''

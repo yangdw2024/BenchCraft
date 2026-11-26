@@ -1,0 +1,31 @@
+id: t001-mini-markdown-zero-dep
+title: "零依赖实现 GFM 子集 Markdown 解析器"
+author: "sarah_lab"
+created_at: "2026-11-20"
+category: "core-algorithm"
+language: "python"
+tier: "core"
+artifact_type: "code"
+artifact_entrypoint: "md_parser.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: code_clarity
+      label: "状态机分层与代码可读性"
+      description: "块级/行内解析分层清晰，零第三方依赖，结构简洁易维护"
+    - id: edge_resilience
+      label: "嵌套语法与畸形输入容错"
+      description: "面对多层嵌套引用/列表、转义反斜杠与未闭合代码块不崩溃"
+    - id: security_sanitization
+      label: "XSS 与危险协议清洗"
+      description: "彻底拦截 javascript:/data:/vbscript: 协议并对代码块 HTML 转义"
+    - id: linear_performance
+      label: "线性复杂度与 ReDoS 防护"
+      description: "杜绝灾难性正则回溯，万级字符畸形输入保持毫秒级线性响应"

@@ -1,0 +1,18 @@
+models:
+  - id: claude-4-5-sonnet
+    name: "Claude 4.5 Sonnet"
+    provider: "Anthropic"
+    open_weights: false
+    research_preview: false
+    released: "2026-09"
+    est_cost_per_1m_tokens_usd: 9.0
+    api_available: true
+
+  - id: deepseek-v3-2
+    name: "DeepSeek-V3.2"
+    provider: "DeepSeek"
+    open_weights: true
+    research_preview: false
+    released: "2026-10"
+    est_cost_per_1m_tokens_usd: 0.55
+    api_available: true

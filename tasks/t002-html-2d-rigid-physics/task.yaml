@@ -1,0 +1,31 @@
+id: t002-html-2d-rigid-physics
+title: "单文件 HTML 2D 刚体碰撞物理沙盒"
+author: "phys_k"
+created_at: "2026-11-21"
+category: "frontend-ui"
+language: "html-single"
+tier: "core"
+artifact_type: "html-single"
+artifact_entrypoint: "index.html"
+
+auto_test:
+  command: "node tests/verify_physics.mjs"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "node20"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: physics_stability
+      label: "多体堆叠与位置修正稳定性"
+      description: "具备 Baumgarte 穿透位置修正与多次冲量迭代，多刚体在斜坡/地面堆叠不穿模、不爆炸"
+    - id: collision_accuracy
+      label: "刚体形状与转动动力学"
+      description: "同时支持凸多边形与圆形碰撞、转动惯量与切向摩擦角速度耦合"
+    - id: ui_polish
+      label: "Canvas 高清渲染与交互控制"
+      description: "适配 devicePixelRatio、流畅鼠标拖拽抛掷，具备重力/弹性滑块、暂停、重置与 HUD"
+    - id: code_architecture
+      label: "零外部依赖与单文件整洁度"
+      description: "100% 原生 JS/Canvas 2D 实现，无外部 CDN/物理引擎，代码模块清晰"

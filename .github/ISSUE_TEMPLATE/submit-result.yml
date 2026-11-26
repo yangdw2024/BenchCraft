@@ -1,0 +1,48 @@
+name: "提交模型实测结果 (Submit Evaluation Result)"
+description: "零代码门槛提交模型在某道 BenchCraft 考题上的实测成绩与 Artifact 源码"
+title: "[Submission] <model_id> on <task_id>"
+labels: ["submission", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢为 BenchCraft 社区贡献实测样本！提交后 CI 机器人将自动在断网沙箱运行隐藏单测并锁定 `auto_pass_rate`。
+  - type: input
+    id: task_id
+    attributes:
+      label: "考题 ID (Task ID)"
+      placeholder: "t001-mini-markdown-zero-dep"
+    validations:
+      required: true
+  - type: input
+    id: model_id
+    attributes:
+      label: "模型 ID (Model ID，须存在于 models/registry.yaml)"
+      placeholder: "deepseek-v3-2"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: "执行赛道 (Execution Track)"
+      options:
+        - 1-shot
+        - multi-turn
+        - agentic
+    validations:
+      required: true
+  - type: textarea
+    id: submission_yaml
+    attributes:
+      label: "submission.yaml 内容"
+      description: "可通过 BenchCraft 前端「交卷 / 出题向导」一键生成并粘贴至此"
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: artifact_files
+    attributes:
+      label: "产物文件源码 / 仓库链接"
+      description: "请粘贴主产物源码（如 md_parser.py 或 index.html）或指向分支/Gist 的直链"
+    validations:
+      required: true

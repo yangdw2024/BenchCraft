@@ -1,0 +1,25 @@
+benchcraft/
+├── models/
+│   └── registry.yaml               # 模型元数据字典（厂商、开源状态、发布时间、API参考价）
+├── tasks/                          # 考题卡带库（官方 + 社区贡献）
+│   └── t001-mini-markdown-zero-dep/
+│       ├── task.yaml               # 题目元数据、生命周期状态、人工评分细则
+│       ├── prompt.md               # 标准化专业提示词（前端提供一键复制）
+│       ├── starter/                # 可选：初始代码骨架
+│       └── tests/                  # 自动化验收测试套件（CI 锁定只读，防作弊）
+├── submissions/                    # 社区实测交卷区（每人每测独立目录）
+│   └── t001-mini-markdown-zero-dep/
+│       └── 2026-11-26-claude-x-alice/
+│           ├── submission.yaml     # 模型成绩 + 执行模式 + 成本 + 对该题的公开打分
+│           └── artifact/           # 模型生成的完整源码或可运行单文件
+├── scripts/
+│   ├── verify_pr.py                # PR 准入校验（格式检查 + 沙箱跑单测 + 防篡改校验）
+│   └── ranking_engine.py           # 双榜评分引擎（输出网站直接消费的 JSON）
+├── web/                            # 纯静态榜单前端（Astro + Tailwind，托管至 GitHub Pages）
+│   └── src/data/
+│       └── leaderboard.json        # 由 ranking_engine.py 自动生成的聚合数据
+└── .github/
+    ├── ISSUE_TEMPLATE/             # 零代码门槛表单：提交新考题 / 提交实测结果
+    └── workflows/
+        ├── pr-verify.yml           # 每次 PR 自动触发判卷并评论打分
+        └── build-deploy.yml        # 合并主分支 + 每日定时重算双榜并部署 Pages

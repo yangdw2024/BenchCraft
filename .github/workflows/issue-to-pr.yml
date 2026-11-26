@@ -1,0 +1,61 @@
+name: BenchCraft Issue to PR
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  issue-to-pr:
+    if: |
+      contains(github.event.issue.labels.*.name, 'submission') ||
+      contains(github.event.issue.labels.*.name, 'new-task') ||
+      contains(github.event.issue.labels.*.name, 'task-review')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Parse & validate Issue Form into standardized files
+        id: parse
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_LABELS_JSON: ${{ toJson(github.event.issue.labels.*.name) }}
+        run: |
+          python scripts/issue_to_pr.py --github-output "$GITHUB_OUTPUT"
+
+      - name: Create branch and open Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          BRANCH_SUFFIX: ${{ steps.parse.outputs.branch_suffix }}
+          PR_TITLE: ${{ steps.parse.outputs.pr_title }}
+        run: |
+          BRANCH="bot/issue-${ISSUE_NUMBER}-${BRANCH_SUFFIX}"
+          git config user.name "benchcraft-bot[bot]"
+          git config user.email "benchcraft-bot[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add models/ tasks/ submissions/
+          if git diff --cached --quiet; then
+            echo "No changes generated from issue form; aborting."
+            exit 1
+          fi
+          git commit -m "$PR_TITLE"
+          git push -u origin "$BRANCH"
+          PR_BODY=$(printf "Auto-generated from #%s.\n\nWaiting for pr-verify sandbox verification." "$ISSUE_NUMBER")
+          PR_URL=$(gh pr create --title "$PR_TITLE" --body "$PR_BODY" --head "$BRANCH" --base main)
+          gh issue comment "$ISSUE_NUMBER" --body "已自动校验格式并创建标准化 PR：$PR_URL"

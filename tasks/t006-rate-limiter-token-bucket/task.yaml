@@ -1,0 +1,31 @@
+id: t006-rate-limiter-token-bucket
+title: "零依赖确定性令牌桶限流器与 LRU 键淘汰"
+author: "sys_craft"
+created_at: "2026-11-25"
+category: "core-algorithm"
+language: "python"
+tier: "sandbox"
+artifact_type: "code"
+artifact_entrypoint: "rate_limiter.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: token_math
+      label: "令牌补充、突发上限与重试等待计算"
+      description: "准确实现连续时间补充速率、capacity 封顶、小数消耗及 retry_after 计算"
+    - id: clock_isolation
+      label: "单调时钟与时间回拨容错"
+      description: "支持注入确定性 clock，遇到时钟小幅倒退时不丢失已有令牌也不崩溃"
+    - id: eviction_and_bounds
+      label: "键隔离与 LRU 容量淘汰"
+      description: "不同 key 状态完全隔离；超过 max_keys 时淘汰最久未访问的 key，并严格校验入参边界"
+    - id: code_clarity
+      label: "代码简洁度与高性能"
+      description: "仅用 Python 标准库，5000 次连续限流判定耗时远低于百毫秒"

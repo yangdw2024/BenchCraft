@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BenchCraft v1.0 — 社区众测驱动的开源实战模型评测平台</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            surface: '#FFFFFF',
+            subtle: '#F9FAFB',
+            borderline: '#E5E7EB',
+            ink: '#111827',
+            muted: '#6B7280',
+            accent: '#5B5BD6',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 基础字体与表格数字等宽对齐（Scientific Table Aesthetic） */
+    body {
+      background-color: #FFFFFF;
+      color: #111827;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 极简自定义复选框 */
+    .custom-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border: 1.5px solid #D1D5DB;
+      border-radius: 3.5px;
+      background-color: #FFFFFF;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      transition: all 0.12s ease;
+      flex-shrink: 0;
+    }
+    .custom-checkbox:checked {
+      background-color: #6366F1;
+      border-color: #6366F1;
+    }
+    .custom-checkbox:checked::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      box-shadow: inset 1em 1em #FFFFFF;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    /* 自定义滑块样式 */
+    input[type="range"].clean-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: #E5E7EB;
+      outline: none;
+    }
+    input[type="range"].clean-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #111827;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    /* 悬浮 Tooltip */
+    .tooltip-trigger {
+      position: relative;
+    }
+    .tooltip-box {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .tooltip-trigger:hover .tooltip-box,
+    .tooltip-trigger:focus-within .tooltip-box {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* 细腻滚动条 */
+    .thin-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #F9FAFB;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #D1D5DB;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #9CA3AF;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-[#111827]">
+
+  <!-- ==================== 顶部紧凑页眉 ==================== -->
+  <header class="border-b border-[#E5E7EB] bg-white">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 pt-5 pb-4">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <!-- 左侧：标题 + 徽章 + 副标题 -->
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- 方形深色极简标志 -->
+            <div class="w-7 h-7 rounded bg-[#111827] flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19h16"></path>
+                <path d="M7 15V9"></path>
+                <path d="M12 15V5"></path>
+                <path d="M17 15v-3"></path>
+              </svg>
+            </div>
+            <h1 class="text-xl sm:text-[24px] font-bold tracking-tight text-[#111827] leading-none">
+              BenchCraft v1.0
+            </h1>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F3F4F6] border border-[#E5E7EB] text-[11px] font-medium text-[#374151]">
+              <svg class="w-3 h-3 text-[#4B5563]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+              </svg>
+              GitHub-Native · Zero Cost
+            </span>
+            <!-- Updated Daily 悬浮提示 -->
+            <div class="tooltip-trigger inline-flex items-center">
+              <button type="button" class="text-xs font-medium text-[#6B21A8] border-b border-dotted border-[#9333EA] hover:text-[#4C1D95] cursor-help focus:outline-none">
+                Updated Daily
+              </button>
+              <div class="tooltip-box absolute left-0 top-6 z-40 w-72 p-3 rounded-lg bg-[#111827] text-white text-[11px] leading-relaxed shadow-lg">
+                <div class="font-semibold text-emerald-400 flex items-center gap-1.5 mb-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+                  GitHub Actions Cron · Active
+                </div>
+                <div class="font-mono text-gray-300">Last sync: 2026-11-26 02:00 UTC</div>
+                <div class="text-gray-400 mt-1">Workflow <span class="font-mono text-gray-200">#1482</span> · <span class="font-mono text-gray-200">ranking_engine.py</span> 已完成 100x Bootstrap 置信区间重算并发布至 Pages。</div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-2 text-[13px] text-[#6B7280] leading-relaxed max-w-2xl">
+            社区众测驱动的开源实战评测平台：通过 CI 沙箱验收与双边评分引擎，实时排行强模型与高区分度好题。
+          </p>
+        </div>
+
+        <!-- 右侧：紧凑更新摘要卡片 -->
+        <div class="lg:text-right shrink-0 border-l-2 lg:border-l-0 lg:border-r-0 border-[#E5E7EB] pl-3 lg:pl-0">
+          <div class="text-[10px] font-bold tracking-wider uppercase text-[#7E22CE]">NEW</div>
+          <div class="text-[13px] font-semibold text-[#111827] mt-0.5 tabular-nums">
+            近 30 天新增 18 份实测样本 · 4 道社区考题
+          </div>
+          <div class="text-[12px] text-[#6B7280] mt-0.5 truncate max-w-md lg:ml-auto">
+            DeepSeek-V3.2, Claude 4.5 Sonnet, T-004 Rust Port, 以及更多
+          </div>
+        </div>
+      </div>
+
+      <!-- 主导航 Tab 切换 -->
+      <nav class="mt-5 -mb-4 flex items-center gap-1 sm:gap-2 overflow-x-auto thin-scroll" aria-label="主导航">
+        <button id="nav-tab-models" onclick="switchTab('models')" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-[13px] font-semibold border-b-2 transition-colors flex items-center gap-1.5">
+          <span>模型天梯榜</span>
+          <span class="text-[11px] font-mono font-normal opacity-70 hidden sm:inline">Model Leaderboard</span>
+        </button>
+        <button id="nav-tab-tasks" onclick="switchTab('tasks')" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-[13px] font-semibold border-b-2 transition-colors flex items-center gap-1.5">
+          <span>神题精选榜</span>
+          <span class="text-[11px] font-mono font-normal opacity-70 hidden sm:inline">Task Benchmark Packs</span>
+        </button>
+        <button id="nav-tab-submit" onclick="switchTab('submit')" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-[13px] font-semibold border-b-2 transition-colors flex items-center gap-1.5">
+          <span>交卷 / 出题生成器</span>
+          <span class="text-[11px] font-mono font-normal opacity-70 hidden sm:inline">Submit &amp; Automation</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 主内容区域 ==================== -->
+  <main class="max-w-[1280px] mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ======================================================= -->
+    <!-- TAB 1: 模型天梯榜 (Model Leaderboard)                   -->
+    <!-- ======================================================= -->
+    <section id="panel-models" class="space-y-4">
+      <!-- 单行筛选控制栏 -->
+      <div class="flex flex-wrap items-center gap-2.5 text-[12.5px]">
+        <!-- 分段赛道切换器 -->
+        <div class="inline-flex rounded-md border border-[#E5E7EB] bg-[#F9FAFB] p-0.5" role="group" aria-label="测试赛道">
+          <button onclick="setTrack('1-shot')" data-track="1-shot" class="track-btn px-2.5 py-1.5 rounded text-xs font-medium transition-all">
+            1-shot 单轮直出
+          </button>
+          <button onclick="setTrack('multi-turn')" data-track="multi-turn" class="track-btn px-2.5 py-1.5 rounded text-xs font-medium transition-all">
+            Multi-turn 多轮
+          </button>
+          <button onclick="setTrack('agentic')" data-track="agentic" class="track-btn px-2.5 py-1.5 rounded text-xs font-medium transition-all">
+            Agentic 工具链
+          </button>
+        </div>
+
+        <!-- 考题类别下拉框 -->
+        <div class="relative inline-flex items-center">
+          <label for="category-select" class="sr-only">考题类别</label>
+          <select id="category-select" onchange="setCategory(this.value)" class="appearance-none bg-[#F9FAFB] hover:bg-[#F3F4F6] border border-[#E5E7EB] rounded-md pl-3 pr-8 py-1.5 text-xs font-medium text-[#111827] cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+            <option value="overall">Category: 全部认证题 (Overall)</option>
+            <option value="core-algorithm">Category: 核心算法</option>
+            <option value="frontend-ui">Category: 前端交互</option>
+            <option value="bugfix">Category: 工程修 Bug</option>
+            <option value="port">Category: 跨语言移植</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-[#6B7280] pointer-events-none absolute right-2.5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </div>
+
+        <!-- 开源权重分段切换 -->
+        <div class="inline-flex rounded-md border border-[#E5E7EB] bg-[#F9FAFB] p-0.5" role="group" aria-label="模型权重开放度">
+          <button onclick="setOpenness('all')" data-openness="all" class="openness-btn px-2.5 py-1.5 rounded text-xs font-medium transition-all">
+            All
+          </button>
+          <button onclick="setOpenness('open')" data-openness="open" class="openness-btn px-2.5 py-1.5 rounded text-xs font-medium transition-all">
+            Open weights
+          </button>
+        </div>
+
+        <!-- 两个现代复选框 -->
+        <label class="inline-flex items-center gap-2 px-1.5 py-1 cursor-pointer select-none text-xs font-medium text-[#374151] hover:text-[#111827]">
+          <input id="chk-hide-preview" type="checkbox" checked onchange="toggleHidePreview(this.checked)" class="custom-checkbox" />
+          <span>隐藏研究预览版 <span class="text-[#6B7280] font-normal hidden sm:inline">(Hide research previews)</span></span>
+        </label>
+
+        <label class="inline-flex items-center gap-2 px-1.5 py-1 cursor-pointer select-none text-xs font-medium text-[#374151] hover:text-[#111827]">
+          <input id="chk-hide-provisional" type="checkbox" onchange="toggleHideProvisional(this.checked)" class="custom-checkbox" />
+          <span>隐藏样本不足 <span class="text-[#6B7280] font-normal font-mono">(&lt;5题 Provisional)</span></span>
+        </label>
+
+        <!-- 右侧微提示 -->
+        <div class="ml-auto text-[11.5px] text-[#6B7280] hidden xl:flex items-center gap-1.5">
+          <span>点击任意模型行展开各题得分与产物代码</span>
+        </div>
+      </div>
+
+      <!-- 模型天梯数据表 -->
+      <div class="border border-[#E5E7EB] rounded-lg overflow-hidden bg-white">
+        <div class="overflow-x-auto thin-scroll">
+          <table class="w-full text-left border-collapse min-w-[860px]">
+            <thead>
+              <tr class="bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11.5px] font-semibold text-[#374151] select-none">
+                <th class="py-2.5 pl-4 pr-2 w-12 text-center cursor-pointer hover:text-[#111827]" onclick="sortModels('elo')">
+                  # <span class="sort-indicator text-[#9CA3AF] font-normal" data-col="elo">↕</span>
+                </th>
+                <th class="py-2.5 px-2 w-20 cursor-pointer hover:text-[#111827]" onclick="sortModels('rankMin')">
+                  <div class="inline-flex items-center gap-1 tooltip-trigger">
+                    <span>Range</span>
+                    <svg class="w-3.5 h-3.5 text-[#9CA3AF]" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+                    </svg>
+                    <div class="tooltip-box absolute left-0 top-6 z-30 w-56 p-2.5 rounded-md bg-[#111827] text-white text-[11px] font-normal leading-snug shadow-lg">
+                      基于 100 次考题 Bootstrap 重采样计算的 90% 置信排名区间，衡量排名波动稳定性。
+                    </div>
+                  </div>
+                </th>
+                <th class="py-2.5 px-3 w-[230px] cursor-pointer hover:text-[#111827]" onclick="sortModels('name')">
+                  Model <span class="sort-indicator text-[#9CA3AF] font-normal" data-col="name">↕</span>
+                </th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[#111827]" onclick="sortModels('elo')">
+                  Weighted Elo <span class="sort-indicator text-[#9CA3AF] font-normal" data-col="elo">↓</span>
+                </th>
+                <th class="py-2.5 px-3 w-24 text-right cursor-pointer hover:text-[#111827]" onclick="sortModels('samples')">
+                  Samples <span class="sort-indicator text-[#9CA3AF] font-normal" data-col="samples">↕</span>
+                </th>
+                <th class="py-2.5 px-3 w-28 text-right cursor-pointer hover:text-[#111827]" onclick="sortModels('released')">
+                  Released <span class="sort-indicator text-[#9CA3AF] font-normal" data-col="released">↕</span>
+                </th>
+                <th class="py-2.5 pl-3 pr-4 w-36 text-right cursor-pointer hover:text-[#111827]" onclick="sortModels('cost')">
+                  Avg Cost / Task <span class="sort-indicator text-[#9CA3AF] font-normal" data-col="cost">↕</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="models-tbody" class="divide-y divide-[#F3F4F6] text-[13px]">
+              <!-- 由 JavaScript 动态渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 底部注脚 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11.5px] text-[#6B7280] px-0.5">
+        <div>
+          <span class="font-mono">Weighted Elo</span> 仅统计 <span class="font-medium text-[#374151]">Core</span> 与 <span class="font-medium text-[#374151]">Verified</span> 认证池考题；跨题稀疏矩阵采用 Bradley-Terry 软胜率迭代求解，题目权重 = 质量分 × 区分度。
+        </div>
+        <div class="font-mono shrink-0" id="models-count-indicator">Showing 8 of 9 models</div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 2: 神题精选榜 (Task Benchmark Packs)                -->
+    <!-- ======================================================= -->
+    <section id="panel-tasks" class="hidden space-y-4">
+      <!-- 生命周期筛选栏 + 机制说明条 -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="task-tier-pills">
+          <!-- 动态生成带数量的 Tier Pills -->
+        </div>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#F9FAFB] border border-[#E5E7EB] text-[12px] text-[#4B5563]">
+          <svg class="w-4 h-4 text-indigo-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+          </svg>
+          <span>仅 <strong class="text-[#111827]">Core</strong> 与 <strong class="text-[#111827]">Verified</strong> 池考题计入模型总榜权重；均分 <span class="font-mono font-medium text-[#111827]">&gt;95%</span> 的考题将自动标记为 <strong class="text-[#991B1B]">Saturated</strong> 并移出计分。</span>
+        </div>
+      </div>
+
+      <!-- 神题精选数据表 -->
+      <div class="border border-[#E5E7EB] rounded-lg overflow-hidden bg-white">
+        <div class="overflow-x-auto thin-scroll">
+          <table class="w-full text-left border-collapse min-w-[900px]">
+            <thead>
+              <tr class="bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11.5px] font-semibold text-[#374151] select-none">
+                <th class="py-2.5 pl-4 pr-2 w-12 text-center">#</th>
+                <th class="py-2.5 px-2.5 w-32">Tier</th>
+                <th class="py-2.5 px-3">Task ID &amp; Benchmark Pack</th>
+                <th class="py-2.5 px-3 w-[270px] cursor-pointer hover:text-[#111827]" onclick="sortTasks('qualityScore')">
+                  Quality Score <span class="text-[#9CA3AF] font-normal">(0–5.0) ↕</span>
+                </th>
+                <th class="py-2.5 px-3 w-40 cursor-pointer hover:text-[#111827]" onclick="sortTasks('stdev')">
+                  Mean ± StdDev <span class="text-[#9CA3AF] font-normal">↕</span>
+                </th>
+                <th class="py-2.5 px-3 w-32 text-right cursor-pointer hover:text-[#111827]" onclick="sortTasks('modelsTested')">
+                  Models Tested <span class="text-[#9CA3AF] font-normal">↕</span>
+                </th>
+                <th class="py-2.5 pl-3 pr-4 w-40 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tasks-tbody" class="divide-y divide-[#F3F4F6] text-[13px]">
+              <!-- 由 JavaScript 动态渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 3: 交卷 / 出题生成器 (Submit & Automation)          -->
+    <!-- ======================================================= -->
+    <section id="panel-submit" class="hidden space-y-6">
+      <!-- 顶部：4 步零运维全自动 GitHub Actions 流水线图解 -->
+      <div class="border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-[14px] font-bold text-[#111827] flex items-center gap-2">
+              Zero-Touch GitHub Actions 全自动运维流水线
+              <span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-mono font-medium">$0 / month</span>
+            </h2>
+            <p class="text-[12px] text-[#6B7280] mt-0.5">无后端服务器、无自建数据库：所有交卷、验题、防篡改判卷与双榜重算均由 GitHub Actions 自动闭环执行。</p>
+          </div>
+          <span class="text-[11px] font-mono text-[#6B7280]">Git-as-a-Database Architecture</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 relative">
+          <!-- Step 1 -->
+          <div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 relative">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-5 h-5 rounded bg-[#111827] text-white text-[11px] font-mono font-bold flex items-center justify-center">1</span>
+              <span class="text-[10.5px] font-mono text-[#6B7280]">Issue Form / PR</span>
+            </div>
+            <div class="text-[13px] font-semibold text-[#111827]">表单提交 → 自动提 PR</div>
+            <p class="text-[11.5px] text-[#6B7280] mt-1 leading-relaxed">使用下方生成器或 GitHub Issue 表单提交 YAML，Bot 自动按一测一目录创建独立 PR，零合并冲突。</p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 relative">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-5 h-5 rounded bg-[#111827] text-white text-[11px] font-mono font-bold flex items-center justify-center">2</span>
+              <span class="text-[10.5px] font-mono text-indigo-600">pr-verify.yml</span>
+            </div>
+            <div class="text-[13px] font-semibold text-[#111827]">断网 Docker 沙箱判卷</div>
+            <p class="text-[11.5px] text-[#6B7280] mt-1 leading-relaxed">在 <code class="font-mono text-[10.5px] bg-[#F3F4F6] px-1 rounded">--network=none</code> 容器中执行隐藏单测，CI 自动覆写并锁定客观 <code class="font-mono text-[10.5px] bg-[#F3F4F6] px-1 rounded">auto_pass_rate</code>。</p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 relative">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-5 h-5 rounded bg-[#111827] text-white text-[11px] font-mono font-bold flex items-center justify-center">3</span>
+              <span class="text-[10.5px] font-mono text-emerald-700">Hash Lock</span>
+            </div>
+            <div class="text-[13px] font-semibold text-[#111827]">防作弊校验 &amp; 自动合并</div>
+            <p class="text-[11.5px] text-[#6B7280] mt-1 leading-relaxed">校验 <code class="font-mono text-[10.5px] bg-[#F3F4F6] px-1 rounded">tests/</code> 哈希未被篡改、字段合规后自动打标；管理员周度批量一键 Merge。</p>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="bg-white border border-[#E5E7EB] rounded-lg p-3.5 relative">
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-5 h-5 rounded bg-[#111827] text-white text-[11px] font-mono font-bold flex items-center justify-center">4</span>
+              <span class="text-[10.5px] font-mono text-purple-700">Cron Daily</span>
+            </div>
+            <div class="text-[13px] font-semibold text-[#111827]">双榜重算 &amp; Pages 发布</div>
+            <p class="text-[11.5px] text-[#6B7280] mt-1 leading-relaxed">每日凌晨执行 <code class="font-mono text-[10.5px] bg-[#F3F4F6] px-1 rounded">ranking_engine.py</code>，自动建议考题池升降级并发布静态榜单。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部：双栏实时 YAML 生成器 -->
+      <div class="border border-[#E5E7EB] rounded-lg bg-white overflow-hidden">
+        <!-- 生成器模式切换条 -->
+        <div class="px-4 sm:px-5 py-3 bg-[#F9FAFB] border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex rounded-md border border-[#E5E7EB] bg-white p-0.5">
+            <button id="gen-mode-sub" onclick="setGeneratorMode('submission')" class="gen-mode-btn px-3 py-1.5 rounded text-xs font-semibold transition-all">
+              提交模型实测成绩 (submission.yaml)
+            </button>
+            <button id="gen-mode-task" onclick="setGeneratorMode('task')" class="gen-mode-btn px-3 py-1.5 rounded text-xs font-semibold transition-all">
+              贡献新考题 (task.yaml)
+            </button>
+          </div>
+          <div class="text-[11.5px] text-[#6B7280]">左侧填表，右侧实时生成符合仓库 Schema 的标准配置文件</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E7EB]">
+          <!-- 左栏：表单输入 -->
+          <div class="lg:col-span-6 p-4 sm:p-5 space-y-4">
+            <!-- 模式 A: submission.yaml 表单 -->
+            <div id="form-submission" class="space-y-3.5 text-[12.5px]">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">选择考题 (Task ID)</label>
+                  <select id="sub-task" oninput="updateGeneratedYaml()" class="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs focus:outline-none focus:border-indigo-500">
+                    <!-- JS 填充 -->
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">测试模型 (Model ID)</label>
+                  <select id="sub-model" oninput="updateGeneratedYaml()" class="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs focus:outline-none focus:border-indigo-500">
+                    <!-- JS 填充 -->
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">测试者 GitHub ID</label>
+                  <input id="sub-tester" type="text" value="alice_dev" oninput="updateGeneratedYaml()" class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">执行赛道 (Mode)</label>
+                  <select id="sub-mode" onchange="updateGeneratedYaml()" class="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500">
+                    <option value="1-shot">1-shot</option>
+                    <option value="multi-turn">multi-turn</option>
+                    <option value="agentic">agentic</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">交互轮数 (Turns)</label>
+                  <input id="sub-turns" type="number" min="1" max="50" value="1" oninput="updateGeneratedYaml()" class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">单次估算 API 成本 (USD)</label>
+                  <input id="sub-cost" type="number" step="0.01" min="0" value="0.04" oninput="updateGeneratedYaml()" class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">Agent 框架 (仅 Agentic 填写)</label>
+                  <input id="sub-harness" type="text" placeholder="如 claude-code / cursor (可选)" oninput="updateGeneratedYaml()" class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500" />
+                </div>
+              </div>
+
+              <!-- 成绩与人工细则 -->
+              <div class="p-3 rounded-md bg-[#F9FAFB] border border-[#E5E7EB] space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11.5px] font-semibold text-[#111827]">实测成绩（CI 合并时自动覆写客观通过率）</span>
+                  <span id="sub-pass-display" class="font-mono text-xs font-semibold text-indigo-600">88%</span>
+                </div>
+                <input id="sub-pass" type="range" min="0" max="100" value="88" oninput="updateGeneratedYaml()" class="w-full clean-range" />
+
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <div class="flex justify-between text-[11px] text-[#4B5563] mb-1">
+                      <span>代码结构可读性 (0-5)</span>
+                      <span id="sub-clarity-val" class="font-mono font-semibold text-[#111827]">4.5</span>
+                    </div>
+                    <input id="sub-clarity" type="range" min="1" max="5" step="0.5" value="4.5" oninput="updateGeneratedYaml()" class="w-full clean-range" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] text-[#4B5563] mb-1">
+                      <span>极端边界容错 (0-5)</span>
+                      <span id="sub-edge-val" class="font-mono font-semibold text-[#111827]">4.0</span>
+                    </div>
+                    <input id="sub-edge" type="range" min="1" max="5" step="0.5" value="4.0" oninput="updateGeneratedYaml()" class="w-full clean-range" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 实测者反向给考题打分 -->
+              <div class="p-3 rounded-md bg-[#F9FAFB] border border-[#E5E7EB] space-y-2.5">
+                <div class="text-[11.5px] font-semibold text-[#111827]">顺手给这道考题打分（计入“神题精选榜”权重）</div>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div>
+                    <div class="flex justify-between text-[11px] text-[#4B5563] mb-1">
+                      <span>真实性</span>
+                      <span id="sub-rev-realism-val" class="font-mono font-semibold text-[#111827]">5</span>
+                    </div>
+                    <input id="sub-rev-realism" type="range" min="1" max="5" step="1" value="5" oninput="updateGeneratedYaml()" class="w-full clean-range" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] text-[#4B5563] mb-1">
+                      <span>清晰度</span>
+                      <span id="sub-rev-clarity-val" class="font-mono font-semibold text-[#111827]">4</span>
+                    </div>
+                    <input id="sub-rev-clarity" type="range" min="1" max="5" step="1" value="4" oninput="updateGeneratedYaml()" class="w-full clean-range" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] text-[#4B5563] mb-1">
+                      <span>防背题</span>
+                      <span id="sub-rev-anti-val" class="font-mono font-semibold text-[#111827]">5</span>
+                    </div>
+                    <input id="sub-rev-anti" type="range" min="1" max="5" step="1" value="5" oninput="updateGeneratedYaml()" class="w-full clean-range" />
+                  </div>
+                </div>
+                <input id="sub-comment" type="text" value="嵌套引用块与转义边界极具区分度，能瞬间筛出模型真实推理能力。" oninput="updateGeneratedYaml()" placeholder="一句话评价这道考题..." class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <!-- 模式 B: task.yaml 表单 -->
+            <div id="form-task" class="hidden space-y-3.5 text-[12.5px]">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">考题唯一 ID (Slug)</label>
+                  <input id="task-id" type="text" value="t007-mini-cron-parser" oninput="updateGeneratedYaml()" class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">出题人 GitHub ID</label>
+                  <input id="task-author" type="text" value="your_handle" oninput="updateGeneratedYaml()" class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">考题标题 (清晰、具体、带硬约束)</label>
+                <input id="task-title" type="text" value="零依赖实现带时区与夏令时支持的 Cron 表达式调度器" oninput="updateGeneratedYaml()" class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs focus:outline-none focus:border-indigo-500" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">考题分类 (Category)</label>
+                  <select id="task-category" onchange="updateGeneratedYaml()" class="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500">
+                    <option value="core-algorithm">core-algorithm</option>
+                    <option value="frontend-ui">frontend-ui</option>
+                    <option value="bugfix">bugfix</option>
+                    <option value="port">port</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">目标语言 (Language)</label>
+                  <select id="task-lang" onchange="updateGeneratedYaml()" class="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500">
+                    <option value="python">python</option>
+                    <option value="rust">rust</option>
+                    <option value="typescript">typescript</option>
+                    <option value="html-single">html-single</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">CI 自动化验收命令</label>
+                  <input id="task-cmd" type="text" value="pytest tests/ --json-report" oninput="updateGeneratedYaml()" class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">超时限制 (秒)</label>
+                  <input id="task-timeout" type="number" min="5" max="120" value="30" oninput="updateGeneratedYaml()" class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-indigo-500" />
+                </div>
+              </div>
+
+              <div class="p-3 rounded-md bg-[#F9FAFB] border border-[#E5E7EB] space-y-2">
+                <div class="flex justify-between text-[11.5px]">
+                  <span class="font-semibold text-[#111827]">自动化单测权重 vs 人工细则权重</span>
+                  <span id="task-weight-label" class="font-mono font-semibold text-indigo-600">70% Auto / 30% Rubric</span>
+                </div>
+                <input id="task-auto-weight" type="range" min="40" max="90" step="10" value="70" oninput="updateGeneratedYaml()" class="w-full clean-range" />
+              </div>
+
+              <div>
+                <label class="block text-[11.5px] font-semibold text-[#374151] mb-1">人工细则 1：考察维度说明</label>
+                <input id="task-rubric-1" type="text" value="闰年、月末 31 日与夏令时跳变边界无死循环" oninput="updateGeneratedYaml()" class="w-full bg-white border border-[#E5E7EB] rounded-md px-2.5 py-1.5 text-xs focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 右栏：实时 YAML 预览 + 复制 + 一键生成 Issue 链接 -->
+          <div class="lg:col-span-6 p-4 sm:p-5 bg-[#FAFAFA] flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-[#E5E7EB] text-[11px] font-mono text-[#374151] max-w-full overflow-hidden">
+                  <svg class="w-3.5 h-3.5 text-[#6B7280] shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M4.5 2A1.5 1.5 0 003 3.5v13A1.5 1.5 0 004.5 18h11a1.5 1.5 0 001.5-1.5V7.621a1.5 1.5 0 00-.44-1.06l-4.12-4.122A1.5 1.5 0 0011.378 2H4.5z" clip-rule="evenodd" />
+                  </svg>
+                  <span id="yaml-filepath" class="truncate">submissions/t001/submission.yaml</span>
+                </div>
+                <span class="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Schema Valid
+                </span>
+              </div>
+
+              <!-- 语法高亮 YAML 输出区 -->
+              <pre id="yaml-output" class="p-4 rounded-lg bg-[#111827] text-[#E5E7EB] font-mono text-[12px] leading-relaxed overflow-x-auto thin-scroll max-h-[410px] border border-[#1F2937]"></pre>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#E5E7EB]">
+              <button type="button" onclick="copyGeneratedYaml()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-semibold transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z" />
+                  <path d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.378 6H4.5z" />
+                </svg>
+                复制 YAML
+              </button>
+
+              <button type="button" onclick="openIssueLinkPreview()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-white hover:bg-[#F3F4F6] text-[#111827] border border-[#D1D5DB] text-xs font-semibold transition-colors">
+                <svg class="w-3.5 h-3.5 text-indigo-600" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 00-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75v-4a.75.75 0 011.5 0v4A2.25 2.25 0 0112.75 17h-8.5A2.25 2.25 0 012 14.75v-8.5A2.25 2.25 0 014.25 4h5a.75.75 0 010 1.5h-5z" clip-rule="evenodd" />
+                  <path fill-rule="evenodd" d="M6.194 12.753a.75.75 0 001.06.053L16.5 4.44v2.81a.75.75 0 001.5 0v-4.5a.75.75 0 00-.75-.75h-4.5a.75.75 0 000 1.5h2.553l-9.056 8.194a.75.75 0 00-.053 1.06z" clip-rule="evenodd" />
+                </svg>
+                一键生成 GitHub Issue 链接
+              </button>
+            </div>
+
+            <!-- 模拟 GitHub Issue 预填链接预览区 -->
+            <div id="issue-link-box" class="hidden p-3 rounded-md bg-indigo-50/70 border border-indigo-200 text-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-indigo-950">预填 GitHub Issue 提交通道（模拟预览）</span>
+                <button type="button" onclick="closeIssueLinkPreview()" class="text-indigo-600 hover:text-indigo-900 text-[11px] font-medium">收起</button>
+              </div>
+              <div id="issue-url-text" class="font-mono text-[11px] text-indigo-900 bg-white border border-indigo-100 rounded p-2 break-all max-h-24 overflow-y-auto thin-scroll"></div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="copyIssueUrl()" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">复制预填链接</button>
+                <span class="text-[11px] text-indigo-700">实际部署至仓库后点击即直达 GitHub Issue 自动创建 PR</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 考题详情 & 实测者交互打分模态框 ==================== -->
+  <div id="task-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/45 backdrop-blur-[1px]" onclick="if(event.target === this) closeTaskModal()">
+    <div class="bg-white border border-[#E5E7EB] rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-[#E5E7EB] bg-[#F9FAFB] flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="modal-tier-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold"></span>
+            <span id="modal-task-id" class="font-mono text-xs font-bold text-[#111827]"></span>
+            <span id="modal-task-lang" class="px-1.5 py-0.5 rounded bg-white border border-[#E5E7EB] font-mono text-[11px] text-[#4B5563]"></span>
+            <span id="modal-task-author" class="text-xs text-[#6B7280] font-mono"></span>
+          </div>
+          <h3 id="modal-task-title" class="text-[16px] font-bold text-[#111827] leading-snug"></h3>
+        </div>
+        <button type="button" onclick="closeTaskModal()" class="p-1.5 rounded-md text-[#6B7280] hover:text-[#111827] hover:bg-[#E5E7EB]/60 transition-colors shrink-0" aria-label="关闭窗口">
+          <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto thin-scroll space-y-5">
+        <!-- 1. 标准 prompt.md -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-[#111827] uppercase tracking-wide">Standard Prompt</span>
+              <span class="font-mono text-[11px] text-[#6B7280]">prompt.md</span>
+            </div>
+            <button type="button" onclick="copyModalPrompt()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-semibold transition-colors">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z" />
+                <path d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.378 6H4.5z" />
+              </svg>
+              一键复制标准 Prompt
+            </button>
+          </div>
+          <pre id="modal-prompt-text" class="p-3.5 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] font-mono text-[12px] text-[#1F2937] whitespace-pre-wrap leading-relaxed max-h-56 overflow-y-auto thin-scroll"></pre>
+        </div>
+
+        <!-- 2. CI 自动验收与评分细则 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-lg border border-[#E5E7EB] bg-white">
+            <div class="font-semibold text-[#111827] mb-1.5 flex items-center justify-between">
+              <span>CI 自动化验收测试</span>
+              <span class="font-mono text-indigo-600">权重 70%</span>
+            </div>
+            <code id="modal-ci-cmd" class="block font-mono text-[11px] bg-[#111827] text-emerald-400 px-2.5 py-2 rounded mb-2"></code>
+            <p id="modal-ci-desc" class="text-[11.5px] text-[#6B7280] leading-relaxed"></p>
+          </div>
+          <div class="p-3.5 rounded-lg border border-[#E5E7EB] bg-white">
+            <div class="font-semibold text-[#111827] mb-1.5 flex items-center justify-between">
+              <span>结构化人工量表 (Rubric)</span>
+              <span class="font-mono text-indigo-600">权重 30%</span>
+            </div>
+            <ul id="modal-rubric-list" class="space-y-1.5 text-[11.5px] text-[#4B5563]"></ul>
+          </div>
+        </div>
+
+        <!-- 3. 交互式“模拟实测者打分”面板 -->
+        <div class="p-4 rounded-lg border border-indigo-200 bg-indigo-50/40 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-[13px] font-bold text-[#111827]">模拟实测者公开打分（实时重算神题榜排序）</h4>
+              <p class="text-[11.5px] text-[#6B7280] mt-0.5">当前质量分 = <span class="font-mono">40% 区分度 (<span id="modal-disc-score"></span>) + 60% 实测者均分 (<span id="modal-tester-score"></span>)</span></p>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-[#6B7280]">预计新质量分</div>
+              <div id="modal-projected-score" class="font-mono text-lg font-bold text-indigo-700 tabular-nums leading-none mt-0.5">4.78</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-[#374151]">真实性 (Realism)</span>
+                <span id="rate-realism-val" class="font-mono font-bold text-[#111827]">4.5</span>
+              </div>
+              <input id="rate-realism" type="range" min="1" max="5" step="0.5" value="4.5" oninput="updateProjectedTaskScore()" class="w-full clean-range" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-[#374151]">清晰度 (Clarity)</span>
+                <span id="rate-clarity-val" class="font-mono font-bold text-[#111827]">4.5</span>
+              </div>
+              <input id="rate-clarity" type="range" min="1" max="5" step="0.5" value="4.5" oninput="updateProjectedTaskScore()" class="w-full clean-range" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-[#374151]">防背题 (Anti-Mem)</span>
+                <span id="rate-anti-val" class="font-mono font-bold text-[#111827]">5.0</span>
+              </div>
+              <input id="rate-anti" type="range" min="1" max="5" step="0.5" value="5.0" oninput="updateProjectedTaskScore()" class="w-full clean-range" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-indigo-200/70">
+            <span id="modal-tester-count-note" class="text-[11.5px] text-[#4B5563]"></span>
+            <button type="button" onclick="submitSimulatedRating()" class="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+              提交模拟评分并实时更新榜单
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 极简 Toast 提示容器 ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== 核心数据与交互逻辑 ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. 核心数据定义（与 ranking_engine.py 输出的 leaderboard.json 契约一致）
+     *************************************************************************/
+
+    const CATEGORY_LABELS = {
+      'overall': '全部认证题',
+      'core-algorithm': '核心算法',
+      'frontend-ui': '前端交互',
+      'bugfix': '工程修 Bug',
+      'port': '跨语言移植',
+    };
+
+    // 6 道精选考题（覆盖 Core / Verified / Sandbox / Saturated 四种生命周期）
+    const tasksData = [
+      {
+        id: 'T-001',
+        slug: 't001-mini-markdown-zero-dep',
+        title: '零依赖实现 GFM 子集 Markdown 解析器',
+        author: '@sarah_lab',
+        language: 'Python',
+        category: 'core-algorithm',
+        tier: 'core',
+        discrimination: 4.82,
+        testerRating: 4.75,
+        testerCount: 14,
+        qualityScore: 4.78,
+        meanScore: 68.4,
+        stdev: 21.5,
+        modelsTested: 9,
+        runs: 46,
+        ciCmd: 'pytest tests/test_gfm_edge_cases.py --json-report --timeout=30',
+        ciDesc: '包含 54 个隐藏边界测试：嵌套引用块、混合列表缩进、转义反斜杠、未闭合围栏代码块及反 XSS 链接清洗。',
+        rubric: [
+          '词法/块级状态机分层清晰，严禁引入任何第三方解析库',
+          '面对恶意构造的深度嵌套畸形输入不崩溃、不触发正则回溯卡死 (ReDoS)',
+        ],
+        prompt: `# BenchCraft Task T-001: Zero-Dependency GFM Markdown Parser
+
+## 硬性约束
+1. 仅使用 Python 3.11+ 标准库（禁止 pip 安装任何第三方包），单文件实现 \`md_parser.py\` 并导出 \`render_markdown(text: str) -> str\`。
+2. 必须支持以下 GFM 子集语法：
+   - ATX 标题 (H1-H6)、段落、硬换行、分割线
+   - 嵌套无序/有序列表（至少支持 3 层缩进）与嵌套引用块 (\`>\`)
+   - 围栏代码块（保留语言 class，内部 HTML 必须转义）与行内代码（支持多反引号定界）
+   - 粗体、斜体、删除线、GFM 表格（含列对齐）
+3. 安全与容错约束：
+   - 禁止输出 \`javascript:\` / \`data:\` 协议链接（替换为安全文本）
+   - 面对 10,000 字符未闭合星号或 50 层嵌套引号，处理耗时不得超过 100ms（杜绝灾难性正则回溯）。`
+      },
+      {
+        id: 'T-002',
+        slug: 't002-html-2d-rigid-physics',
+        title: '单文件 HTML 2D 刚体碰撞物理沙盒',
+        author: '@phys_k',
+        language: 'HTML/JS',
+        category: 'frontend-ui',
+        tier: 'core',
+        discrimination: 4.76,
+        testerRating: 4.58,
+        testerCount: 12,
+        qualityScore: 4.65,
+        meanScore: 61.2,
+        stdev: 24.1,
+        modelsTested: 9,
+        runs: 39,
+        ciCmd: 'node tests/verify_physics_headless.mjs --frames=600',
+        ciDesc: '通过无头浏览器注入点击与拖拽事件，验证动量守恒误差、堆叠静止稳定性（无抖动穿模）及 60fps 帧耗时。',
+        rubric: [
+          'SAT 分离轴碰撞检测与冲量解算准确，箱子堆叠不穿模、不爆炸',
+          'Canvas 自适应高清屏 (DPR)，交互手感与实时参数滑块清晰美观',
+        ],
+        prompt: `# BenchCraft Task T-002: Single-File 2D Rigid Body Physics Sandbox
+
+## 硬性约束
+1. 仅输出单个独立的 \`index.html\`，禁止引入 Matter.js / Box2D 等任何物理库，纯原生 Canvas 2D + JS 手写刚体引擎。
+2. 必须实现凸多边形与圆形的完整刚体动力学：重力、旋转惯量、SAT (Separating Axis Theorem) 碰撞检测、法向/切向摩擦冲量解算与位置穿透修正。
+3. 交互与稳定性要求：
+   - 点击画布生成随机多边形/圆形，支持鼠标拖拽抛掷与实时调节重力、弹性系数
+   - 至少 15 个刚体堆叠在底部斜坡上保持稳定静止，不得发生剧烈抖动或穿透边界
+   - 在 60fps 下支持高分屏 \`devicePixelRatio\` 清晰渲染。`
+      },
+      {
+        id: 'T-003',
+        slug: 't003-async-queue-deadlock-fix',
+        title: '微型异步任务队列并发死锁与内存泄漏修复',
+        author: '@async_zero',
+        language: 'Python/Rust',
+        category: 'bugfix',
+        tier: 'core',
+        discrimination: 4.88,
+        testerRating: 4.38,
+        testerCount: 11,
+        qualityScore: 4.58,
+        meanScore: 54.0,
+        stdev: 26.8,
+        modelsTested: 8,
+        runs: 35,
+        ciCmd: 'pytest tests/test_concurrency_stress.py -n auto --memlimit=128M',
+        ciDesc: '模拟 500 并发 worker 取消、优雅关机与重试风暴，校验 3 个隐蔽锁顺序死锁、任务句柄泄漏与零回归通过率。',
+        rubric: [
+          '精准定位跨 4 个文件的根因，禁止通过粗糙删除锁或加 sleep 掩盖竞态',
+          '不破坏原有公开 API 签名与已有的 22 个单元测试',
+        ],
+        prompt: `# BenchCraft Task T-003: Async Task Queue Deadlock & Leak Fix
+
+## 场景背景
+给定一个约 650 行的微型异步调度仓库（包含 \`scheduler.py\`, \`worker_pool.py\`, \`retry_policy.py\`, \`metrics.py\`）。线上高并发取消任务时出现偶发死锁，且持续运行 10 分钟后内存线性增长。
+
+## 修复要求
+1. 定位并修复以下三类根因，提交最小侵入式补丁：
+   - Bug A：Worker 异常退出时与优雅关机 \`drain()\` 存在双向锁反转死锁
+   - Bug B：被取消任务在重试队列的回调闭包持有循环引用导致内存泄漏
+   - Bug C：优先级队列在同分值任务并发入队时破坏 FIFO 语义
+2. 严禁修改 \`tests/\` 目录下任何文件，严禁使用 \`time.sleep\` 规避竞态。`
+      },
+      {
+        id: 'T-004',
+        slug: 't004-python-cli-to-rust-port',
+        title: '将小型 Python CLI 工具等价无损移植至 Rust',
+        author: '@crab_porter',
+        language: 'Rust',
+        category: 'port',
+        tier: 'verified',
+        discrimination: 4.46,
+        testerRating: 4.39,
+        testerCount: 8,
+        qualityScore: 4.42,
+        meanScore: 63.5,
+        stdev: 19.2,
+        modelsTested: 8,
+        runs: 29,
+        ciCmd: 'cargo test && python3 tests/differential_cli_check.py',
+        ciDesc: '对原版 Python CLI 与移植后的 Rust 二进制执行 80 组黑盒差分比对，逐字节校验 stdout、stderr 与退出码。',
+        rubric: [
+          '遵循地道的 Rust 错误处理与所有权惯用法，无滥用 unwrap() 导致 panic',
+          'CLI 参数解析、退出码、编码处理与原版 Python 行为 100% 字节级一致',
+        ],
+        prompt: `# BenchCraft Task T-004: Behavioral-Parity Python CLI -> Rust Port
+
+## 任务说明
+将仓库 \`starter/logslice.py\`（一个 480 行的结构化日志切片与聚合 CLI 工具）完整移植为 Rust Cargo 工程。
+
+## 验收硬标准
+1. 仅允许依赖 \`clap\` 与 \`serde_json\`（或纯标准库），编译不得出现任何 warnings。
+2. 对 80 组黑盒测试输入（含非 UTF-8 坏行、管道 EOF、非法日期区间、自定义退出码 2/3），stdout、stderr 关键字段及 exit code 必须与原版 Python 100% 一致。
+3. 吞吐性能需至少达到原版 Python 实现的 8 倍以上。`
+      },
+      {
+        id: 'T-005',
+        slug: 't005-kanban-undo-json-app',
+        title: '带本地撤销栈与 JSON 导入导出的极简看板应用',
+        author: '@ui_craft',
+        language: 'TypeScript',
+        category: 'frontend-ui',
+        tier: 'sandbox',
+        discrimination: 3.92,
+        testerRating: 4.30,
+        testerCount: 2, // 距离晋升 Verified 还差 1 位实测者
+        requiredTesters: 3,
+        qualityScore: 4.15,
+        meanScore: 74.2,
+        stdev: 15.8,
+        modelsTested: 4,
+        runs: 9,
+        ciCmd: 'npx playwright test tests/kanban_e2e.spec.ts',
+        ciDesc: '端到端测试跨列拖拽、Ctrl+Z/Cmd+Z 多步撤销重做栈、损坏 JSON 文件导入拦截与 localStorage 状态恢复。',
+        rubric: [
+          '不可变状态历史栈设计严谨，拖拽与编辑后撤销/重做不丢卡片顺序',
+          '面对缺失字段或恶意的导入 JSON 提供清晰错误提示且不破坏现有数据',
+        ],
+        prompt: `# BenchCraft Task T-005: Minimalist Kanban with Undo Stack & JSON I/O
+
+## 任务要求
+使用 TypeScript 实现一个零后端的极简任务看板应用：
+1. 支持列间拖拽排序、卡片增删改与优先级标签过滤。
+2. 实现至少 30 步的完整 Undo / Redo 历史栈（支持快捷键 \`Ctrl/Cmd+Z\` 与 \`Shift+Z\`）。
+3. 支持导出标准 JSON 备份及导入校验：若上传格式错误或缺少必填键的 JSON，必须回滚并给出可读报错，绝不清空当前看板。`
+      },
+      {
+        id: 'T-006',
+        slug: 't006-classic-canvas-snake',
+        title: '经典 Canvas 贪吃蛇游戏实现',
+        author: '@retro_dev',
+        language: 'HTML/JS',
+        category: 'frontend-ui',
+        tier: 'saturated',
+        discrimination: 0.42,
+        testerRating: 2.05,
+        testerCount: 19,
+        qualityScore: 1.40,
+        meanScore: 97.6,
+        stdev: 2.1,
+        modelsTested: 9,
+        runs: 51,
+        ciCmd: 'node tests/verify_snake_basic.mjs',
+        ciDesc: '基础方向键移动、吃食物增长、撞墙检测与重开逻辑检查。',
+        rubric: [
+          '基本玩法完整可运行',
+          '【自动退役说明】近半年发布模型平均分达 97.6%（标准差仅 2.1），属于高频训练语料背题，已失去区分度。',
+        ],
+        prompt: `# BenchCraft Task T-006 [ARCHIVED / SATURATED]
+
+使用 HTML5 Canvas 实现一个经典贪吃蛇小游戏，支持方向键控制、计分板、撞墙或撞到自身结束游戏及重新开始按钮。
+
+> 注：该考题已因均分 >95% 被 ranking_engine.py 自动标记为 Saturated 并移出模型总榜计分，仅作反面案例归档保留。`
+      }
+    ];
+
+    // 9 个多样化主流模型数据（每个赛道包含独立 Elo、CI、排名区间、样本数、成本及单题明细）
+    const modelsData = [
+      {
+        id: 'claude-4-5-sonnet',
+        name: 'Claude 4.5 Sonnet',
+        provider: 'Anthropic',
+        monogram: 'C',
+        color: '#F59E0B',
+        isDarkBar: false,
+        openWeights: false,
+        researchPreview: false,
+        provisional: false,
+        tasksCovered: 4,
+        released: 'Sep 2026',
+        releasedSort: 202609,
+        tracks: {
+          '1-shot':    { elo: 1168, ci: 12, rankRange: '1-2', rankMin: 1, samples: 44, cost: 0.38 },
+          'multi-turn':{ elo: 1184, ci: 11, rankRange: '1-2', rankMin: 1, samples: 36, cost: 0.92 },
+          'agentic':   { elo: 1206, ci: 10, rankRange: '1-1', rankMin: 1, samples: 52, cost: 1.85 },
+        },
+        categoryOffset: { 'overall': 0, 'core-algorithm': +4, 'frontend-ui': +12, 'bugfix': +8, 'port': -3 },
+        taskBreakdown: [
+          { taskId: 'T-001', title: '零依赖 GFM Markdown 解析器', autoPass: 94, rubric: 4.7, composite: 94.0, snippet: `def parse_block_quote(lines, idx):\n    # 显式栈追踪嵌套深度，避免正则灾难性回溯\n    depth_buf = []\n    while idx < len(lines) and lines[idx].lstrip().startswith('>'):\n        depth_buf.append(strip_quote_prefix(lines[idx]))\n        idx += 1\n    return BlockNode("blockquote", parse_blocks(depth_buf)), idx` },
+          { taskId: 'T-002', title: '单文件 2D 刚体碰撞物理沙盒', autoPass: 90, rubric: 4.8, composite: 91.8, snippet: `function resolveCollision(a, b, manifold) {\n  const rv = sub(b.vel, a.vel);\n  const velAlongNormal = dot(rv, manifold.normal);\n  if (velAlongNormal > 0) return;\n  const e = Math.min(a.restitution, b.restitution);\n  const j = -(1 + e) * velAlongNormal / (a.invMass + b.invMass);\n  applyImpulse(a, b, scale(manifold.normal, j));\n}` },
+          { taskId: 'T-003', title: '异步任务队列并发死锁修复', autoPass: 92, rubric: 4.6, composite: 92.0, snippet: `# 统一锁获取顺序：永远先 _state_lock 再 _queue_lock\nasync def drain(self) -> None:\n    async with self._state_lock:\n        self._draining = True\n        pending = list(self._active_tasks)\n    await asyncio.gather(*pending, return_exceptions=True)` },
+          { taskId: 'T-004', title: 'Python CLI 无损移植 Rust', autoPass: 88, rubric: 4.5, composite: 88.6, snippet: `fn slice_stream<R: BufRead, W: Write>(reader: R, mut out: W) -> Result<ExitCode, CliError> {\n    for raw_line in reader.split(b'\\n') {\n        let bytes = raw_line?;\n        let line = String::from_utf8_lossy(&bytes);\n        process_record(&line, &mut out)?;\n    }\n    Ok(ExitCode::SUCCESS)\n}` },
+        ]
+      },
+      {
+        id: 'deepseek-v3-2',
+        name: 'DeepSeek-V3.2',
+        provider: 'DeepSeek',
+        monogram: 'DS',
+        color: '#3B82F6',
+        isDarkBar: false,
+        openWeights: true,
+        researchPreview: false,
+        provisional: false,
+        tasksCovered: 4,
+        released: 'Nov 2026',
+        releasedSort: 202611,
+        tracks: {
+          '1-shot':    { elo: 1164, ci: 13, rankRange: '1-3', rankMin: 1, samples: 48, cost: 0.04 },
+          'multi-turn':{ elo: 1179, ci: 12, rankRange: '1-3', rankMin: 1, samples: 41, cost: 0.11 },
+          'agentic':   { elo: 1188, ci: 13, rankRange: '2-3', rankMin: 2, samples: 39, cost: 0.24 },
+        },
+        categoryOffset: { 'overall': 0, 'core-algorithm': +11, 'frontend-ui': -6, 'bugfix': +5, 'port': +9 },
+        taskBreakdown: [
+          { taskId: 'T-001', title: '零依赖 GFM Markdown 解析器', autoPass: 96, rubric: 4.6, composite: 94.8, snippet: `class Scanner:\n    __slots__ = ("src", "pos", "n")\n    def scan_code_span(self) -> str:\n        ticks = self._consume_run("\`")\n        # O(n) 线性扫描匹配相同长度反引号，杜绝回溯\n        end = self.src.find("\`" * ticks, self.pos)\n        return html_escape(self.src[self.pos:end].strip())` },
+          { taskId: 'T-002', title: '单文件 2D 刚体碰撞物理沙盒', autoPass: 82, rubric: 4.2, composite: 82.6, snippet: `// Positional correction (Baumgarte stabilization) 防止堆叠下陷\nconst percent = 0.4, slop = 0.01;\nconst corrMag = Math.max(penetration - slop, 0) / (a.invMass + b.invMass) * percent;\na.pos = sub(a.pos, scale(normal, corrMag * a.invMass));` },
+          { taskId: 'T-003', title: '异步任务队列并发死锁修复', autoPass: 89, rubric: 4.5, composite: 89.3, snippet: `# 使用 weakref.WeakMethod 打破重试闭包与 Worker 间的循环引用\ndef _schedule_retry(self, task_id: str, attempt: int):\n    cb = weakref.WeakMethod(self._enqueue_internal)\n    self._loop.call_later(backoff(attempt), lambda: cb() and cb()(task_id))` },
+          { taskId: 'T-004', title: 'Python CLI 无损移植 Rust', autoPass: 95, rubric: 4.7, composite: 94.7, snippet: `// 使用 memchr 快速切分行字节流，吞吐量达到原版 Python 的 16.4x\npub fn fast_filter(buf: &[u8], level: Level) -> io::Result<usize> {\n    let mut matched = 0;\n    for line in buf.split(|&b| b == b'\\n') { /* ... */ }\n    Ok(matched)\n}` },
+        ]
+      },
+      {
+        id: 'gpt-5-2',
+        name: 'GPT-5.2',
+        provider: 'OpenAI',
+        monogram: 'G5',
+        color: '#111827',
+        isDarkBar: true,
+        openWeights: false,
+        researchPreview: false,
+        provisional: false,
+        tasksCovered: 4,
+        released: 'Oct 2026',
+        releasedSort: 202610,
+        tracks: {
+          '1-shot':    { elo: 1159, ci: 12, rankRange: '1-4', rankMin: 1, samples: 41, cost: 0.45 },
+          'multi-turn':{ elo: 1181, ci: 11, rankRange: '1-3', rankMin: 1, samples: 38, cost: 1.15 },
+          'agentic':   { elo: 1196, ci: 11, rankRange: '1-2', rankMin: 1, samples: 45, cost: 2.30 },
+        },
+        categoryOffset: { 'overall': 0, 'core-algorithm': +6, 'frontend-ui': +2, 'bugfix': +10, 'port': +3 },
+        taskBreakdown: [
+          { taskId: 'T-001', title: '零依赖 GFM Markdown 解析器', autoPass: 93, rubric: 4.5, composite: 92.1, snippet: `SAFE_SCHEMES = frozenset({"http", "https", "mailto"})\ndef sanitize_url(url: str) -> str:\n    parsed = urllib.parse.urlsplit(url.strip())\n    return url if (not parsed.scheme or parsed.scheme.lower() in SAFE_SCHEMES) else ""` },
+          { taskId: 'T-002', title: '单文件 2D 刚体碰撞物理沙盒', autoPass: 86, rubric: 4.4, composite: 86.6, snippet: `// SAT 分离轴投影主循环\nfor (const axis of getAxes(polyA).concat(getAxes(polyB))) {\n  const [minA, maxA] = project(polyA, axis);\n  const [minB, maxB] = project(polyB, axis);\n  if (maxA < minB || maxB < minA) return null;\n}` },
+          { taskId: 'T-003', title: '异步任务队列并发死锁修复', autoPass: 95, rubric: 4.7, composite: 94.7, snippet: `# 通过单调递增序列号 (priority, seq_id, task) 严格保障同优先级 FIFO\nseq = next(self._counter)\nheapq.heappush(self._heap, (priority, seq, task))` },
+          { taskId: 'T-004', title: 'Python CLI 无损移植 Rust', autoPass: 87, rubric: 4.5, composite: 87.9, snippet: `#[derive(Parser)]\n#[command(name = "logslice", disable_version_flag = true)]\nstruct Args { #[arg(short, long)] since: Option<String>, ... }` },
+        ]
+      },
+      {
+        id: 'gemini-2-5-pro',
+        name: 'Gemini 2.5 Pro',
+        provider: 'Google',
+        monogram: 'Gm',
+        color: '#6366F1',
+        isDarkBar: false,
+        openWeights: false,
+        researchPreview: false,
+        provisional: false,
+        tasksCovered: 4,
+        released: 'Aug 2026',
+        releasedSort: 202608,
+        tracks: {
+          '1-shot':    { elo: 1149, ci: 14, rankRange: '2-5', rankMin: 2, samples: 37, cost: 0.18 },
+          'multi-turn':{ elo: 1162, ci: 13, rankRange: '3-5', rankMin: 3, samples: 33, cost: 0.44 },
+          'agentic':   { elo: 1171, ci: 14, rankRange: '3-5', rankMin: 3, samples: 31, cost: 0.89 },
+        },
+        categoryOffset: { 'overall': 0, 'core-algorithm': +3, 'frontend-ui': +9, 'bugfix': -2, 'port': +1 },
+        taskBreakdown: [
+          { taskId: 'T-001', title: '零依赖 GFM Markdown 解析器', autoPass: 89, rubric: 4.4, composite: 88.7, snippet: `def parse_gfm_table(lines, start):\n    aligns = parse_separator_row(lines[start + 1])\n    if not aligns: return None, start\n    rows = [split_cells(l) for l in take_table_rows(lines, start + 2)]` },
+          { taskId: 'T-002', title: '单文件 2D 刚体碰撞物理沙盒', autoPass: 91, rubric: 4.7, composite: 91.9, snippet: `// 自动监听 ResizeObserver 同步 DPR 缩放矩阵\nconst dpr = window.devicePixelRatio || 1;\ncanvas.width = rect.width * dpr;\nctx.setTransform(dpr, 0, 0, dpr, 0, 0);` },
+          { taskId: 'T-003', title: '异步任务队列并发死锁修复', autoPass: 82, rubric: 4.1, composite: 82.0, snippet: `# 将阻塞的 metrics 汇总移出临界区，降低锁持有时间\nwith self._lock:\n    snapshot = dict(self._counters)\nself._emit_metrics(snapshot)` },
+          { taskId: 'T-004', title: 'Python CLI 无损移植 Rust', autoPass: 84, rubric: 4.3, composite: 84.6, snippet: `match parse_iso_window(&args.window) {\n    Ok(range) => run_filter(range),\n    Err(e) => { eprintln!("error: {e}"); std::process::exit(2); }\n}` },
+        ]
+      },
+      {
+        id: 'qwen3-coder-max',
+        name: 'Qwen3-Coder-Max',
+        provider: 'Alibaba',
+        monogram: 'Q3',
+        color: '#8B5CF6',
+        isDarkBar: false,
+        openWeights: true,
+        researchPreview: false,
+        provisional: false,
+        tasksCovered: 4,
+        released: 'Oct 2026',
+        releasedSort: 202610,
+        tracks: {
+          '1-shot':    { elo: 1143, ci: 14, rankRange: '3-6', rankMin: 3, samples: 35, cost: 0.06 },
+          'multi-turn':{ elo: 1158, ci: 13, rankRange: '3-6', rankMin: 3, samples: 29, cost: 0.15 },
+          'agentic':   { elo: 1175, ci: 13, rankRange: '3-4', rankMin: 3, samples: 34, cost: 0.31 },
+        },
+        categoryOffset: { 'overall': 0, 'core-algorithm': +5, 'frontend-ui': -4, 'bugfix': +4, 'port': +10 },
+        taskBreakdown: [
+          { taskId: 'T-001', title: '零依赖 GFM Markdown 解析器', autoPass: 88, rubric: 4.3, composite: 87.4, snippet: `# 块级与行内两阶段解析器\nast = BlockParser(text).parse()\nreturn HtmlRenderer().render(ast)` },
+          { taskId: 'T-002', title: '单文件 2D 刚体碰撞物理沙盒', autoPass: 78, rubric: 4.0, composite: 78.6, snippet: `// 切向库仑摩擦冲量计算\nlet jt = -dot(rv, tangent) / invMassSum;\njt = clamp(jt, -j * mu, j * mu);` },
+          { taskId: 'T-003', title: '异步任务队列并发死锁修复', autoPass: 85, rubric: 4.3, composite: 85.3, snippet: `# 任务取消时立即清理索引字典，释放引用\nfinally:\n    self._inflight.pop(task.id, None)` },
+          { taskId: 'T-004', title: 'Python CLI 无损移植 Rust', autoPass: 93, rubric: 4.6, composite: 92.7, snippet: `// 完整覆盖边界退出码与无效 UTF-8 透传\nlet mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());` },
+        ]
+      },
+      {
+        id: 'glm-5',
+        name: 'GLM-5',
+        provider: 'Zhipu AI',
+        monogram: 'Z',
+        color: '#14B8A6',
+        isDarkBar: false,
+        openWeights: true,
+        researchPreview: false,
+        provisional: false,
+        tasksCovered: 4,
+        released: 'Sep 2026',
+        releasedSort: 202609,
+        tracks: {
+          '1-shot':    { elo: 1126, ci: 15, rankRange: '5-8', rankMin: 5, samples: 28, cost: 0.05 },
+          'multi-turn':{ elo: 1139, ci: 14, rankRange: '5-7', rankMin: 5, samples: 24, cost: 0.13 },
+          'agentic':   { elo: 1148, ci: 15, rankRange: '5-7', rankMin: 5, samples: 22, cost: 0.27 },
+        },
+        categoryOffset: { 'overall': 0, 'core-algorithm': +2, 'frontend-ui': +4, 'bugfix': -5, 'port': -2 },
+        taskBreakdown: [
+          { taskId: 'T-001', title: '零依赖 GFM Markdown 解析器', autoPass: 82, rubric: 4.1, composite: 82.0, snippet: `# 支持围栏代码块语言标记提取\nif line.startswith("\`\`\`"):\n    lang = line[3:].strip()` },
+          { taskId: 'T-002', title: '单文件 2D 刚体碰撞物理沙盒', autoPass: 80, rubric: 4.2, composite: 81.2, snippet: `// 多边形转动惯量近似计算\nbody.inertia = (body.mass * (w * w + h * h)) / 12;` },
+          { taskId: 'T-003', title: '异步任务队列并发死锁修复', autoPass: 71, rubric: 3.8, composite: 72.5, snippet: `async with asyncio.timeout(5.0):\n    await self._worker_done.wait()` },
+          { taskId: 'T-004', title: 'Python CLI 无损移植 Rust', autoPass: 79, rubric: 4.0, composite: 79.3, snippet: `fn parse_level(s: &str) -> Option<Level> { /* ... */ }` },
+        ]
+      },
+      {
+        id: 'llama-4-maverick',
+        name: 'Llama 4 Maverick',
+        provider: 'Meta',
+        monogram: 'L4',
+        color: '#0EA5E9',
+        isDarkBar: false,
+        openWeights: true,
+        researchPreview: false,
+        provisional: false,
+        tasksCovered: 4,
+        released: 'Jul 2026',
+        releasedSort: 202607,
+        tracks: {
+          '1-shot':    { elo: 1114, ci: 16, rankRange: '6-9', rankMin: 6, samples: 31, cost: null }, // Local / Self-host
+          'multi-turn':{ elo: 1125, ci: 15, rankRange: '6-8', rankMin: 6, samples: 26, cost: null },
+          'agentic':   { elo: 1131, ci: 16, rankRange: '6-8', rankMin: 6, samples: 19, cost: null },
+        },
+        categoryOffset: { 'overall': 0, 'core-algorithm': -3, 'frontend-ui': +1, 'bugfix': -6, 'port': +2 },
+        taskBreakdown: [
+          { taskId: 'T-001', title: '零依赖 GFM Markdown 解析器', autoPass: 76, rubric: 3.9, composite: 76.6, snippet: `# 行内样式解析（部分极端嵌套边界略过）\ntext = re.sub(r'\\*\\*([^*]+)\\*\\*', r'<strong>\\1</strong>', text)` },
+          { taskId: 'T-002', title: '单文件 2D 刚体碰撞物理沙盒', autoPass: 74, rubric: 4.0, composite: 75.8, snippet: `// 圆形与多边形混合碰撞检测\nconst closest = clampPointToPolygon(circle.pos, poly);` },
+          { taskId: 'T-003', title: '异步任务队列并发死锁修复', autoPass: 64, rubric: 3.5, composite: 65.8, snippet: `# 修复了队列关机通知，但未完全消除取消回调泄漏` },
+          { taskId: 'T-004', title: 'Python CLI 无损移植 Rust', autoPass: 75, rubric: 3.9, composite: 75.9, snippet: `// 基础参数解析与 JSON 过滤已通过 60/80 差分用例` },
+        ]
+      },
+      {
+        id: 'grok-4',
+        name: 'Grok 4',
+        provider: 'xAI',
+        monogram: 'X',
+        color: '#4B5563',
+        isDarkBar: true,
+        openWeights: false,
+        researchPreview: false,
+        provisional: true, // <5 题 Provisional，便于测试复选框筛选
+        tasksCovered: 3,
+        released: 'Aug 2026',
+        releasedSort: 202608,
+        tracks: {
+          '1-shot':    { elo: 1134, ci: 22, rankRange: '4-8', rankMin: 4, samples: 14, cost: 0.32 },
+          'multi-turn':{ elo: 1146, ci: 21, rankRange: '4-7', rankMin: 4, samples: 11, cost: 0.78 },
+          'agentic':   { elo: 1152, ci: 23, rankRange: '4-7', rankMin: 4, samples: 9,  cost: 1.45 },
+        },
+        categoryOffset: { 'overall': 0, 'core-algorithm': +7, 'frontend-ui': -8, 'bugfix': +3, 'port': 0 },
+        taskBreakdown: [
+          { taskId: 'T-001', title: '零依赖 GFM Markdown 解析器', autoPass: 87, rubric: 4.2, composite: 86.1, snippet: `# 手写递归下降块级解析器\ndef parse_document(src: str): ...` },
+          { taskId: 'T-002', title: '单文件 2D 刚体碰撞物理沙盒', autoPass: 72, rubric: 3.8, composite: 73.2, snippet: `// 基础冲量碰撞实现，高堆叠时偶发轻微抖动` },
+          { taskId: 'T-003', title: '异步任务队列并发死锁修复', autoPass: 84, rubric: 4.3, composite: 84.6, snippet: `# 通过重排锁顺序修复 drain 死锁` },
+        ]
+      },
+      {
+        id: 'mistral-large-3-preview',
+        name: 'Mistral Large 3 Preview',
+        provider: 'Mistral',
+        monogram: 'M',
+        color: '#F43F5E',
+        isDarkBar: false,
+        openWeights: false,
+        researchPreview: true, // 默认被“隐藏研究预览版”隐藏，取消勾选后立刻显示
+        provisional: false,
+        tasksCovered: 4,
+        released: 'Nov 2026',
+        releasedSort: 202611,
+        tracks: {
+          '1-shot':    { elo: 1153, ci: 16, rankRange: '2-5', rankMin: 2, samples: 19, cost: 0.21 },
+          'multi-turn':{ elo: 1166, ci: 15, rankRange: '2-5', rankMin: 2, samples: 16, cost: 0.52 },
+          'agentic':   { elo: 1169, ci: 16, rankRange: '3-5', rankMin: 3, samples: 15, cost: 1.04 },
+        },
+        categoryOffset: { 'overall': 0, 'core-algorithm': +1, 'frontend-ui': +5, 'bugfix': +2, 'port': +4 },
+        taskBreakdown: [
+          { taskId: 'T-001', title: '零依赖 GFM Markdown 解析器', autoPass: 90, rubric: 4.5, composite: 90.0, snippet: `# 清晰的状态机实现，边界安全校验完整` },
+          { taskId: 'T-002', title: '单文件 2D 刚体碰撞物理沙盒', autoPass: 87, rubric: 4.5, composite: 87.9, snippet: `// 简洁优雅的 2D SAT 与冲量解算` },
+          { taskId: 'T-003', title: '异步任务队列并发死锁修复', autoPass: 85, rubric: 4.4, composite: 85.9, snippet: `# 正确引入单调序号并释放取消任务闭包` },
+          { taskId: 'T-004', title: 'Python CLI 无损移植 Rust', autoPass: 89, rubric: 4.5, composite: 89.3, snippet: `// 74/80 差分用例一致，零编译器警告` },
+        ]
+      }
+    ];
+
+    /*************************************************************************
+     * 2. 全局交互状态管理
+     *************************************************************************/
+    const state = {
+      activeTab: 'models',          // 'models' | 'tasks' | 'submit'
+      track: '1-shot',              // '1-shot' | 'multi-turn' | 'agentic'
+      category: 'overall',          // 'overall' | 'core-algorithm' | 'frontend-ui' | 'bugfix' | 'port'
+      openness: 'all',              // 'all' | 'open'
+      hidePreview: true,
+      hideProvisional: false,
+      modelSort: { key: 'elo', dir: 'desc' },
+      expandedModels: new Set(),
+      expandedSnippets: new Set(),
+
+      taskTierFilter: 'all',        // 'all' | 'core' | 'verified' | 'sandbox' | 'saturated'
+      taskSort: { key: 'qualityScore', dir: 'desc' },
+      activeModalTaskId: null,
+
+      generatorMode: 'submission',  // 'submission' | 'task'
+      lastIssueUrl: '',
+    };
+
+    /*************************************************************************
+     * 3. 通用工具函数（剪贴板兼容 iframe + Toast 提示）
+     *************************************************************************/
+    function copyTextToClipboard(text, successMsg = '已复制到剪贴板') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast(successMsg, 'success');
+        } else {
+          showToast('复制失败，请手动选中复制', 'error');
+        }
+      } catch (err) {
+        console.error('Copy error:', err);
+        showToast('复制遇到环境限制，请手动复制', 'error');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const isSuccess = type === 'success';
+      toast.className = `pointer-events-auto flex items-center gap-2 px-3.5 py-2.5 rounded-lg shadow-lg text-xs font-medium border transition-all duration-200 ${
+        isSuccess
+          ? 'bg-[#111827] text-white border-[#374151]'
+          : 'bg-rose-50 text-rose-900 border-rose-200'
+      }`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${isSuccess ? 'bg-emerald-400' : 'bg-rose-500'} shrink-0"></span>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /*************************************************************************
+     * 4. Tab 切换逻辑
+     *************************************************************************/
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      ['models', 'tasks', 'submit'].forEach((id) => {
+        const panel = document.getElementById(`panel-${id}`);
+        const btn = document.getElementById(`nav-tab-${id}`);
+        const isActive = id === tabId;
+        panel.classList.toggle('hidden', !isActive);
+        if (isActive) {
+          btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2.5 text-[13px] font-semibold border-b-2 border-[#111827] text-[#111827] transition-colors flex items-center gap-1.5';
+        } else {
+          btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2.5 text-[13px] font-medium border-b-2 border-transparent text-[#6B7280] hover:text-[#111827] hover:border-[#D1D5DB] transition-colors flex items-center gap-1.5';
+        }
+      });
+
+      if (tabId === 'models') renderModelsTable();
+      if (tabId === 'tasks') renderTasksTable();
+      if (tabId === 'submit') updateGeneratedYaml();
+    }
+
+    /*************************************************************************
+     * 5. Tab 1: 模型天梯榜渲染、筛选、排序与行展开
+     *************************************************************************/
+    function setTrack(track) {
+      state.track = track;
+      document.querySelectorAll('.track-btn').forEach((btn) => {
+        const active = btn.dataset.track === track;
+        btn.className = active
+          ? 'track-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-white text-[#111827] shadow-sm border border-[#E5E7EB]/80 transition-all'
+          : 'track-btn px-2.5 py-1.5 rounded text-xs font-medium text-[#6B7280] hover:text-[#111827] transition-all';
+      });
+      renderModelsTable();
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      renderModelsTable();
+    }
+
+    function setOpenness(mode) {
+      state.openness = mode;
+      document.querySelectorAll('.openness-btn').forEach((btn) => {
+        const active = btn.dataset.openness === mode;
+        btn.className = active
+          ? 'openness-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-white text-[#111827] shadow-sm border border-[#E5E7EB]/80 transition-all'
+          : 'openness-btn px-2.5 py-1.5 rounded text-xs font-medium text-[#6B7280] hover:text-[#111827] transition-all';
+      });
+      renderModelsTable();
+    }
+
+    function toggleHidePreview(val) {
+      state.hidePreview = val;
+      renderModelsTable();
+    }
+
+    function toggleHideProvisional(val) {
+      state.hideProvisional = val;
+      renderModelsTable();
+    }
+
+    function sortModels(key) {
+      if (state.modelSort.key === key) {
+        state.modelSort.dir = state.modelSort.dir === 'desc' ? 'asc' : 'desc';
+      } else {
+        state.modelSort.key = key;
+        state.modelSort.dir = (key === 'name' || key === 'rankMin' || key === 'cost') ? 'asc' : 'desc';
+      }
+      renderModelsTable();
+    }
+
+    function toggleModelExpand(modelId) {
+      if (state.expandedModels.has(modelId)) {
+        state.expandedModels.delete(modelId);
+      } else {
+        state.expandedModels.add(modelId);
+      }
+      renderModelsTable();
+    }
+
+    function toggleSnippet(key, event) {
+      event.stopPropagation();
+      if (state.expandedSnippets.has(key)) {
+        state.expandedSnippets.delete(key);
+      } else {
+        state.expandedSnippets.add(key);
+      }
+      renderModelsTable();
+    }
+
+    function getComputedModelRows() {
+      const catFactor = state.category === 'overall' ? 1 : 0.32;
+      return modelsData
+        .filter((m) => {
+          if (state.openness === 'open' && !m.openWeights) return false;
+          if (state.hidePreview && m.researchPreview) return false;
+          if (state.hideProvisional && m.provisional) return false;
+          return true;
+        })
+        .map((m) => {
+          const t = m.tracks[state.track];
+          const offset = m.categoryOffset[state.category] || 0;
+          const computedElo = t.elo + offset;
+          const computedCi = state.category === 'overall' ? t.ci : t.ci + 5;
+          const computedSamples = Math.max(4, Math.round(t.samples * catFactor));
+          return {
+            ...m,
+            elo: computedElo,
+            ci: computedCi,
+            rankRange: t.rankRange,
+            rankMin: t.rankMin,
+            samples: computedSamples,
+            cost: t.cost,
+          };
+        });
+    }
+
+    function renderModelsTable() {
+      const tbody = document.getElementById('models-tbody');
+      const rows = getComputedModelRows();
+
+      // 排序逻辑
+      const { key, dir } = state.modelSort;
+      const mult = dir === 'asc' ? 1 : -1;
+      rows.sort((a, b) => {
+        if (key === 'name') return a.name.localeCompare(b.name) * mult;
+        if (key === 'released') return (a.releasedSort - b.releasedSort) * mult;
+        if (key === 'cost') {
+          const ca = a.cost === null ? (dir === 'asc' ? -1 : 999) : a.cost;
+          const cb = b.cost === null ? (dir === 'asc' ? -1 : 999) : b.cost;
+          return (ca - cb) * mult;
+        }
+        return ((a[key] || 0) - (b[key] || 0)) * mult;
+      });
+
+      // 更新表头排序指示符
+      document.querySelectorAll('.sort-indicator').forEach((el) => {
+        const col = el.dataset.col;
+        if (col === key) {
+          el.textContent = dir === 'desc' ? '↓' : '↑';
+          el.classList.add('text-[#111827]', 'font-bold');
+          el.classList.remove('text-[#9CA3AF]');
+        } else {
+          el.textContent = '↕';
+          el.classList.remove('text-[#111827]', 'font-bold');
+          el.classList.add('text-[#9CA3AF]');
+        }
+      });
+
+      document.getElementById('models-count-indicator').textContent =
+        `Showing ${rows.length} of ${modelsData.length} models · Track: ${state.track}`;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-xs text-[#6B7280]">
+              当前筛选条件下暂无符合要求的模型，请尝试放宽过滤条件。
+            </td>
+          </tr>`;
+        return;
+      }
+
+      // 动态 Elo 横条刻度范围（确保视觉区分度清晰，参考 Artificial Analysis）
+      const minScale = 1040;
+      const maxScale = 1230;
+      const span = maxScale - minScale;
+
+      let html = '';
+      rows.forEach((m, idx) => {
+        const rankNum = idx + 1;
+        const isExpanded = state.expandedModels.has(m.id);
+
+        // 计算柱状条与误差棒百分比位置
+        const barPct = Math.max(8, Math.min(96, ((m.elo - minScale) / span) * 100));
+        const ciLowPct = Math.max(2, ((m.elo - m.ci - minScale) / span) * 100);
+        const ciHighPct = Math.min(99, ((m.elo + m.ci - minScale) / span) * 100);
+
+        // 内外两段误差线（深色条内用白色细线，保证如黑条 Utopai X 般 100% 清晰可见）
+        const innerStrokeColor = m.isDarkBar ? '#FFFFFF' : '#374151';
+        const innerLeft = ciLowPct;
+        const innerWidth = Math.max(0, barPct - ciLowPct);
+        const outerLeft = barPct;
+        const outerWidth = Math.max(0, ciHighPct - barPct);
+
+        // 成本列格式化
+        const costHtml = m.cost === null
+          ? `<span class="text-[#9CA3AF] font-normal">Local / Self-host</span>`
+          : `<span class="font-mono font-medium text-[#111827]">$${m.cost.toFixed(2)}</span><span class="text-[#6B7280] text-[11.5px]"> / task</span>`;
+
+        // 徽章：开源权重 / Preview / Provisional
+        const openBadge = m.openWeights
+          ? `<span title="Open Weights 开源权重" class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-medium leading-none">Open</span>`
+          : '';
+        const previewBadge = m.researchPreview
+          ? `<span title="Research Preview 实验性预览版" class="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-medium leading-none">Preview</span>`
+          : '';
+        const provBadge = m.provisional
+          ? `<span title="样本不足 (<5 题)" class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-mono leading-none">Provisional</span>`
+          : '';
+
+        html += `
+          <tr onclick="toggleModelExpand('${m.id}')" class="cursor-pointer transition-colors ${isExpanded ? 'bg-[#F9FAFB]' : 'hover:bg-[#F9FAFB]/80'}">
+            <td class="py-3 pl-4 pr-2 text-center font-mono font-semibold text-[#111827] tabular-nums">
+              ${rankNum}
+            </td>
+            <td class="py-3 px-2 font-mono text-[12px] text-[#9CA3AF] tabular-nums">
+              ${m.rankRange}
+            </td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded text-[10px] font-mono font-bold text-white flex items-center justify-center shrink-0" style="background-color: ${m.color};">
+                  ${m.monogram}
+                </span>
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="font-semibold text-[#111827] truncate">${escapeHtml(m.name)}</span>
+                  ${openBadge}
+                  ${previewBadge}
+                  ${provBadge}
+                </div>
+                <svg class="w-3.5 h-3.5 text-[#9CA3AF] ml-auto shrink-0 transition-transform duration-150 ${isExpanded ? 'rotate-180 text-[#111827]' : ''}" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-3">
+                <!-- 横向 Elo 色条 + 精准误差棒 (Error Bar Whisker) -->
+                <div class="relative flex-1 h-[15px] bg-[#F3F4F6]/60 rounded-[2px] min-w-[140px]">
+                  <div class="absolute inset-y-0 left-0 rounded-[2px] transition-all duration-300" style="width: ${barPct}%; background-color: ${m.color}; opacity: 0.9;"></div>
+                  <!-- 左半误差棒（位于色条内部） -->
+                  <div class="absolute top-1/2 -translate-y-1/2 h-[1.5px]" style="left: ${innerLeft}%; width: ${innerWidth}%; background-color: ${innerStrokeColor};"></div>
+                  <div class="absolute top-1/2 -translate-y-1/2 w-[1.5px] h-[7px]" style="left: ${innerLeft}%; background-color: ${innerStrokeColor};"></div>
+                  <!-- 右半误差棒（位于色条外部） -->
+                  <div class="absolute top-1/2 -translate-y-1/2 h-[1.5px] bg-[#374151]" style="left: ${outerLeft}%; width: ${outerWidth}%;"></div>
+                  <div class="absolute top-1/2 -translate-y-1/2 w-[1.5px] h-[7px] bg-[#374151]" style="left: ${ciHighPct}%;"></div>
+                </div>
+                <!-- 等宽 Elo ±CI 数值 -->
+                <div class="w-[74px] shrink-0 text-right font-mono tabular-nums whitespace-nowrap">
+                  <span class="font-semibold text-[#111827]">${m.elo}</span>
+                  <span class="text-[11px] text-[#9CA3AF] ml-0.5">±${m.ci}</span>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-right font-mono tabular-nums text-[#111827]">
+              ${m.samples.toLocaleString()}
+            </td>
+            <td class="py-3 px-3 text-right font-mono tabular-nums text-[12px] text-[#374151]">
+              ${m.released}
+            </td>
+            <td class="py-3 pl-3 pr-4 text-right tabular-nums whitespace-nowrap">
+              ${costHtml}
+            </td>
+          </tr>
+        `;
+
+        // 如果该行处于展开状态，渲染内联各题明细面板
+        if (isExpanded) {
+          const valueLabel = m.cost === null
+            ? '自托管零 API 费'
+            : m.cost <= 0.08 ? '极高性价比 (Tier S)' : m.cost <= 0.25 ? '均衡性价比 (Tier A)' : '旗舰高预算';
+
+          const breakdownRows = m.taskBreakdown.map((tb) => {
+            const snipKey = `${m.id}__${tb.taskId}`;
+            const isSnipOpen = state.expandedSnippets.has(snipKey);
+            const passColor = tb.autoPass >= 90 ? 'bg-emerald-500' : tb.autoPass >= 80 ? 'bg-indigo-500' : 'bg-amber-500';
+            return `
+              <tr class="border-t border-[#E5E7EB]/70">
+                <td class="py-2 pl-3 pr-2 font-mono font-semibold text-xs text-[#111827]">${tb.taskId}</td>
+                <td class="py-2 px-2 text-xs text-[#374151]">${escapeHtml(tb.title)}</td>
+                <td class="py-2 px-2 w-40">
+                  <div class="flex items-center gap-2">
+                    <div class="w-20 h-1.5 bg-[#E5E7EB] rounded-full overflow-hidden">
+                      <div class="h-full ${passColor}" style="width: ${tb.autoPass}%"></div>
+                    </div>
+                    <span class="font-mono text-xs tabular-nums text-[#111827]">${tb.autoPass}%</span>
+                  </div>
+                </td>
+                <td class="py-2 px-2 font-mono text-xs tabular-nums text-[#374151]">${tb.rubric.toFixed(1)} / 5.0</td>
+                <td class="py-2 px-2 font-mono text-xs font-semibold tabular-nums text-[#111827]">${tb.composite.toFixed(1)}</td>
+                <td class="py-2 pl-2 pr-3 text-right">
+                  <button type="button" onclick="toggleSnippet('${snipKey}', event)" class="px-2 py-1 rounded border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-[11px] font-medium text-[#374151]">
+                    ${isSnipOpen ? '收起代码片段' : '查看产物代码片段'}
+                  </button>
+                </td>
+              </tr>
+              ${isSnipOpen ? `
+                <tr class="bg-[#111827]">
+                  <td colspan="6" class="p-3">
+                    <div class="flex items-center justify-between text-[11px] font-mono text-gray-400 mb-1.5">
+                      <span>submissions/${tb.taskId.toLowerCase()}/${m.id}/artifact/</span>
+                      <span class="text-emerald-400">CI Sandbox Verified ✓</span>
+                    </div>
+                    <pre class="font-mono text-[11.5px] text-gray-200 overflow-x-auto thin-scroll leading-relaxed">${escapeHtml(tb.snippet)}</pre>
+                  </td>
+                </tr>
+              ` : ''}
+            `;
+          }).join('');
+
+          html += `
+            <tr class="bg-[#F9FAFB]">
+              <td colspan="7" class="px-4 sm:px-6 py-4 border-t border-[#E5E7EB]">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <span class="font-bold text-[#111827]">${escapeHtml(m.name)} · 认证考题明细</span>
+                    <span class="px-2 py-0.5 rounded bg-white border border-[#E5E7EB] font-mono text-[11px] text-[#4B5563]">Provider: ${m.provider}</span>
+                    <span class="px-2 py-0.5 rounded bg-white border border-[#E5E7EB] font-mono text-[11px] text-[#4B5563]">覆盖认证题: ${m.tasksCovered} / 4</span>
+                    <span class="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-medium">性价比评估: ${valueLabel}</span>
+                  </div>
+                  <span class="text-[11px] font-mono text-[#6B7280]">Track: ${state.track} · Composite = 70% CI + 30% Rubric</span>
+                </div>
+                <div class="border border-[#E5E7EB] rounded-md bg-white overflow-hidden">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-[#F9FAFB] text-[11px] font-semibold text-[#6B7280]">
+                        <th class="py-1.5 pl-3 pr-2 w-20">Task</th>
+                        <th class="py-1.5 px-2">考题名称</th>
+                        <th class="py-1.5 px-2">CI 单测通过率</th>
+                        <th class="py-1.5 px-2">人工细则</th>
+                        <th class="py-1.5 px-2">综合分</th>
+                        <th class="py-1.5 pl-2 pr-3 text-right">产物抽检</th>
+                      </tr>
+                    </thead>
+                    <tbody>${breakdownRows}</tbody>
+                  </table>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    /*************************************************************************
+     * 6. Tab 2: 神题精选榜渲染、生命周期筛选、模态框与实时交互重算
+     *************************************************************************/
+    function setTaskTierFilter(tier) {
+      state.taskTierFilter = tier;
+      renderTasksTable();
+    }
+
+    function sortTasks(key) {
+      if (state.taskSort.key === key) {
+        state.taskSort.dir = state.taskSort.dir === 'desc' ? 'asc' : 'desc';
+      } else {
+        state.taskSort.key = key;
+        state.taskSort.dir = 'desc';
+      }
+      renderTasksTable();
+    }
+
+    function getTierMeta(tier) {
+      switch (tier) {
+        case 'core':
+          return { label: 'Core 镇站题', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200', bar: '#4F46E5' };
+        case 'verified':
+          return { label: 'Verified 认证题', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: '#10B981' };
+        case 'sandbox':
+          return { label: 'Sandbox 沙盒池', cls: 'bg-amber-50 text-amber-800 border-amber-200', bar: '#F59E0B' };
+        case 'saturated':
+          return { label: 'Saturated 已退役', cls: 'bg-rose-50 text-rose-700 border-rose-200', bar: '#E11D48' };
+        default:
+          return { label: tier, cls: 'bg-gray-100 text-gray-700 border-gray-200', bar: '#6B7280' };
+      }
+    }
+
+    function renderTaskTierPills() {
+      const counts = {
+        all: tasksData.length,
+        core: tasksData.filter(t => t.tier === 'core').length,
+        verified: tasksData.filter(t => t.tier === 'verified').length,
+        sandbox: tasksData.filter(t => t.tier === 'sandbox').length,
+        saturated: tasksData.filter(t => t.tier === 'saturated').length,
+      };
+      const items = [
+        { key: 'all', label: `全部 (${counts.all})` },
+        { key: 'core', label: `Core 镇站题 (${counts.core})` },
+        { key: 'verified', label: `Verified 认证题 (${counts.verified})` },
+        { key: 'sandbox', label: `Sandbox 沙盒池 (${counts.sandbox})` },
+        { key: 'saturated', label: `Saturated 已打穿退役 (${counts.saturated})` },
+      ];
+      const container = document.getElementById('task-tier-pills');
+      container.innerHTML = items.map(item => {
+        const active = state.taskTierFilter === item.key;
+        return `
+          <button type="button" onclick="setTaskTierFilter('${item.key}')" class="px-2.5 py-1.5 rounded-md text-xs font-medium border transition-all ${
+            active
+              ? 'bg-[#111827] text-white border-[#111827]'
+              : 'bg-white text-[#4B5563] border-[#E5E7EB] hover:bg-[#F9FAFB] hover:text-[#111827]'
+          }">
+            ${item.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTasksTable() {
+      renderTaskTierPills();
+      const tbody = document.getElementById('tasks-tbody');
+
+      const filtered = tasksData.filter(t => state.taskTierFilter === 'all' || t.tier === state.taskTierFilter);
+      const { key, dir } = state.taskSort;
+      const mult = dir === 'asc' ? 1 : -1;
+
+      filtered.sort((a, b) => ((a[key] || 0) - (b[key] || 0)) * mult);
+
+      tbody.innerHTML = filtered.map((t, idx) => {
+        const tm = getTierMeta(t.tier);
+        const qPct = Math.min(100, (t.qualityScore / 5.0) * 100);
+        const isSaturated = t.meanScore >= 95;
+        const isHighDisc = t.stdev >= 20 && !isSaturated;
+
+        // Sandbox 晋升进度条
+        let sandboxProgress = '';
+        if (t.tier === 'sandbox') {
+          const req = t.requiredTesters || 3;
+          const pct = Math.min(100, Math.round((t.testerCount / req) * 100));
+          sandboxProgress = `
+            <div class="mt-1.5 flex items-center gap-2 max-w-xs">
+              <div class="flex-1 h-1.5 bg-amber-100 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-500 transition-all" style="width: ${pct}%"></div>
+              </div>
+              <span class="font-mono text-[10.5px] text-amber-800 whitespace-nowrap">晋升 Verified 进度: ${t.testerCount}/${req} 实测者</span>
+            </div>
+          `;
+        }
+
+        const meanBadge = isSaturated
+          ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-medium">已饱和 &gt;95% · 零区分度</span>`
+          : isHighDisc
+            ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-medium">高区分度强题</span>`
+            : `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-[#F3F4F6] text-[#6B7280] text-[10px] font-medium">正常区分度</span>`;
+
+        return `
+          <tr class="hover:bg-[#F9FAFB]/80 transition-colors ${t.tier === 'saturated' ? 'opacity-75' : ''}">
+            <td class="py-3.5 pl-4 pr-2 text-center font-mono font-semibold text-[#111827] tabular-nums">
+              ${idx + 1}
+            </td>
+            <td class="py-3.5 px-2.5">
+              <span class="inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-semibold whitespace-nowrap ${tm.cls}">
+                ${tm.label}
+              </span>
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold text-[#111827]">${t.id}</span>
+                <span class="font-semibold text-[#111827]">${escapeHtml(t.title)}</span>
+              </div>
+              <div class="mt-1 flex flex-wrap items-center gap-2 text-[11.5px] text-[#6B7280]">
+                <span class="font-mono">${escapeHtml(t.author)}</span>
+                <span>·</span>
+                <span class="px-1.5 py-0.2 rounded bg-[#F3F4F6] font-mono text-[10.5px] text-[#374151]">${escapeHtml(t.language)}</span>
+                <span class="text-[11px]">${CATEGORY_LABELS[t.category] || t.category}</span>
+              </div>
+              ${sandboxProgress}
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="flex items-center gap-2.5">
+                <div class="flex-1 h-2 bg-[#F3F4F6] rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300" style="width: ${qPct}%; background-color: ${tm.bar};"></div>
+                </div>
+                <span class="font-mono font-bold text-[#111827] tabular-nums w-9 text-right">${t.qualityScore.toFixed(2)}</span>
+              </div>
+              <div class="mt-1 font-mono text-[10.5px] text-[#6B7280] tabular-nums">
+                区分度 ${t.discrimination.toFixed(2)} (40%) · 实测 ${t.testerRating.toFixed(2)} (60%)
+              </div>
+            </td>
+            <td class="py-3.5 px-3 tabular-nums">
+              <div class="font-mono text-[12.5px] font-semibold ${isSaturated ? 'text-rose-700' : 'text-[#111827]'}">
+                ${t.meanScore.toFixed(1)}% <span class="text-[#6B7280] font-normal">±${t.stdev.toFixed(1)}</span>
+              </div>
+              ${meanBadge}
+            </td>
+            <td class="py-3.5 px-3 text-right font-mono tabular-nums">
+              <div class="text-[12.5px] font-semibold text-[#111827]">${t.modelsTested} models</div>
+              <div class="text-[11px] text-[#6B7280]">${t.runs} runs · ${t.testerCount} 评</div>
+            </td>
+            <td class="py-3.5 pl-3 pr-4 text-right">
+              <button type="button" onclick="openTaskModal('${t.id}')" class="px-3 py-1.5 rounded-md border border-[#D1D5DB] bg-white hover:bg-[#111827] hover:text-white hover:border-[#111827] text-xs font-semibold text-[#111827] transition-colors whitespace-nowrap">
+                查看 Prompt &amp; 评分
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 打开考题详情 & 交互打分模态框
+    function openTaskModal(taskId) {
+      const task = tasksData.find(t => t.id === taskId);
+      if (!task) return;
+      state.activeModalTaskId = taskId;
+
+      const tm = getTierMeta(task.tier);
+      const badge = document.getElementById('modal-tier-badge');
+      badge.className = `px-2 py-0.5 rounded border text-[11px] font-semibold ${tm.cls}`;
+      badge.textContent = tm.label;
+
+      document.getElementById('modal-task-id').textContent = task.id;
+      document.getElementById('modal-task-lang').textContent = task.language;
+      document.getElementById('modal-task-author').textContent = `by ${task.author}`;
+      document.getElementById('modal-task-title').textContent = task.title;
+      document.getElementById('modal-prompt-text').textContent = task.prompt;
+      document.getElementById('modal-ci-cmd').textContent = task.ciCmd;
+      document.getElementById('modal-ci-desc').textContent = task.ciDesc;
+      document.getElementById('modal-rubric-list').innerHTML = task.rubric
+        .map(r => `<li class="flex items-start gap-1.5"><span class="text-indigo-500 mt-0.5">•</span><span>${escapeHtml(r)}</span></li>`)
+        .join('');
+
+      document.getElementById('modal-disc-score').textContent = task.discrimination.toFixed(2);
+      document.getElementById('modal-tester-score').textContent = task.testerRating.toFixed(2);
+      document.getElementById('modal-tester-count-note').textContent = `当前已有 ${task.testerCount} 位通过 CI 验收的实测者提交过评分`;
+
+      // 重置滑块默认值
+      document.getElementById('rate-realism').value = '4.5';
+      document.getElementById('rate-clarity').value = '4.5';
+      document.getElementById('rate-anti').value = '5.0';
+      updateProjectedTaskScore();
+
+      document.getElementById('task-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeTaskModal() {
+      document.getElementById('task-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      state.activeModalTaskId = null;
+    }
+
+    function copyModalPrompt() {
+      const task = tasksData.find(t => t.id === state.activeModalTaskId);
+      if (!task) return;
+      copyTextToClipboard(task.prompt, `已复制 ${task.id} 标准 Prompt 到剪贴板`);
+    }
+
+    // 实时预览提交评分后的新质量分
+    function updateProjectedTaskScore() {
+      const task = tasksData.find(t => t.id === state.activeModalTaskId);
+      if (!task) return;
+
+      const r1 = parseFloat(document.getElementById('rate-realism').value);
+      const r2 = parseFloat(document.getElementById('rate-clarity').value);
+      const r3 = parseFloat(document.getElementById('rate-anti').value);
+      document.getElementById('rate-realism-val').textContent = r1.toFixed(1);
+      document.getElementById('rate-clarity-val').textContent = r2.toFixed(1);
+      document.getElementById('rate-anti-val').textContent = r3.toFixed(1);
+
+      const userAvg = (r1 + r2 + r3) / 3;
+      const newTesterRating = ((task.testerRating * task.testerCount) + userAvg) / (task.testerCount + 1);
+      const projectedQuality = 0.40 * task.discrimination + 0.60 * newTesterRating;
+      document.getElementById('modal-projected-score').textContent = projectedQuality.toFixed(2);
+    }
+
+    // 提交模拟评分并实时重算神题榜排序
+    function submitSimulatedRating() {
+      const task = tasksData.find(t => t.id === state.activeModalTaskId);
+      if (!task) return;
+
+      const r1 = parseFloat(document.getElementById('rate-realism').value);
+      const r2 = parseFloat(document.getElementById('rate-clarity').value);
+      const r3 = parseFloat(document.getElementById('rate-anti').value);
+      const userAvg = (r1 + r2 + r3) / 3;
+
+      task.testerRating = Number((((task.testerRating * task.testerCount) + userAvg) / (task.testerCount + 1)).toFixed(2));
+      task.testerCount += 1;
+      task.qualityScore = Number((0.40 * task.discrimination + 0.60 * task.testerRating).toFixed(2));
+
+      let promoNote = '';
+      if (task.tier === 'sandbox' && task.testerCount >= (task.requiredTesters || 3) && task.qualityScore >= 4.0) {
+        task.tier = 'verified';
+        promoNote = '，且已满足门槛自动晋升为 Verified 认证题！';
+      }
+
+      // 更新模态框数字与后台表格
+      document.getElementById('modal-tester-score').textContent = task.testerRating.toFixed(2);
+      document.getElementById('modal-tester-count-note').textContent = `当前已有 ${task.testerCount} 位通过 CI 验收的实测者提交过评分`;
+      const tm = getTierMeta(task.tier);
+      const badge = document.getElementById('modal-tier-badge');
+      badge.className = `px-2 py-0.5 rounded border text-[11px] font-semibold ${tm.cls}`;
+      badge.textContent = tm.label;
+
+      updateProjectedTaskScore();
+      renderTasksTable();
+      showToast(`${task.id} 评分已生效：新质量分 ${task.qualityScore.toFixed(2)}${promoNote}`);
+    }
+
+    /*************************************************************************
+     * 7. Tab 3: 实时 YAML 生成器与 GitHub Issue 链接预览
+     *************************************************************************/
+    function initGeneratorSelects() {
+      const taskSel = document.getElementById('sub-task');
+      const modelSel = document.getElementById('sub-model');
+      taskSel.innerHTML = tasksData
+        .map(t => `<option value="${t.slug}">${t.id} · ${escapeHtml(t.title)}</option>`)
+        .join('');
+      modelSel.innerHTML = modelsData
+        .map(m => `<option value="${m.id}">${escapeHtml(m.name)} (${m.provider})</option>`)
+        .join('');
+    }
+
+    function setGeneratorMode(mode) {
+      state.generatorMode = mode;
+      const isSub = mode === 'submission';
+      document.getElementById('form-submission').classList.toggle('hidden', !isSub);
+      document.getElementById('form-task').classList.toggle('hidden', isSub);
+
+      const subBtn = document.getElementById('gen-mode-sub');
+      const taskBtn = document.getElementById('gen-mode-task');
+      subBtn.className = isSub
+        ? 'gen-mode-btn px-3 py-1.5 rounded text-xs font-semibold bg-[#111827] text-white transition-all'
+        : 'gen-mode-btn px-3 py-1.5 rounded text-xs font-medium text-[#6B7280] hover:text-[#111827] transition-all';
+      taskBtn.className = !isSub
+        ? 'gen-mode-btn px-3 py-1.5 rounded text-xs font-semibold bg-[#111827] text-white transition-all'
+        : 'gen-mode-btn px-3 py-1.5 rounded text-xs font-medium text-[#6B7280] hover:text-[#111827] transition-all';
+
+      closeIssueLinkPreview();
+      updateGeneratedYaml();
+    }
+
+    function buildRawYaml() {
+      const today = '2026-11-26';
+      if (state.generatorMode === 'submission') {
+        const taskSlug = document.getElementById('sub-task').value || 't001-mini-markdown-zero-dep';
+        const modelId = document.getElementById('sub-model').value || 'deepseek-v3-2';
+        const tester = (document.getElementById('sub-tester').value || 'anonymous').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        const mode = document.getElementById('sub-mode').value;
+        const turns = parseInt(document.getElementById('sub-turns').value, 10) || 1;
+        const cost = parseFloat(document.getElementById('sub-cost').value);
+        const harness = document.getElementById('sub-harness').value.trim();
+        const passPct = parseInt(document.getElementById('sub-pass').value, 10);
+        const clarity = parseFloat(document.getElementById('sub-clarity').value);
+        const edge = parseFloat(document.getElementById('sub-edge').value);
+        const revRealism = parseInt(document.getElementById('sub-rev-realism').value, 10);
+        const revClarity = parseInt(document.getElementById('sub-rev-clarity').value, 10);
+        const revAnti = parseInt(document.getElementById('sub-rev-anti').value, 10);
+        const comment = (document.getElementById('sub-comment').value || '').replace(/"/g, '\\"');
+
+        document.getElementById('sub-pass-display').textContent = `${passPct}%`;
+        document.getElementById('sub-clarity-val').textContent = clarity.toFixed(1);
+        document.getElementById('sub-edge-val').textContent = edge.toFixed(1);
+        document.getElementById('sub-rev-realism-val').textContent = revRealism;
+        document.getElementById('sub-rev-clarity-val').textContent = revClarity;
+        document.getElementById('sub-rev-anti-val').textContent = revAnti;
+
+        const filePath = `submissions/${taskSlug}/${today}-${modelId}-${tester}/submission.yaml`;
+        const yaml = `# Auto-generated by BenchCraft v1.0 Generator
+task_id: "${taskSlug}"
+model_id: "${modelId}"
+tester: "${tester}"
+submitted_at: "${today}"
+
+execution:
+  mode: "${mode}"
+  turns: ${turns}
+  est_cost_usd: ${Number.isFinite(cost) ? cost.toFixed(2) : '0.00'}
+  agent_harness: ${harness ? `"${harness}"` : 'null'}
+
+scores:
+  # CI 沙箱运行隐藏单测后将自动覆写锁定该字段
+  auto_pass_rate: ${(passPct / 100).toFixed(2)}
+  rubric_scores:
+    code_clarity: ${clarity.toFixed(1)}
+    edge_resilience: ${edge.toFixed(1)}
+
+task_review:
+  realism: ${revRealism}
+  clarity: ${revClarity}
+  anti_memorization: ${revAnti}
+  comment: "${comment}"`;
+        return { filePath, yaml, title: `[Submission] ${modelId} on ${taskSlug} (${mode})` };
+      } else {
+        const slug = (document.getElementById('task-id').value || 't007-new-task').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        const author = (document.getElementById('task-author').value || 'contributor').trim();
+        const title = (document.getElementById('task-title').value || '未命名考题').replace(/"/g, '\\"');
+        const category = document.getElementById('task-category').value;
+        const lang = document.getElementById('task-lang').value;
+        const cmd = (document.getElementById('task-cmd').value || 'pytest tests/').replace(/"/g, '\\"');
+        const timeout = parseInt(document.getElementById('task-timeout').value, 10) || 30;
+        const autoW = parseInt(document.getElementById('task-auto-weight').value, 10);
+        const rubricW = 100 - autoW;
+        const rubric1 = (document.getElementById('task-rubric-1').value || '').replace(/"/g, '\\"');
+
+        document.getElementById('task-weight-label').textContent = `${autoW}% Auto / ${rubricW}% Rubric`;
+
+        const filePath = `tasks/${slug}/task.yaml`;
+        const yaml = `# New Benchmark Pack Proposal (Starts in Sandbox Tier)
+id: "${slug}"
+title: "${title}"
+author: "${author}"
+created_at: "${today}"
+category: "${category}"
+language: "${lang}"
+tier: "sandbox"
+
+auto_test:
+  command: "${cmd}"
+  timeout_seconds: ${timeout}
+  weight: ${(autoW / 100).toFixed(2)}
+
+rubric:
+  weight: ${(rubricW / 100).toFixed(2)}
+  criteria:
+    - id: core_boundary
+      label: "核心边界与容错质量"
+      description: "${rubric1}"
+    - id: code_clarity
+      label: "工程结构与可维护性"
+      description: "模块化清晰，无冗余 hack 代码"`;
+        return { filePath, yaml, title: `[New Task] ${slug}: ${title}` };
+      }
+    }
+
+    // 轻量 YAML 语法着色
+    function highlightYaml(yamlStr) {
+      return yamlStr.split('\n').map(line => {
+        const escaped = escapeHtml(line);
+        if (/^\s*#/.test(line)) {
+          return `<span class="text-slate-500">${escaped}</span>`;
+        }
+        return escaped.replace(/^(\s*-?\s*)([a-zA-Z0-9_]+)(:)(.*)$/, (_, indent, key, colon, rest) => {
+          let valHtml = rest;
+          if (/^\s*&quot;.*&quot;$/.test(rest)) {
+            valHtml = `<span class="text-amber-300">${rest}</span>`;
+          } else if (/^\s*(null|true|false)$/.test(rest)) {
+            valHtml = `<span class="text-rose-400">${rest}</span>`;
+          } else if (/^\s*-?\d+(\.\d+)?$/.test(rest)) {
+            valHtml = `<span class="text-emerald-400">${rest}</span>`;
+          }
+          return `${indent}<span class="text-sky-300">${key}</span><span class="text-slate-400">${colon}</span>${valHtml}`;
+        });
+      }).join('\n');
+    }
+
+    function updateGeneratedYaml() {
+      const { filePath, yaml } = buildRawYaml();
+      document.getElementById('yaml-filepath').textContent = filePath;
+      document.getElementById('yaml-output').innerHTML = highlightYaml(yaml);
+    }
+
+    function copyGeneratedYaml() {
+      const { yaml } = buildRawYaml();
+      copyTextToClipboard(yaml, '已复制标准 YAML 配置到剪贴板');
+    }
+
+    function openIssueLinkPreview() {
+      const { yaml, title } = buildRawYaml();
+      const template = state.generatorMode === 'submission' ? 'submit_result.yml' : 'propose_task.yml';
+      const body = `\`\`\`yaml\n${yaml}\n\`\`\``;
+      const url = `https://github.com/benchcraft-org/benchcraft/issues/new?template=${encodeURIComponent(template)}&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      state.lastIssueUrl = url;
+      document.getElementById('issue-url-text').textContent = url;
+      document.getElementById('issue-link-box').classList.remove('hidden');
+    }
+
+    function closeIssueLinkPreview() {
+      document.getElementById('issue-link-box').classList.add('hidden');
+    }
+
+    function copyIssueUrl() {
+      if (!state.lastIssueUrl) return;
+      copyTextToClipboard(state.lastIssueUrl, '已复制预填 GitHub Issue 链接');
+    }
+
+    /*************************************************************************
+     * 8. 页面初始化与键盘快捷键
+     *************************************************************************/
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.activeModalTaskId) {
+        closeTaskModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initGeneratorSelects();
+      setTrack('1-shot');
+      setOpenness('all');
+      setGeneratorMode('submission');
+      switchTab('models');
+    });
+  </script>
+</body>
+</html>

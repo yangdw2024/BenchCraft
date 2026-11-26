@@ -1,0 +1,25 @@
+task_id: t001-mini-markdown-zero-dep
+model_id: deepseek-v3-2
+tester: "alice_dev"
+submitted_at: "2026-11-26"
+
+# 严格分赛道，绝不混排
+execution:
+  mode: "1-shot"                    # 1-shot | multi-turn | agentic
+  turns: 1
+  est_cost_usd: 0.04
+  agent_harness: null               # 如 "claude-code" / "cursor" / null
+
+# 成绩数据（auto_pass_rate 由 CI 强制覆写锁定，防篡改）
+scores:
+  auto_pass_rate: 0.86              # 0.0 ~ 1.0（通过 43/50 个隐藏单测）
+  rubric_scores:
+    code_clarity: 4.5
+    edge_resilience: 4.0
+
+# 实测者对这道题本身的评价（1-5 分，决定“神题榜”排名）
+task_review:
+  realism: 5                        # 贴近真实工程程度
+  clarity: 4                        # 提示词与要求是否无歧义
+  anti_memorization: 5              # 反背题/考真本事程度
+  comment: "嵌套引用块和转义字符的边界用例非常有区分度，好几个模型都在这里翻车。"
