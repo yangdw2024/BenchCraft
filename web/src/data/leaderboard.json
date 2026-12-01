@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "is_demo_dataset": false,
-  "generated_at": "2026-12-01T15:34:54Z",
-  "git_sha": "1967f24",
+  "generated_at": "2026-12-01T15:40:16Z",
+  "git_sha": "3ad4013",
   "summary": {
     "total_models": 3,
     "total_tasks": 12,
@@ -62,7 +62,7 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1169,
+          "elo": 1171,
           "elo_ci": 20,
           "rank_min": 1,
           "rank_max": 2,
@@ -73,7 +73,7 @@
           "is_pareto_frontier": true,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 94.3,
+            "core-algorithm": 98.2,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -138,9 +138,9 @@
               "task_title": "零依赖分布式协同文本 CRDT (RGA) 与乱序因果同步",
               "category": "core-algorithm",
               "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-              "auto_pass_rate": 0.9444,
+              "auto_pass_rate": 1.0,
               "rubric_avg": 4.7,
-              "composite": 94.31
+              "composite": 98.2
             },
             {
               "task_id": "t010-sql-mini-query-engine",
@@ -181,8 +181,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1126,
-          "elo_ci": 62,
+          "elo": 1124,
+          "elo_ci": 61,
           "rank_min": 1,
           "rank_max": 3,
           "samples": 10,
@@ -421,8 +421,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1166,
-          "elo_ci": 21,
+          "elo": 1175,
+          "elo_ci": 29,
           "rank_min": 1,
           "rank_max": 2,
           "samples": 3,
@@ -432,7 +432,7 @@
           "is_pareto_frontier": true,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 94.3,
+            "core-algorithm": 98.2,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -461,9 +461,9 @@
               "task_title": "零依赖分布式协同文本 CRDT (RGA) 与乱序因果同步",
               "category": "core-algorithm",
               "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-              "auto_pass_rate": 0.9444,
+              "auto_pass_rate": 1.0,
               "rubric_avg": 4.7,
-              "composite": 94.31
+              "composite": 98.2
             }
           ]
         },
@@ -477,8 +477,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1159,
-          "elo_ci": 65,
+          "elo": 1150,
+          "elo_ci": 56,
           "rank_min": 1,
           "rank_max": 2,
           "samples": 3,
@@ -649,7 +649,7 @@
           "is_pareto_frontier": true,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 94.3,
+            "core-algorithm": 98.2,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -783,7 +783,7 @@
           "is_pareto_frontier": false,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 94.3,
+            "core-algorithm": 98.2,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -908,7 +908,7 @@
           "is_pareto_frontier": true,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 94.3,
+            "core-algorithm": 98.2,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -1051,7 +1051,7 @@
           "is_pareto_frontier": true,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 94.3,
+            "core-algorithm": 98.2,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -1730,8 +1730,8 @@
       "samples": 3,
       "models_tested": 3,
       "tester_count": 1,
-      "mean_score": 69.4,
-      "stdev_score": 48.2,
+      "mean_score": 70.7,
+      "stdev_score": 49.3,
       "discrimination_score": 5.0,
       "tester_rating": 5.0,
       "quality_score": 5.0,
@@ -1845,8 +1845,8 @@
           "model_name": "Gemini 4 Hydrogen (Low)",
           "mode": "1-shot",
           "tester": "yangdw2024",
-          "auto_pass_rate": 0.9444,
-          "composite": 94.31
+          "auto_pass_rate": 1.0,
+          "composite": 98.2
         },
         {
           "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
@@ -3073,7 +3073,7 @@
           "model_id": "gemini-4-hydrogen-low",
           "model_name": "Gemini 4 Hydrogen (Low)",
           "mode": "1-shot",
-          "composite": 94.31,
+          "composite": 98.2,
           "submitted_at": "2026-12-01"
         },
         {
@@ -6142,7 +6142,7 @@
           {
             "name": "tests.test_rga_crdt::test_16_random_fuzz_convergence_5_replicas",
             "passed": true,
-            "duration_ms": 4.0,
+            "duration_ms": 3.0,
             "message": ""
           },
           {
@@ -6154,7 +6154,7 @@
           {
             "name": "tests.test_rga_crdt::test_18_performance_1000_ops",
             "passed": true,
-            "duration_ms": 77.0,
+            "duration_ms": 72.0,
             "message": ""
           }
         ]
@@ -6174,14 +6174,14 @@
           "rga_crdt.py"
         ],
         "public_base_path": "artifacts/t009-crdt-text-rga-sync/2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-        "auto_pass_rate": 0.9444,
+        "auto_pass_rate": 1.0,
         "rubric_scores": {
           "convergence_and_order": 4.7,
           "causal_buffering": 4.7,
           "tombstone_and_index": 4.7,
           "code_clarity": 4.7
         },
-        "composite": 94.31,
+        "composite": 98.2,
         "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 17/18 tests (94.4%) in Linux Docker --network=none sandbox.",
         "eval_metadata": {
           "exact_model_id": "gemini-4-hydrogen-low",
@@ -6196,7 +6196,7 @@
           {
             "name": "tests.test_rga_crdt::test_01_empty_initial_text",
             "passed": true,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": ""
           },
           {
@@ -6268,7 +6268,7 @@
           {
             "name": "tests.test_rga_crdt::test_13_three_way_shuffled_delivery_convergence",
             "passed": true,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": ""
           },
           {
@@ -6286,7 +6286,7 @@
           {
             "name": "tests.test_rga_crdt::test_16_random_fuzz_convergence_5_replicas",
             "passed": true,
-            "duration_ms": 2.0,
+            "duration_ms": 3.0,
             "message": ""
           },
           {
@@ -6346,49 +6346,49 @@
           {
             "name": "tests.test_rga_crdt::test_02_sequential_local_inserts",
             "passed": false,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": "AttributeError: 'set' object has no attribute 'nid' and no __dict__ for setting new attributes"
           },
           {
             "name": "tests.test_rga_crdt::test_03_insert_middle_and_front",
             "passed": false,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": "AttributeError: 'set' object has no attribute 'nid' and no __dict__ for setting new attributes"
           },
           {
             "name": "tests.test_rga_crdt::test_04_local_delete_and_tombstone_index_skipping",
             "passed": false,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": "AttributeError: 'set' object has no attribute 'nid' and no __dict__ for setting new attributes"
           },
           {
             "name": "tests.test_rga_crdt::test_05_validation_errors",
             "passed": true,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": ""
           },
           {
             "name": "tests.test_rga_crdt::test_06_concurrent_insert_same_position_converges",
             "passed": false,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": "AttributeError: 'set' object has no attribute 'nid' and no __dict__ for setting new attributes"
           },
           {
             "name": "tests.test_rga_crdt::test_07_concurrent_word_typing_no_interleaving",
             "passed": false,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": "AttributeError: 'set' object has no attribute 'nid' and no __dict__ for setting new attributes"
           },
           {
             "name": "tests.test_rga_crdt::test_08_lamport_clock_advances_on_remote_apply",
             "passed": false,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": "AttributeError: 'set' object has no attribute 'nid' and no __dict__ for setting new attributes"
           },
           {
             "name": "tests.test_rga_crdt::test_09_idempotent_duplicate_insert_and_delete",
             "passed": false,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": "AttributeError: 'set' object has no attribute 'nid' and no __dict__ for setting new attributes"
           },
           {
@@ -6424,7 +6424,7 @@
           {
             "name": "tests.test_rga_crdt::test_15_delete_same_char_concurrently",
             "passed": false,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": "AttributeError: 'set' object has no attribute 'nid' and no __dict__ for setting new attributes"
           },
           {
@@ -6442,7 +6442,7 @@
           {
             "name": "tests.test_rga_crdt::test_18_performance_1000_ops",
             "passed": false,
-            "duration_ms": 0.0,
+            "duration_ms": 1.0,
             "message": "AttributeError: 'set' object has no attribute 'nid' and no __dict__ for setting new attributes"
           }
         ]
@@ -7828,8 +7828,8 @@
       "model_id": "gemini-4-hydrogen-low",
       "model_name": "Gemini 4 Hydrogen (Low)",
       "mode": "1-shot",
-      "composite": 94.31,
-      "summary": "Gemini 4 Hydrogen (Low) (1-shot) 实测综合分 94.3"
+      "composite": 98.2,
+      "summary": "Gemini 4 Hydrogen (Low) (1-shot) 实测综合分 98.2"
     },
     {
       "type": "submission",

@@ -31,8 +31,8 @@ task_review:
     in 46.5s.'
 verification:
   ci_verified: true
-  verified_at: '2026-12-01T15:04:14Z'
-  tests_sha256: 29d00934eaa745fc80877eb7ad6005c472fb490ed4b5667e698f9c5d5c2effe6
+  verified_at: '2026-12-01T15:40:11Z'
+  tests_sha256: a07c25450c68c762c7d5b7d9cbad0483c054f1cff5436744f4b5778e47fc07f3
   passed_tests: 18
   total_tests: 18
   test_cases:
@@ -98,7 +98,7 @@ verification:
     message: ''
   - name: tests.test_rga_crdt::test_16_random_fuzz_convergence_5_replicas
     passed: true
-    duration_ms: 4.0
+    duration_ms: 3.0
     message: ''
   - name: tests.test_rga_crdt::test_17_unicode_characters_supported
     passed: true
@@ -106,5 +106,5 @@ verification:
     message: ''
   - name: tests.test_rga_crdt::test_18_performance_1000_ops
     passed: true
-    duration_ms: 77.0
+    duration_ms: 72.0
     message: ''
