@@ -42,7 +42,7 @@ export function readInitialQueryState(): AppQueryState {
     category: catRaw && VALID_CATEGORIES.includes(catRaw) ? catRaw : 'overall',
     openness: openRaw === 'open' ? 'open' : 'all',
     q: params.get('q') || '',
-    hidePreview: params.get('hidePreview') !== '0',
+    hidePreview: params.get('hidePreview') === '1',
     hideProvisional: params.get('hideProvisional') === '1',
     pkA: params.get('pkA') || '',
     pkB: params.get('pkB') || '',
@@ -59,7 +59,7 @@ export function buildQueryString(state: AppQueryState): string {
   if (state.category !== 'overall') params.set('category', state.category);
   if (state.openness !== 'all') params.set('openness', state.openness);
   if (state.q.trim()) params.set('q', state.q.trim());
-  if (!state.hidePreview) params.set('hidePreview', '0');
+  if (state.hidePreview) params.set('hidePreview', '1');
   if (state.hideProvisional) params.set('hideProvisional', '1');
   if (state.pkA) params.set('pkA', state.pkA);
   if (state.pkB) params.set('pkB', state.pkB);

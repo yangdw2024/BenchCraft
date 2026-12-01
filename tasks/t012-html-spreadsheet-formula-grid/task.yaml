@@ -1,0 +1,31 @@
+id: t012-html-spreadsheet-formula-grid
+title: "单文件 HTML 交互电子表格与响应式公式依赖引擎"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "frontend-ui"
+language: "html-single"
+tier: "verified"
+artifact_type: "html-single"
+artifact_entrypoint: "index.html"
+
+auto_test:
+  command: "node tests/verify_sheet.mjs"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "node20"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: formula_engine
+      label: "公式求值与函数完整性"
+      description: "准确实现四则运算括号优先级、单元格引用及 SUM/AVG/MIN/MAX/IF 函数"
+    - id: cycle_and_error_handling
+      label: "循环引用检测与除零错误传播"
+      description: "准确识别直接与间接循环引用并输出 #CYCLE!，除零输出 #DIV/0!"
+    - id: ui_interactivity
+      label: "单文件零外链表格交互体验"
+      description: "包含 A1-F10 可编辑网格、顶部公式栏、实时重算与 CSV 导出按钮，零外部 CDN"
+    - id: code_architecture
+      label: "代码可维护性与结构清晰度"
+      description: "引擎逻辑与 DOM 渲染解耦，暴露标准 window.SheetEngine API"

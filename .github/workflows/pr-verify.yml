@@ -41,6 +41,14 @@ jobs:
       - name: Run platform unit tests
         run: python -m pytest tests/ -v
 
+      - name: Cargo check Rust reference solutions
+        run: |
+          for manifest in tasks/*/reference_solution/Cargo.toml; do
+            if [ -f "$manifest" ]; then
+              cargo check --manifest-path "$manifest"
+            fi
+          done
+
       - name: Collect changed files safely
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

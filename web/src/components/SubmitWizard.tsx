@@ -104,6 +104,15 @@ execution:
   est_cost_usd: ${costVal}
   agent_harness: ${execMode === '1-shot' || !harness.trim() ? 'null' : `"${harness.trim()}"`}
 
+eval_metadata:
+  exact_model_id: "${subModelId}"
+  model_snapshot: "${today}"
+  temperature: 0.0
+  thinking_budget: "default"
+  evaluated_at: "${today}"
+  environment: "Python 3.11 / Node 20 / Rust stable"
+  reproduce_command: "python scripts/run_real_eval.py --model ${subModelId} --task ${subTaskId} --temperature 0.0"
+
 scores:
   # CI 断网沙箱运行 tests/ 后将自动覆写锁定该字段
   auto_pass_rate: 0.0

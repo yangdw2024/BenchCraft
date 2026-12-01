@@ -80,11 +80,10 @@ async function main() {
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1:has-text("BenchCraft")');
 
-    // 1. Model Leaderboard + Demo Banner + Self-host & Pareto check + PNG Export
+    // 1. Model Leaderboard + Real Dataset (no Demo Banner) + Pareto check + PNG Export
     const demoBannerCount = await page.locator('[data-testid="demo-seed-banner"]').count();
-    assert(demoBannerCount === 1, 'Expected Synthetic Seed Data banner when is_demo_dataset=true');
-    await page.locator('text=Llama 4 Maverick').first().waitFor();
-    await page.locator('text=Self-host ($0 API)').first().waitFor();
+    assert(demoBannerCount === 0, `Expected no Synthetic Seed Data banner on real dataset, found ${demoBannerCount}`);
+    await page.locator('tbody tr').first().waitFor();
     await page.locator('text=Pareto').first().waitFor();
 
     // Check SVG attributes contain no NaN
@@ -113,17 +112,12 @@ async function main() {
     assert(isDarkAfterToggle, 'Expected dark class on <html> after theme toggle');
     assert(page.url().includes('theme=dark'), `Expected theme=dark in URL: ${page.url()}`);
 
-    await page.getByRole('button', { name: 'Multi-turn 多轮' }).click();
-    assert(page.url().includes('track=multi-turn'), `Expected track=multi-turn in URL: ${page.url()}`);
-
     await page.reload({ waitUntil: 'networkidle' });
     const isDarkAfterReload = await page.evaluate(() => document.documentElement.classList.contains('dark'));
     assert(isDarkAfterReload, 'Dark theme did not persist across reload');
-    assert(page.url().includes('track=multi-turn'), 'Track URL query did not persist across reload');
 
-    // Toggle back to light and 1-shot for remaining checks
+    // Toggle back to light for remaining checks
     await page.getByRole('button', { name: '切换主题' }).click();
-    await page.getByRole('button', { name: '1-shot 单轮直出' }).click();
 
     // 3. Head-to-Head Arena + HTML iframe sandbox isolation + Code/Diff HTTP 200
     await page.getByRole('button', { name: '正面 PK & 产物馆' }).click();

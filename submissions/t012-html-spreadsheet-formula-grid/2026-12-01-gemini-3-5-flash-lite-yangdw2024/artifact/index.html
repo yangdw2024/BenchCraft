@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MiniSheet — BenchCraft T-012</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 20px;
+      background-color: #f7f9fa;
+      color: #333;
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .toolbar {
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .toolbar input[type="text"] {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .toolbar button {
+      padding: 6px 14px;
+      font-size: 14px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .toolbar button:hover {
+      background-color: #45a049;
+    }
+    table {
+      border-collapse: collapse;
+      background-color: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      table-layout: fixed;
+    }
+    th, td {
+      border: 1px solid #dcdcdc;
+      width: 80px;
+      height: 26px;
+      text-align: center;
+      padding: 0;
+      font-size: 13px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    th {
+      background-color: #f1f3f4;
+      font-weight: 600;
+      color: #555;
+    }
+    td.selected {
+      border: 2px solid #1a73e8;
+      background-color: #e8f0fe;
+    }
+    td input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 13px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>MiniSheet</h1>
+    <div class="toolbar">
+      <span id="current-cell-label" style="font-weight: bold; min-width: 40px;">A1</span>
+      <input type="text" id="formula-bar" placeholder="Enter value or formula (e.g. =SUM(A1:A5)*2)" />
+      <button id="export-btn">Export CSV</button>
+    </div>
+    <div id="grid-container"></div>
+  </div>
+
+  <script>
+    // --- Formula Engine & Parser ---
+    (function() {
+      const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const ROWS = 10;
+
+      function cellToCoords(cellStr) {
+        const m = cellStr.toUpperCase().match(/^([A-F])([1-9]|10)$/);
+        if (!m) return null;
+        return { col: m[1], row: parseInt(m[2], 10) };
+      }
+
+      function expandRange(rangeStr) {
+        const parts = rangeStr.toUpperCase().split(':');
+        if (parts.length !== 2) return [rangeStr];
+        const c1 = cellToCoords(parts[0]);
+        const c2 = cellToCoords(parts[1]);
+        if (!c1 || !c2) return [];
+        const cStart = Math.min(COLS.indexOf(c1.col), COLS.indexOf(c2.col));
+        const cEnd = Math.max(COLS.indexOf(c1.col), COLS.indexOf(c2.col));
+        const rStart = Math.min(c1.row, c2.row);
+        const rEnd = Math.max(c1.row, c2.row);
+        const cells = [];
+        for (let r = rStart; r <= rEnd; r++) {
+          for (let c = cStart; c <= cEnd; c++) {
+            cells.push(COLS[c] + r);
+          }
+        }
+        return cells;
+      }
+
+      function tokenize(str) {
+        const regex = /\s*(=|==|!=|>=|<=|>|<|\+|\-|\*|\/|\(|\)|,|\d+(?:\.\d+)?|[A-Za-z][1-9]?[0-9]?\:[A-Za-z][1-9]?[0-9]?|[A-Za-z][1-9]?[0-9]?|[A-Za-z]+|[A-Za-z_][A-Za-z0-9_]*)\s*/g;
+        let tokens = [];
+        let match;
+        let lastIndex = 0;
+        
+        // Simple lexer loop
+        while ((match = regex.exec(str)) !== null) {
+          if (match.index !== lastIndex) {
+            // Check if remaining unmatched is just whitespace
+            const unmatched = str.substring(lastIndex, match.index);
+            if (unmatched.trim() !== '') {
+              throw new Error("Syntax error");
+            }
+          }
+          tokens.push(match[1]);
+          lastIndex = regex.lastIndex;
+        }
+        if (lastIndex !== str.length) {
+          if (str.substring(lastIndex).trim() !== '') {
+            throw new Error("Syntax error");
+          }
+        }
+        return tokens;
+      }
+
+      // Parser & Evaluator with recursive descent
+      class Evaluator {
+        constructor(rawMap, evaluated, visiting, visitingStack) {
+          this.rawMap = rawMap;
+          this.evaluated = evaluated;
+          this.visiting = visiting;
+          this.visitingStack = visitingStack;
+        }
+
+        evaluateCell(cellName) {
+          cellName = cellName.toUpperCase();
+          if (this.evaluated.has(cellName)) {
+            return this.evaluated.get(cellName);
+          }
+          if (this.visiting.has(cellName)) {
+            return "#CYCLE!";
+          }
+
+          const raw = this.rawMap[cellName];
+          if (raw === undefined || raw === null || raw === "") {
+            this.evaluated.set(cellName, "");
+            return "";
+          }
+
+          const rawStr = String(raw);
+          if (!rawStr.startsWith("=")) {
+            // Literal value
+            const trimmed = rawStr.trim();
+            if (trimmed === "") {
+              this.evaluated.set(cellName, "");
+              return "";
+            }
+            const num = Number(trimmed);
+            const val = !isNaN(num) && trimmed !== "" ? num : rawStr;
+            this.evaluated.set(cellName, val);
+            return val;
+          }
+
+          // Formula
+          this.visiting.add(cellName);
+          this.visitingStack.push(cellName);
+
+          let result;
+          try {
+            const formulaContent = rawStr.substring(1);
+            const tokens = tokenize(formulaContent);
+            let parser = new Parser(tokens, this);
+            result = parser.parse();
+          } catch (e) {
+            result = "#ERR";
+          }
+
+          this.visiting.delete(cellName);
+          this.visitingStack.pop();
+
+          this.evaluated.set(cellName, result);
+          return result;
+        }
+      }
+
+      class Parser {
+        constructor(tokens, evaluator) {
+          this.tokens = tokens;
+          this.pos = 0;
+          this.evaluator = evaluator;
+        }
+
+        peek() {
+          return this.tokens[this.pos];
+        }
+
+        consume(expected) {
+          const t = this.peek();
+          if (expected && t !== expected) {
+            throw new Error(`Expected ${expected}, got ${t}`);
+          }
+          this.pos++;
+          return t;
+        }
+
+        parse() {
+          if (this.tokens.length === 0) return "";
+          let node = this.parseExpression();
+          if (this.pos < this.tokens.length) {
+            // maybe comparison
+            const op = this.peek();
+            if (['>', '>=', '<', '<=', '=', '==', '!='].includes(op)) {
+              this.consume();
+              let right = this.parseExpression();
+              node = this.applyComp(node, op, right);
+            }
+          }
+          return node;
+        }
+
+        parseExpression() {
+          let node = this.parseTerm();
+          while (true) {
+            let op = this.peek();
+            if (op === '+' || op === '-') {
+              this.consume();
+              let right = this.parseTerm();
+              node = this.applyOp(node, op, right);
+            } else {
+              break;
+            }
+          }
+          return node;
+        }
+
+        parseTerm() {
+          let node = this.parseFactor();
+          while (true) {
+            let op = this.peek();
+            if (op === '*' || op === '/') {
+              this.consume();
+              let right = this.parseFactor();
+              node = this.applyOp(node, op, right);
+            } else {
+              break;
+            }
+          }
+          return node;
+        }
+
+        parseFactor() {
+          let t = this.peek();
+          if (!t) throw new Error("Unexpected end of expression");
+
+          if (t === '-') {
+            this.consume();
+            let val = this.parseFactor();
+            if (typeof val === 'string') return val;
+            return -val;
+          }
+          if (t === '+') {
+            this.consume();
+            return this.parseFactor();
+          }
+          if (t === '(') {
+            this.consume('(');
+            let val = this.parse();
+            this.consume(')');
+            return val;
+          }
+          // Number literal
+          if (!isNaN(Number(t))) {
+            this.consume();
+            return Number(t);
+          }
+
+          // Function call or Cell reference
+          let next = this.tokens[this.pos + 1];
+          if (next === '(') {
+            // Function
+            let funcName = this.consume().toUpperCase();
+            this.consume('(');
+            let args = [];
+            if (this.peek() !== ')') {
+              args.push(this.parseArg());
+              while (this.peek() === ',') {
+                this.consume(',');
+                args.push(this.parseArg());
+              }
+            }
+            this.consume(')');
+            return this.evalFunc(funcName, args);
+          }
+
+          // Cell reference
+          if (/^[A-F][1-9][0-9]?$/i.test(t)) {
+            this.consume();
+            let val = this.evaluator.evaluateCell(t);
+            return val;
+          }
+
+          throw new Error(`Unexpected token: ${t}`);
+        }
+
+        parseArg() {
+          // Can be range A1:B2 or expression
+          let t = this.peek();
+          let next = this.tokens[this.pos + 1];
+          if (t && /^[A-F][1-9][0-9]?$/i.test(t) && next === ':') {
+            let rangeToken = this.consume();
+            this.consume(':');
+            let endToken = this.consume();
+            return expandRange(rangeToken + ":" + endToken);
+          }
+          return this.parse();
+        }
+
+        applyOp(left, op, right) {
+          if (typeof left === 'string' && left.startsWith('#')) return left;
+          if (typeof right === 'string' && right.startsWith('#')) return right;
+          if (typeof left !== 'number' || typeof right !== 'number') return '#ERR';
+
+          if (op === '+') return left + right;
+          if (op === '-') return left - right;
+          if (op === '*') return left * right;
+          if (op === '/') {
+            if (right === 0) return '#DIV/0!';
+            return left / right;
+          }
+          return '#ERR';
+        }
+
+        applyComp(left, op, right) {
+          if (typeof left === 'string' && left.startsWith('#')) return left;
+          if (typeof right === 'string' && right.startsWith('#')) return right;
+
+          let lNum = Number(left);
+          let rNum = Number(right);
+          let useNum = !isNaN(lNum) && !isNaN(rNum) && typeof left !== 'boolean' && typeof right !== 'boolean';
+
+          let lVal = useNum ? lNum : left;
+          let rVal = useNum ? rNum : right;
+
+          switch(op) {
+            case '>': return lVal > rVal;
+            case '>=': return lVal >= rVal;
+            case '<': return lVal < rVal;
+            case '<=': return lVal <= rVal;
+            case '=':
+            case '==': return lVal === rVal;
+            case '!=': return lVal !== rVal;
+          }
+          return '#ERR';
+        }
+
+        evalFunc(name, args) {
+          // Flatten arguments helper for ranges
+          let flatValues = [];
+          for (let arg of args) {
+            if (Array.isArray(arg)) {
+              for (let c of arg) {
+                let v = this.evaluator.evaluateCell(c);
+                flatValues.push(v);
+              }
+            } else {
+              flatValues.push(arg);
+            }
+          }
+
+          // Check errors in flatValues
+          for (let v of flatValues) {
+            if (typeof v === 'string' && v.startsWith('#')) return v;
+          }
+
+          const numbers = flatValues.filter(v => typeof v === 'number');
+
+          switch(name) {
+            case 'SUM':
+              return numbers.reduce((acc, curr) => acc + curr, 0);
+            case 'AVG':
+            case 'AVERAGE':
+              if (numbers.length === 0) return 0;
+              return numbers.reduce((acc, curr) => acc + curr, 0) / numbers.length;
+            case 'MIN':
+              if (numbers.length === 0) return 0;
+              return Math.min(...numbers);
+            case 'MAX':
+              if (numbers.length === 0) return 0;
+              return Math.max(...numbers);
+            case 'IF':
+              // IF(cond, then, else)
+              if (args.length < 3) return '#ERR';
+              let cond = args[0];
+              if (typeof cond === 'string' && cond.startsWith('#')) return cond;
+              return cond ? args[1] : args[2];
+            default:
+              return '#ERR';
+          }
+        }
+      }
+
+      window.SheetEngine = {
+        evaluateGrid(rawMap) {
+          const evaluated = new Map();
+          const visiting = new Set();
+          const visitingStack = [];
+          const evaluator = new Evaluator(rawMap, evaluated, visiting, visitingStack);
+
+          // Evaluate all standard A1-F10 cells
+          for (let c of COLS) {
+            for (let r = 1; r <= ROWS; r++) {
+              evaluator.evaluateCell(c + r);
+            }
+          }
+
+          const result = {};
+          for (let [k, v] of evaluated.entries()) {
+            result[k] = v;
+          }
+          return result;
+        }
+      };
+    })();
+
+    // --- Interactive UI Layer ---
+    document.addEventListener("DOMContentLoaded", () => {
+      const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const ROWS = 10;
+      
+      let state = {
+        A1: "10", A2: "20", A3: "30", A4: "40", A5: "50",
+        A6: "=SUM(A1:A5)",
+        B1: "5", B2: "15",
+        B3: "=IF(A1>B1, \"High\", \"Low\")",
+        C1: "=A1 * 2"
+      };
+
+      let selectedCell = "A1";
+
+      const gridContainer = document.getElementById("grid-container");
+      const formulaBar = document.getElementById("formula-bar");
+      const currentCellLabel = document.getElementById("current-cell-label");
+      const exportBtn = document.getElementById("export-btn");
+
+      function render() {
+        // Evaluate grid
+        const evaluated = window.SheetEngine.evaluateGrid(state);
+
+        // Build Table HTML
+        let html = "<table><thead><tr><th></th>";
+        COLS.forEach(c => html += `<th>${c}</th>`);
+        html += "</tr></thead><tbody>";
+
+        for (let r = 1; r <= ROWS; r++) {
+          html += `<tr><th>${r}</th>`;
+          COLS.forEach(c => {
+            const cellId = c + r;
+            const isSelected = cellId === selectedCell;
+            const displayVal = evaluated[cellId] !== undefined ? evaluated[cellId] : "";
+            html += `<td class="${isSelected ? 'selected' : ''}" data-cell="${cellId}">${displayVal}</td>`;
+          });
+          html += "</tr>";
+        }
+        html += "</tbody></table>";
+        gridContainer.innerHTML = html;
+
+        // Update toolbar
+        currentCellLabel.textContent = selectedCell;
+        formulaBar.value = state[selectedCell] !== undefined ? state[selectedCell] : "";
+
+        // Attach listeners to cells
+        gridContainer.querySelectorAll("td").forEach(td => {
+          td.addEventListener("click", () => {
+            selectedCell = td.getAttribute("data-cell");
+            render();
+          });
+        });
+      }
+
+      formulaBar.addEventListener("input", (e) => {
+        state[selectedCell] = e.target.value;
+        render();
+      });
+
+      exportBtn.addEventListener("click", () => {
+        const evaluated = window.SheetEngine.evaluateGrid(state);
+        let csvContent = "";
+        // Header
+        csvContent += "," + COLS.join(",") + "\n";
+        for (let r = 1; r <= ROWS; r++) {
+          let rowArr = [r];
+          COLS.forEach(c => {
+            let val = evaluated[c + r];
+            if (val === undefined) val = "";
+            rowArr.push(`"${String(val).replace(/"/g, '""')}"`);
+          });
+          csvContent += rowArr.join(",") + "\n";
+        }
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "spreadsheet.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

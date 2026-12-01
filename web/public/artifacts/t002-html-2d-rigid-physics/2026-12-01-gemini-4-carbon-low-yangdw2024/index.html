@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Rigid Body Physics Sandbox</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #f8fafc;
+    }
+    #scene {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    #ui-panel {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+      width: 300px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #38bdf8;
+    }
+    .hud-stats {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+      background: rgba(30, 41, 59, 0.8);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .hud-stats span strong {
+      color: #f8fafc;
+    }
+    .control-group {
+      margin-bottom: 12px;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .shape-selector {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .shape-btn {
+      flex: 1;
+      padding: 6px 4px;
+      font-size: 12px;
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .shape-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .button-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .action-btn {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+    #pause-btn {
+      background: #0ea5e9;
+      color: #ffffff;
+    }
+    #pause-btn.paused {
+      background: #f59e0b;
+    }
+    #reset-btn {
+      background: #475569;
+      color: #f8fafc;
+    }
+    #stack-btn {
+      background: #10b981;
+      color: #ffffff;
+    }
+    .hint {
+      margin-top: 12px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="ui-panel">
+    <div class="panel-header">
+      <div class="panel-title">2D 刚体物理沙盒</div>
+    </div>
+
+    <div class="hud-stats">
+      <span>FPS: <strong id="fps-display">60</strong></span>
+      <span>刚体数: <strong id="body-count">0</strong></span>
+      <span>接触点: <strong id="contact-count">0</strong></span>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>重力加速度 (Gravity)</span>
+        <span id="gravity-val">980 px/s²</span>
+      </div>
+      <input type="range" id="gravity-slider" min="-400" max="2200" step="20" value="980" />
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>弹性恢复系数 (Restitution)</span>
+        <span id="restitution-val">0.35</span>
+      </div>
+      <input type="range" id="restitution-slider" min="0" max="0.95" step="0.05" value="0.35" />
+    </div>
+
+    <div class="control-label"><span>点击生成形状</span></div>
+    <div class="shape-selector">
+      <button class="shape-btn active" data-shape="random">随机</button>
+      <button class="shape-btn" data-shape="box">矩形</button>
+      <button class="shape-btn" data-shape="circle">圆形</button>
+      <button class="shape-btn" data-shape="poly">多边形</button>
+    </div>
+
+    <div class="button-row">
+      <button id="pause-btn" class="action-btn">Pause</button>
+      <button id="stack-btn" class="action-btn">+堆叠塔</button>
+      <button id="reset-btn" class="action-btn">Reset</button>
+    </div>
+
+    <div class="hint">
+      • 空白处点击：生成新刚体<br/>
+      • 按住刚体拖拽并松开：抓取与抛掷刚体
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ==========================================
+      // 1. 2D 向量数学工具 (Vec2)
+      // ==========================================
+      class Vec2 {
+        constructor(x = 0, y = 0) {
+          this.x = x;
+          this.y = y;
+        }
+        set(x, y) {
+          this.x = x;
+          this.y = y;
+          return this;
+        }
+        clone() {
+          return new Vec2(this.x, this.y);
+        }
+        add(v) {
+          return new Vec2(this.x + v.x, this.y + v.y);
+        }
+        sub(v) {
+          return new Vec2(this.x - v.x, this.y - v.y);
+        }
+        scale(s) {
+          return new Vec2(this.x * s, this.y * s);
+        }
+        dot(v) {
+          return this.x * v.x + this.y * v.y;
+        }
+        cross(v) {
+          return this.x * v.y - this.y * v.x;
+        }
+        lenSq() {
+          return this.x * this.x + this.y * this.y;
+        }
+        len() {
+          return Math.hypot(this.x, this.y);
+        }
+        normalize() {
+          const l = this.len();
+          return l > 1e-8 ? new Vec2(this.x / l, this.y / l) : new Vec2(0, 0);
+        }
+        rotate(angle) {
+          const c = Math.cos(angle);
+          const s = Math.sin(angle);
+          return new Vec2(this.x * c - this.y * s, this.x * s + this.y * c);
+        }
+        static crossSV(s, v) {
+          return new Vec2(-s * v.y, s * v.x);
+        }
+      }
+
+      // ==========================================
+      // 2. 刚体定义 (RigidBody: Circle & Convex Polygon)
+      // ==========================================
+      let nextBodyId = 1;
+      const PALETTE = [
+        "#38bdf8", "#fb7185", "#34d399", "#fbbf24",
+        "#a78bfa", "#f472b6", "#2dd4bf", "#fb923c"
+      ];
+
+      class RigidBody {
+        constructor(options) {
+          this.id = nextBodyId++;
+          this.type = options.type; // 'circle' | 'polygon'
+          this.position = new Vec2(options.x || 0, options.y || 0);
+          this.velocity = new Vec2(options.vx || 0, options.vy || 0);
+          this.angle = options.angle || 0;
+          this.angularVel = options.angularVel || 0;
+          this.force = new Vec2(0, 0);
+          this.torque = 0;
+
+          this.isStatic = Boolean(options.isStatic);
+          this.restitution = options.restitution !== undefined ? options.restitution : 0.35;
+          this.staticFriction = options.staticFriction !== undefined ? options.staticFriction : 0.6;
+          this.dynamicFriction = options.dynamicFriction !== undefined ? options.dynamicFriction : 0.42;
+          this.color = options.color || PALETTE[this.id % PALETTE.length];
+          this.label = options.label || "";
+
+          const density = options.density || 0.0015;
+
+          if (this.type === "circle") {
+            this.radius = options.radius || 24;
+            const area = Math.PI * this.radius * this.radius;
+            const mass = this.isStatic ? 0 : area * density;
+            const inertia = this.isStatic ? 0 : 0.5 * mass * this.radius * this.radius;
+            this.mass = mass;
+            this.invMass = mass > 0 ? 1 / mass : 0;
+            this.inertia = inertia;
+            this.invInertia = inertia > 0 ? 1 / inertia : 0;
+          } else {
+            // 凸多边形顶点（按逆时针排列并居中到质心）
+            const rawVerts = options.vertices;
+            const { centeredVerts, area, inertiaFactor } = RigidBody.computePolygonProperties(rawVerts);
+            this.localVertices = centeredVerts;
+            this.localNormals = RigidBody.computeNormals(centeredVerts);
+            const mass = this.isStatic ? 0 : area * density;
+            const inertia = this.isStatic ? 0 : mass * inertiaFactor;
+            this.mass = mass;
+            this.invMass = mass > 0 ? 1 / mass : 0;
+            this.inertia = inertia;
+            this.invInertia = inertia > 0 ? 1 / inertia : 0;
+          }
+
+          this.worldVertices = [];
+          this.worldNormals = [];
+          this.aabb = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+          this.updateWorldTransform();
+        }
+
+        static createBox(x, y, w, h, opts = {}) {
+          const hw = w * 0.5;
+          const hh = h * 0.5;
+          const vertices = [
+            new Vec2(-hw, -hh),
+            new Vec2(hw, -hh),
+            new Vec2(hw, hh),
+            new Vec2(-hw, hh)
+          ];
+          return new RigidBody({ ...opts, type: "polygon", x, y, vertices });
+        }
+
+        static createRegularPolygon(x, y, sides, radius, opts = {}) {
+          const vertices = [];
+          for (let i = 0; i < sides; i++) {
+            const a = (i / sides) * Math.PI * 2;
+            vertices.push(new Vec2(Math.cos(a) * radius, Math.sin(a) * radius));
+          }
+          return new RigidBody({ ...opts, type: "polygon", x, y, vertices });
+        }
+
+        static createCircle(x, y, radius, opts = {}) {
+          return new RigidBody({ ...opts, type: "circle", x, y, radius });
+        }
+
+        static computePolygonProperties(verts) {
+          let signedArea = 0;
+          let cx = 0;
+          let cy = 0;
+          const n = verts.length;
+
+          for (let i = 0; i < n; i++) {
+            const p0 = verts[i];
+            const p1 = verts[(i + 1) % n];
+            const cross = p0.cross(p1);
+            signedArea += cross;
+            cx += (p0.x + p1.x) * cross;
+            cy += (p0.y + p1.y) * cross;
+          }
+          signedArea *= 0.5;
+          const area = Math.abs(signedArea);
+          const centroid = new Vec2(cx / (6 * signedArea), cy / (6 * signedArea));
+
+          let centeredVerts = verts.map(v => v.sub(centroid));
+          if (signedArea < 0) {
+            centeredVerts.reverse();
+          }
+
+          let numer = 0;
+          let denom = 0;
+          for (let i = 0; i < n; i++) {
+            const p0 = centeredVerts[i];
+            const p1 = centeredVerts[(i + 1) % n];
+            const cross = Math.abs(p0.cross(p1));
+            numer += cross * (p0.dot(p0) + p0.dot(p1) + p1.dot(p1));
+            denom += cross;
+          }
+          const inertiaFactor = numer / (6 * denom);
+          return { centeredVerts, area, inertiaFactor };
+        }
+
+        static computeNormals(verts) {
+          const normals = [];
+          const n = verts.length;
+          for (let i = 0; i < n; i++) {
+            const p0 = verts[i];
+            const p1 = verts[(i + 1) % n];
+            const edge = p1.sub(p0);
+            // 逆时针多边形外法线: (edge.y, -edge.x)
+            normals.push(new Vec2(edge.y, -edge.x).normalize());
+          }
+          return normals;
+        }
+
+        updateWorldTransform() {
+          if (this.type === "circle") {
+            const r = this.radius;
+            this.aabb.minX = this.position.x - r;
+            this.aabb.minY = this.position.y - r;
+            this.aabb.maxX = this.position.x + r;
+            this.aabb.maxY = this.position.y + r;
+          } else {
+            const c = Math.cos(this.angle);
+            const s = Math.sin(this.angle);
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            const n = this.localVertices.length;
+            if (this.worldVertices.length !== n) {
+              this.worldVertices = new Array(n);
+              this.worldNormals = new Array(n);
+            }
+            for (let i = 0; i < n; i++) {
+              const lv = this.localVertices[i];
+              const wx = this.position.x + (lv.x * c - lv.y * s);
+              const wy = this.position.y + (lv.x * s + lv.y * c);
+              this.worldVertices[i] = new Vec2(wx, wy);
+
+              const ln = this.localNormals[i];
+              this.worldNormals[i] = new Vec2(ln.x * c - ln.y * s, ln.x * s + ln.y * c);
+
+              if (wx < minX) minX = wx;
+              if (wy < minY) minY = wy;
+              if (wx > maxX) maxX = wx;
+              if (wy > maxY) maxY = wy;
+            }
+            this.aabb.minX = minX;
+            this.aabb.minY = minY;
+            this.aabb.maxX = maxX;
+            this.aabb.maxY = maxY;
+          }
+        }
+
+        containsPoint(p) {
+          if (p.x < this.aabb.minX || p.x > this.aabb.maxX || p.y < this.aabb.minY || p.y > this.aabb.maxY) {
+            return false;
+          }
+          if (this.type === "circle") {
+            return p.sub(this.position).lenSq() <= this.radius * this.radius;
+          }
+          for (let i = 0; i < this.worldVertices.length; i++) {
+            const v = this.worldVertices[i];
+            const n = this.worldNormals[i];
+            if (p.sub(v).dot(n) > 0) return false;
+          }
+          return true;
+        }
+
+        applyImpulse(impulse, contactVector) {
+          if (this.invMass === 0) return;
+          this.velocity.x += impulse.x * this.invMass;
+          this.velocity.y += impulse.y * this.invMass;
+          this.angularVel += contactVector.cross(impulse) * this.invInertia;
+        }
+      }
+
+      // ==========================================
+      // 3. 碰撞检测 (SAT + Sutherland-Hodgman Clipping)
+      // ==========================================
+      function aabbOverlap(a, b) {
+        return !(
+          a.maxX < b.minX ||
+          a.minX > b.maxX ||
+          a.maxY < b.minY ||
+          a.minY > b.maxY
+        );
+      }
+
+      function detectCollision(A, B) {
+        if (A.invMass === 0 && B.invMass === 0) return null;
+        if (!aabbOverlap(A.aabb, B.aabb)) return null;
+
+        if (A.type === "circle" && B.type === "circle") {
+          return collideCircleCircle(A, B);
+        }
+        if (A.type === "polygon" && B.type === "polygon") {
+          return collidePolygonPolygon(A, B);
+        }
+        if (A.type === "polygon" && B.type === "circle") {
+          return collidePolygonCircle(A, B);
+        }
+        if (A.type === "circle" && B.type === "polygon") {
+          const m = collidePolygonCircle(B, A);
+          if (m) {
+            m.A = A;
+            m.B = B;
+            m.normal = m.normal.scale(-1);
+          }
+          return m;
+        }
+        return null;
+      }
+
+      function collideCircleCircle(A, B) {
+        const diff = B.position.sub(A.position);
+        const distSq = diff.lenSq();
+        const rSum = A.radius + B.radius;
+        if (distSq >= rSum * rSum) return null;
+
+        const dist = Math.sqrt(distSq);
+        let normal, penetration, contact;
+        if (dist > 1e-6) {
+          normal = diff.scale(1 / dist);
+          penetration = rSum - dist;
+          contact = A.position.add(normal.scale(A.radius - penetration * 0.5));
+        } else {
+          normal = new Vec2(0, 1);
+          penetration = rSum;
+          contact = A.position.clone();
+        }
+        return { A, B, normal, penetration, contacts: [contact] };
+      }
+
+      function collidePolygonCircle(poly, circle) {
+        // 将圆心转换到多边形世界顶点空间检测最近特征
+        const center = circle.position;
+        const verts = poly.worldVertices;
+        const norms = poly.worldNormals;
+        const n = verts.length;
+
+        let separation = -Infinity;
+        let faceIdx = 0;
+
+        for (let i = 0; i < n; i++) {
+          const s = norms[i].dot(center.sub(verts[i]));
+          if (s > circle.radius) return null;
+          if (s > separation) {
+            separation = s;
+            faceIdx = i;
+          }
+        }
+
+        const v1 = verts[faceIdx];
+        const v2 = verts[(faceIdx + 1) % n];
+
+        // 圆心在多边形内部
+        if (separation < 1e-6) {
+          const normal = norms[faceIdx];
+          const penetration = circle.radius - separation;
+          const contact = center.sub(normal.scale(circle.radius));
+          return { A: poly, B: circle, normal, penetration, contacts: [contact] };
+        }
+
+        // 判断 Voronoi 区域（顶点1、顶点2 或 边内部）
+        const dot1 = center.sub(v1).dot(v2.sub(v1));
+        const dot2 = center.sub(v2).dot(v1.sub(v2));
+
+        if (dot1 <= 0) {
+          const diff = center.sub(v1);
+          const distSq = diff.lenSq();
+          if (distSq > circle.radius * circle.radius) return null;
+          const dist = Math.sqrt(distSq);
+          const normal = dist > 1e-6 ? diff.scale(1 / dist) : norms[faceIdx];
+          return {
+            A: poly,
+            B: circle,
+            normal,
+            penetration: circle.radius - dist,
+            contacts: [v1.clone()]
+          };
+        } else if (dot2 <= 0) {
+          const diff = center.sub(v2);
+          const distSq = diff.lenSq();
+          if (distSq > circle.radius * circle.radius) return null;
+          const dist = Math.sqrt(distSq);
+          const normal = dist > 1e-6 ? diff.scale(1 / dist) : norms[faceIdx];
+          return {
+            A: poly,
+            B: circle,
+            normal,
+            penetration: circle.radius - dist,
+            contacts: [v2.clone()]
+          };
+        } else {
+          const normal = norms[faceIdx];
+          if (center.sub(v1).dot(normal) > circle.radius) return null;
+          const penetration = circle.radius - separation;
+          const contact = center.sub(normal.scale(circle.radius));
+          return {
+            A: poly,
+            B: circle,
+            normal,
+            penetration,
+            contacts: [contact]
+          };
+        }
+      }
+
+      function getSupport(verts, dir) {
+        let bestProj = -Infinity;
+        let bestVert = verts[0];
+        for (let i = 0; i < verts.length; i++) {
+          const proj = verts[i].dot(dir);
+          if (proj > bestProj) {
+            bestProj = proj;
+            bestVert = verts[i];
+          }
+        }
+        return bestVert;
+      }
+
+      function findAxisLeastPenetration(A, B) {
+        let bestDistance = -Infinity;
+        let bestIndex = -1;
+        const n = A.worldVertices.length;
+
+        for (let i = 0; i < n; i++) {
+          const normal = A.worldNormals[i];
+          const support = getSupport(B.worldVertices, normal.scale(-1));
+          const dist = normal.dot(support.sub(A.worldVertices[i]));
+          if (dist > bestDistance) {
+            bestDistance = dist;
+            bestIndex = i;
+          }
+        }
+        return { distance: bestDistance, faceIndex: bestIndex };
+      }
+
+      function clipSegmentToLine(vIn, normal, offset) {
+        const vOut = [];
+        const d0 = normal.dot(vIn[0]) - offset;
+        const d1 = normal.dot(vIn[1]) - offset;
+
+        if (d0 <= 0) vOut.push(vIn[0]);
+        if (d1 <= 0) vOut.push(vIn[1]);
+
+        if (d0 * d1 < 0) {
+          const alpha = d0 / (d0 - d1);
+          vOut.push(vIn[0].add(vIn[1].sub(vIn[0]).scale(alpha)));
+        }
+        return vOut;
+      }
+
+      function collidePolygonPolygon(A, B) {
+        const queryA = findAxisLeastPenetration(A, B);
+        if (queryA.distance >= 0) return null;
+
+        const queryB = findAxisLeastPenetration(B, A);
+        if (queryB.distance >= 0) return null;
+
+        let refPoly, incPoly, refIdx, flip;
+        // 加一点相对偏置保证帧间参考面选择稳定，防止堆叠抖动
+        if (queryA.distance >= queryB.distance * 0.95 + 0.01) {
+          refPoly = A;
+          incPoly = B;
+          refIdx = queryA.faceIndex;
+          flip = false;
+        } else {
+          refPoly = B;
+          incPoly = A;
+          refIdx = queryB.faceIndex;
+          flip = true;
+        }
+
+        const refNormal = refPoly.worldNormals[refIdx];
+        // 在入射多边形上找到最反平行于 refNormal 的面
+        let incIdx = 0;
+        let minDot = Infinity;
+        for (let i = 0; i < incPoly.worldNormals.length; i++) {
+          const d = refNormal.dot(incPoly.worldNormals[i]);
+          if (d < minDot) {
+            minDot = d;
+            incIdx = i;
+          }
+        }
+
+        let incidentFace = [
+          incPoly.worldVertices[incIdx],
+          incPoly.worldVertices[(incIdx + 1) % incPoly.worldVertices.length]
+        ];
+
+        const v1 = refPoly.worldVertices[refIdx];
+        const v2 = refPoly.worldVertices[(refIdx + 1) % refPoly.worldVertices.length];
+        const sidePlaneNormal = v2.sub(v1).normalize();
+
+        const negSide = -sidePlaneNormal.dot(v1);
+        const posSide = sidePlaneNormal.dot(v2);
+
+        incidentFace = clipSegmentToLine(incidentFace, sidePlaneNormal.scale(-1), negSide);
+        if (incidentFace.length < 2) return null;
+
+        incidentFace = clipSegmentToLine(incidentFace, sidePlaneNormal, posSide);
+        if (incidentFace.length < 2) return null;
+
+        const refC = refNormal.dot(v1);
+        const contacts = [];
+        let totalPen = 0;
+
+        for (let i = 0; i < incidentFace.length; i++) {
+          const sep = refNormal.dot(incidentFace[i]) - refC;
+          if (sep <= 0) {
+            contacts.push(incidentFace[i]);
+            totalPen += -sep;
+          }
+        }
+
+        if (contacts.length === 0) return null;
+
+        const normal = flip ? refNormal.scale(-1) : refNormal;
+        const penetration = totalPen / contacts.length;
+
+        return {
+          A,
+          B,
+          normal,
+          penetration,
+          contacts
+        };
+      }
+
+      // ==========================================
+      // 4. 冲量解算器与位置修正 (Impulse + Friction + Positional Correction)
+      // ==========================================
+      class ContactManifold {
+        constructor(raw, globalRestitution) {
+          this.A = raw.A;
+          this.B = raw.B;
+          this.normal = raw.normal;
+          this.penetration = raw.penetration;
+          this.contacts = raw.contacts;
+
+          // 弹性恢复系数取全局滑块设定，若相对法向碰撞速度很低则置零避免微震无法静止堆叠
+          this.e = globalRestitution;
+          this.sf = Math.sqrt(this.A.staticFriction * this.B.staticFriction);
+          this.df = Math.sqrt(this.A.dynamicFriction * this.B.dynamicFriction);
+
+          this.restitutionPerContact = new Array(this.contacts.length).fill(0);
+          for (let i = 0; i < this.contacts.length; i++) {
+            const c = this.contacts[i];
+            const ra = c.sub(this.A.position);
+            const rb = c.sub(this.B.position);
+            const rv = this.B.velocity
+              .add(Vec2.crossSV(this.B.angularVel, rb))
+              .sub(this.A.velocity)
+              .sub(Vec2.crossSV(this.A.angularVel, ra));
+            const velAlongNormal = rv.dot(this.normal);
+            // 静止接触阈值：低速挤压接触关闭反弹保证高层刚体稳定堆叠
+            this.restitutionPerContact[i] = velAlongNormal < -48 ? this.e : 0;
+          }
+        }
+
+        solveImpulses() {
+          const A = this.A;
+          const B = this.B;
+          const invMassSum = A.invMass + B.invMass;
+          if (invMassSum === 0) return;
+
+          const contactCount = this.contacts.length;
+
+          for (let i = 0; i < contactCount; i++) {
+            const contact = this.contacts[i];
+            const ra = contact.sub(A.position);
+            const rb = contact.sub(B.position);
+
+            let rv = B.velocity
+              .add(Vec2.crossSV(B.angularVel, rb))
+              .sub(A.velocity)
+              .sub(Vec2.crossSV(A.angularVel, ra));
+
+            const contactVel = rv.dot(this.normal);
+            if (contactVel > 0) continue;
+
+            const raCrossN = ra.cross(this.normal);
+            const rbCrossN = rb.cross(this.normal);
+            const denom =
+              invMassSum +
+              raCrossN * raCrossN * A.invInertia +
+              rbCrossN * rbCrossN * B.invInertia;
+
+            const e = this.restitutionPerContact[i];
+            let j = -(1 + e) * contactVel;
+            j /= denom * contactCount;
+
+            const normalImpulse = this.normal.scale(j);
+            A.applyImpulse(normalImpulse.scale(-1), ra);
+            B.applyImpulse(normalImpulse, rb);
+
+            // 更新相对速度后计算切向库仑摩擦冲量
+            rv = B.velocity
+              .add(Vec2.crossSV(B.angularVel, rb))
+              .sub(A.velocity)
+              .sub(Vec2.crossSV(A.angularVel, ra));
+
+            let tangent = rv.sub(this.normal.scale(rv.dot(this.normal)));
+            const tLen = tangent.len();
+            if (tLen < 1e-6) continue;
+            tangent = tangent.scale(1 / tLen);
+
+            const raCrossT = ra.cross(tangent);
+            const rbCrossT = rb.cross(tangent);
+            const denomT =
+              invMassSum +
+              raCrossT * raCrossT * A.invInertia +
+              rbCrossT * rbCrossT * B.invInertia;
+
+            let jt = -rv.dot(tangent);
+            jt /= denomT * contactCount;
+
+            let frictionImpulse;
+            if (Math.abs(jt) < j * this.sf) {
+              frictionImpulse = tangent.scale(jt);
+            } else {
+              frictionImpulse = tangent.scale(-j * this.df);
+            }
+
+            A.applyImpulse(frictionImpulse.scale(-1), ra);
+            B.applyImpulse(frictionImpulse, rb);
+          }
+        }
+
+        positionalCorrection() {
+          const A = this.A;
+          const B = this.B;
+          const invMassSum = A.invMass + B.invMass;
+          if (invMassSum === 0) return;
+
+          const slop = 0.35;     // 允许极微小重叠避免抖动
+          const percent = 0.45;  // Baumgarte 穿透位置修正比例
+          const corrMag = (Math.max(this.penetration - slop, 0) / invMassSum) * percent;
+          if (corrMag <= 0) return;
+
+          const correction = this.normal.scale(corrMag);
+          if (A.invMass > 0) {
+            A.position.x -= correction.x * A.invMass;
+            A.position.y -= correction.y * A.invMass;
+          }
+          if (B.invMass > 0) {
+            B.position.x += correction.x * B.invMass;
+            B.position.y += correction.y * B.invMass;
+          }
+        }
+      }
+
+      // ==========================================
+      // 5. 物理世界管理 (World)
+      // ==========================================
+      class PhysicsWorld {
+        constructor(width, height) {
+          this.width = width;
+          this.height = height;
+          this.gravity = new Vec2(0, 980);
+          this.restitution = 0.35;
+          this.bodies = [];
+          this.manifolds = [];
+          this.subSteps = 4;
+          this.solverIterations = 10;
+        }
+
+        clear() {
+          this.bodies = [];
+          this.manifolds = [];
+        }
+
+        addBody(body) {
+          this.bodies.push(body);
+          return body;
+        }
+
+        buildBoundariesAndRamps(w, h) {
+          // 清理旧的静态边界但保留动态物体（用于窗口缩放）或重建
+          this.bodies = this.bodies.filter(b => !b.isBoundary);
+
+          const wallThickness = 120;
+          const wallColor = "#1e293b";
+
+          // 地面、顶棚、左右高墙（加厚防止高速抛掷隧穿飞出画布）
+          const ground = RigidBody.createBox(w * 0.5, h + wallThickness * 0.5 - 24, w + wallThickness * 2, wallThickness, {
+            isStatic: true, color: wallColor, staticFriction: 0.75, dynamicFriction: 0.55
+          });
+          const ceiling = RigidBody.createBox(w * 0.5, -wallThickness * 0.5 + 8, w + wallThickness * 2, wallThickness, {
+            isStatic: true, color: wallColor
+          });
+          const leftWall = RigidBody.createBox(-wallThickness * 0.5 + 14, h * 0.5, wallThickness, h + wallThickness * 2, {
+            isStatic: true, color: wallColor
+          });
+          const rightWall = RigidBody.createBox(w + wallThickness * 0.5 - 14, h * 0.5, wallThickness, h + wallThickness * 2, {
+            isStatic: true, color: wallColor
+          });
+
+          // 两条静态斜坡 (Ramps / Slopes)
+          const rampLeft = RigidBody.createBox(
+            Math.min(w * 0.27, 360),
+            h * 0.42,
+            Math.min(w * 0.28, 320),
+            18,
+            {
+              isStatic: true,
+              angle: 0.32,
+              color: "#334155",
+              staticFriction: 0.45,
+              dynamicFriction: 0.32,
+              label: "ramp"
+            }
+          );
+
+          const rampRight = RigidBody.createBox(
+            w - Math.min(w * 0.24, 310),
+            h * 0.62,
+            Math.min(w * 0.26, 290),
+            18,
+            {
+              isStatic: true,
+              angle: -0.28,
+              color: "#334155",
+              staticFriction: 0.45,
+              dynamicFriction: 0.32,
+              label: "ramp"
+            }
+          );
+
+          [ground, ceiling, leftWall, rightWall, rampLeft, rampRight].forEach(b => {
+            b.isBoundary = true;
+            this.bodies.unshift(b);
+          });
+        }
+
+        step(dt) {
+          const subDt = dt / this.subSteps;
+          let lastManifolds = [];
+
+          for (let s = 0; s < this.subSteps; s++) {
+            // 1. 积分外力与速度 (Semi-implicit Euler: Velocity)
+            for (let i = 0; i < this.bodies.length; i++) {
+              const b = this.bodies[i];
+              if (b.invMass === 0) continue;
+
+              b.velocity.x += (this.gravity.x + b.force.x * b.invMass) * subDt;
+              b.velocity.y += (this.gravity.y + b.force.y * b.invMass) * subDt;
+              b.angularVel += b.torque * b.invInertia * subDt;
+
+              // 轻微空气阻尼稳定高速旋转与能量误差
+              const linDamp = Math.max(0, 1 - 0.08 * subDt);
+              const angDamp = Math.max(0, 1 - 0.12 * subDt);
+              b.velocity.x *= linDamp;
+              b.velocity.y *= linDamp;
+              b.angularVel *= angDamp;
+
+              // 限速保护防止极端拖拽产生飞出
+              const maxSpeed = 2400;
+              const spSq = b.velocity.lenSq();
+              if (spSq > maxSpeed * maxSpeed) {
+                const scale = maxSpeed / Math.sqrt(spSq);
+                b.velocity.x *= scale;
+                b.velocity.y *= scale;
+              }
+            }
+
+            // 2. 更新所有刚体包围盒与世界变换并碰撞检测
+            for (let i = 0; i < this.bodies.length; i++) {
+              this.bodies[i].updateWorldTransform();
+            }
+
+            const manifolds = [];
+            const count = this.bodies.length;
+            for (let i = 0; i < count; i++) {
+              const A = this.bodies[i];
+              for (let j = i + 1; j < count; j++) {
+                const B = this.bodies[j];
+                const raw = detectCollision(A, B);
+                if (raw) {
+                  manifolds.push(new ContactManifold(raw, this.restitution));
+                }
+              }
+            }
+
+            // 3. 顺序冲量迭代求解 (Sequential Impulse Solver)
+            for (let iter = 0; iter < this.solverIterations; iter++) {
+              for (let m = 0; m < manifolds.length; m++) {
+                manifolds[m].solveImpulses();
+              }
+            }
+
+            // 4. 积分位置与朝向角
+            for (let i = 0; i < count; i++) {
+              const b = this.bodies[i];
+              if (b.invMass === 0) continue;
+              b.position.x += b.velocity.x * subDt;
+              b.position.y += b.velocity.y * subDt;
+              b.angle += b.angularVel * subDt;
+              b.force.set(0, 0);
+              b.torque = 0;
+            }
+
+            // 5. 位置穿透修正 (Positional Correction) + 边界安全兜底
+            for (let m = 0; m < manifolds.length; m++) {
+              manifolds[m].positionalCorrection();
+            }
+
+            for (let i = 0; i < count; i++) {
+              const b = this.bodies[i];
+              if (b.invMass === 0) continue;
+              const margin = 16;
+              if (b.position.x < margin) {
+                b.position.x = margin;
+                if (b.velocity.x < 0) b.velocity.x *= -this.restitution;
+              } else if (b.position.x > this.width - margin) {
+                b.position.x = this.width - margin;
+                if (b.velocity.x > 0) b.velocity.x *= -this.restitution;
+              }
+              if (b.position.y < margin) {
+                b.position.y = margin;
+                if (b.velocity.y < 0) b.velocity.y *= -this.restitution;
+              } else if (b.position.y > this.height - 26) {
+                b.position.y = this.height - 26;
+                if (b.velocity.y > 0) b.velocity.y *= -this.restitution;
+              }
+              b.updateWorldTransform();
+            }
+
+            lastManifolds = manifolds;
+          }
+
+          this.manifolds = lastManifolds;
+        }
+      }
+
+      // ==========================================
+      // 6. 场景初始化、高清渲染与交互绑定
+      // ==========================================
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+
+      const fpsDisplay = document.getElementById("fps-display");
+      const bodyCountDisplay = document.getElementById("body-count");
+      const contactCountDisplay = document.getElementById("contact-count");
+      const gravitySlider = document.getElementById("gravity-slider");
+      const gravityVal = document.getElementById("gravity-val");
+      const restitutionSlider = document.getElementById("restitution-slider");
+      const restitutionVal = document.getElementById("restitution-val");
+      const pauseBtn = document.getElementById("pause-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const stackBtn = document.getElementById("stack-btn");
+      const shapeBtns = document.querySelectorAll(".shape-btn");
+
+      let viewWidth = window.innerWidth;
+      let viewHeight = window.innerHeight;
+      let dpr = window.devicePixelRatio || 1;
+
+      const world = new PhysicsWorld(viewWidth, viewHeight);
+      let isPaused = false;
+      let selectedSpawnShape = "random";
+
+      function resizeCanvas() {
+        dpr = window.devicePixelRatio || 1;
+        viewWidth = window.innerWidth;
+        viewHeight = window.innerHeight;
+
+        canvas.width = Math.floor(viewWidth * dpr);
+        canvas.height = Math.floor(viewHeight * dpr);
+        canvas.style.width = viewWidth + "px";
+        canvas.style.height = viewHeight + "px";
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        world.width = viewWidth;
+        world.height = viewHeight;
+        world.buildBoundariesAndRamps(viewWidth, viewHeight);
+      }
+
+      function spawnRandomBody(x, y, mode = "random") {
+        let choice = mode;
+        if (choice === "random") {
+          const r = Math.random();
+          if (r < 0.36) choice = "box";
+          else if (r < 0.68) choice = "circle";
+          else choice = "poly";
+        }
+
+        const angle = (Math.random() - 0.5) * 0.6;
+        let body;
+        if (choice === "circle") {
+          const radius = 18 + Math.random() * 14;
+          body = RigidBody.createCircle(x, y, radius, { restitution: world.restitution });
+        } else if (choice === "box") {
+          const w = 36 + Math.random() * 28;
+          const h = 30 + Math.random() * 24;
+          body = RigidBody.createBox(x, y, w, h, { angle, restitution: world.restitution });
+        } else {
+          const sides = 3 + Math.floor(Math.random() * 4); // 三角形 ~ 六边形
+          const radius = 22 + Math.random() * 14;
+          body = RigidBody.createRegularPolygon(x, y, sides, radius, { angle, restitution: world.restitution });
+        }
+        return world.addBody(body);
+      }
+
+      function spawnPyramidStack(centerX) {
+        const boxW = 46;
+        const boxH = 34;
+        const groundY = viewHeight - 24;
+        const rows = 5; // 5+4+3+2+1 = 15 个刚体堆叠塔
+        for (let row = 0; row < rows; row++) {
+          const cols = rows - row;
+          const startX = centerX - ((cols - 1) * (boxW + 3)) * 0.5;
+          const y = groundY - boxH * 0.5 - row * (boxH + 0.5);
+          for (let col = 0; col < cols; col++) {
+            const x = startX + col * (boxW + 3);
+            world.addBody(
+              RigidBody.createBox(x, y, boxW, boxH, {
+                restitution: world.restitution,
+                staticFriction: 0.7,
+                dynamicFriction: 0.5
+              })
+            );
+          }
+        }
+      }
+
+      function initDemoScene() {
+        world.clear();
+        world.buildBoundariesAndRamps(viewWidth, viewHeight);
+
+        // 地面中央偏左生成 15 个稳定矩形金字塔堆叠
+        const stackX = Math.max(viewWidth * 0.5, 420);
+        spawnPyramidStack(stackX);
+
+        // 斜坡上方生成滚落的圆形与凸多边形刚体（总动态刚体约 21 个）
+        const rampDropX = Math.min(viewWidth * 0.18, 240);
+        world.addBody(RigidBody.createCircle(rampDropX - 30, viewHeight * 0.16, 22));
+        world.addBody(RigidBody.createCircle(rampDropX + 25, viewHeight * 0.10, 26));
+        world.addBody(RigidBody.createRegularPolygon(rampDropX, viewHeight * 0.23, 5, 25));
+        world.addBody(RigidBody.createRegularPolygon(rampDropX + 45, viewHeight * 0.20, 6, 23));
+
+        const rightDropX = viewWidth - Math.min(viewWidth * 0.18, 230);
+        world.addBody(RigidBody.createCircle(rightDropX, viewHeight * 0.30, 24));
+        world.addBody(RigidBody.createRegularPolygon(rightDropX - 35, viewHeight * 0.22, 3, 28));
+      }
+
+      // ==========================================
+      // 7. 鼠标/触控拖拽与抛掷交互 (Spring-Damper Grabber)
+      // ==========================================
+      const dragState = {
+        active: false,
+        body: null,
+        localAnchor: new Vec2(0, 0),
+        pointerPos: new Vec2(0, 0),
+        downPos: new Vec2(0, 0),
+        downTime: 0,
+        moved: false,
+        pointerHistory: []
+      };
+
+      function getPointerCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        return new Vec2(e.clientX - rect.left, e.clientY - rect.top);
+      }
+
+      function findBodyAt(point) {
+        for (let i = world.bodies.length - 1; i >= 0; i--) {
+          const b = world.bodies[i];
+          if (b.isStatic) continue;
+          if (b.containsPoint(point)) return b;
+        }
+        return null;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        canvas.setPointerCapture(e.pointerId);
+        const pos = getPointerCoords(e);
+        dragState.pointerPos = pos;
+        dragState.downPos = pos.clone();
+        dragState.downTime = performance.now();
+        dragState.moved = false;
+        dragState.pointerHistory = [{ pos: pos.clone(), time: performance.now() }];
+
+        const hit = findBodyAt(pos);
+        if (hit) {
+          dragState.active = true;
+          dragState.body = hit;
+          dragState.localAnchor = pos.sub(hit.position).rotate(-hit.angle);
+          canvas.style.cursor = "grabbing";
+        } else {
+          dragState.active = false;
+          dragState.body = null;
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        const pos = getPointerCoords(e);
+        dragState.pointerPos = pos;
+
+        if (pos.sub(dragState.downPos).lenSq() > 36) {
+          dragState.moved = true;
+        }
+
+        if (dragState.active && dragState.body) {
+          const now = performance.now();
+          dragState.pointerHistory.push({ pos: pos.clone(), time: now });
+          while (dragState.pointerHistory.length > 6) {
+            dragState.pointerHistory.shift();
+          }
+          // 暂停模式下也支持直接拖动位置
+          if (isPaused) {
+            const worldOffset = dragState.localAnchor.rotate(dragState.body.angle);
+            dragState.body.position = pos.sub(worldOffset);
+            dragState.body.velocity.set(0, 0);
+            dragState.body.angularVel = 0;
+            dragState.body.updateWorldTransform();
+          }
+        } else {
+          const hover = findBodyAt(pos);
+          canvas.style.cursor = hover ? "grab" : "crosshair";
+        }
+      });
+
+      function releasePointer() {
+        if (dragState.active && dragState.body) {
+          // 根据最近轨迹赋予抛掷速度
+          const hist = dragState.pointerHistory;
+          if (hist.length >= 2 && !isPaused) {
+            const first = hist[0];
+            const last = hist[hist.length - 1];
+            const dt = (last.time - first.time) / 1000;
+            if (dt > 0.004) {
+              const throwVel = last.pos.sub(first.pos).scale(1 / dt);
+              const maxThrow = 1800;
+              const len = throwVel.len();
+              if (len > maxThrow) {
+                throwVel.x = (throwVel.x / len) * maxThrow;
+                throwVel.y = (throwVel.y / len) * maxThrow;
+              }
+              dragState.body.velocity = throwVel;
+            }
+          }
+          dragState.active = false;
+          dragState.body = null;
+          canvas.style.cursor = "crosshair";
+        } else if (!dragState.moved) {
+          // 空白处点击生成新刚体
+          const p = dragState.pointerPos;
+          if (p.x > 24 && p.x < viewWidth - 24 && p.y > 24 && p.y < viewHeight - 36) {
+            spawnRandomBody(p.x, p.y, selectedSpawnShape);
+          }
+        }
+      }
+
+      canvas.addEventListener("pointerup", releasePointer);
+      canvas.addEventListener("pointercancel", () => {
+        dragState.active = false;
+        dragState.body = null;
+        canvas.style.cursor = "crosshair";
+      });
+
+      function applyDragSpring(dt) {
+        if (!dragState.active || !dragState.body || isPaused) return;
+        const b = dragState.body;
+        const r = dragState.localAnchor.rotate(b.angle);
+        const worldAnchor = b.position.add(r);
+        const diff = dragState.pointerPos.sub(worldAnchor);
+
+        // 弹簧阻尼牵引力作用于抓取锚点产生自然的平移与扭矩
+        const stiffness = 120;
+        const damping = 16;
+        const anchorVel = b.velocity.add(Vec2.crossSV(b.angularVel, r));
+        const accel = diff.scale(stiffness).sub(anchorVel.scale(damping));
+        const impulse = accel.scale(b.mass * dt);
+
+        b.applyImpulse(impulse, r);
+        b.angularVel *= Math.max(0, 1 - 4.5 * dt);
+      }
+
+      // ==========================================
+      // 8. UI 控件事件绑定
+      // ==========================================
+      gravitySlider.addEventListener("input", () => {
+        const val = parseFloat(gravitySlider.value);
+        world.gravity.y = val;
+        gravityVal.textContent = `${val} px/s²`;
+      });
+
+      restitutionSlider.addEventListener("input", () => {
+        const val = parseFloat(restitutionSlider.value);
+        world.restitution = val;
+        restitutionVal.textContent = val.toFixed(2);
+      });
+
+      pauseBtn.addEventListener("click", () => {
+        isPaused = !isPaused;
+        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+        pauseBtn.classList.toggle("paused", isPaused);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        initDemoScene();
+      });
+
+      stackBtn.addEventListener("click", () => {
+        const rx = viewWidth * (0.38 + Math.random() * 0.28);
+        for (let i = 0; i < 6; i++) {
+          world.addBody(
+            RigidBody.createBox(rx + (Math.random() - 0.5) * 6, 80 + i * 38, 44, 34, {
+              restitution: world.restitution
+            })
+          );
+        }
+      });
+
+      shapeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          shapeBtns.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedSpawnShape = btn.dataset.shape;
+        });
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // ==========================================
+      // 9. 高清 Canvas 渲染管线与主循环 (requestAnimationFrame)
+      // ==========================================
+      function renderBackgroundGrid() {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+        const step = 48;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = step; x < viewWidth; x += step) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, viewHeight);
+        }
+        for (let y = step; y < viewHeight; y += step) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(viewWidth, y);
+        }
+        ctx.stroke();
+      }
+
+      function renderBodies() {
+        for (let i = 0; i < world.bodies.length; i++) {
+          const b = world.bodies[i];
+
+          ctx.save();
+          if (b.type === "circle") {
+            ctx.beginPath();
+            ctx.arc(b.position.x, b.position.y, b.radius, 0, Math.PI * 2);
+            ctx.fillStyle = b.color;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+            ctx.stroke();
+
+            // 绘制朝向半径线直观展示旋转角速度与朝向角
+            const rx = b.position.x + Math.cos(b.angle) * b.radius;
+            const ry = b.position.y + Math.sin(b.angle) * b.radius;
+            ctx.beginPath();
+            ctx.moveTo(b.position.x, b.position.y);
+            ctx.lineTo(rx, ry);
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.75)";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(b.position.x, b.position.y, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+            ctx.fill();
+          } else {
+            const verts = b.worldVertices;
+            if (verts.length > 0) {
+              ctx.beginPath();
+              ctx.moveTo(verts[0].x, verts[0].y);
+              for (let k = 1; k < verts.length; k++) {
+                ctx.lineTo(verts[k].x, verts[k].y);
+              }
+              ctx.closePath();
+
+              ctx.fillStyle = b.color;
+              ctx.fill();
+
+              if (b.isStatic) {
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = b.label === "ramp" ? "#64748b" : "#334155";
+                ctx.stroke();
+              } else {
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+                ctx.stroke();
+
+                // 绘制质心与朝向短线
+                const dirX = b.position.x + Math.cos(b.angle) * 10;
+                const dirY = b.position.y + Math.sin(b.angle) * 10;
+                ctx.beginPath();
+                ctx.moveTo(b.position.x, b.position.y);
+                ctx.lineTo(dirX, dirY);
+                ctx.strokeStyle = "rgba(15, 23, 42, 0.7)";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(b.position.x, b.position.y, 2.2, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
+                ctx.fill();
+              }
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      function renderContactsAndDrag() {
+        // 绘制碰撞接触点高光微粒
+        ctx.fillStyle = "#fde047";
+        let totalContacts = 0;
+        for (let i = 0; i < world.manifolds.length; i++) {
+          const m = world.manifolds[i];
+          for (let j = 0; j < m.contacts.length; j++) {
+            const c = m.contacts[j];
+            totalContacts++;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 绘制橡皮筋拖拽牵引线
+        if (dragState.active && dragState.body) {
+          const anchor = dragState.body.position.add(
+            dragState.localAnchor.rotate(dragState.body.angle)
+          );
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(anchor.x, anchor.y);
+          ctx.lineTo(dragState.pointerPos.x, dragState.pointerPos.y);
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(anchor.x, anchor.y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(dragState.pointerPos.x, dragState.pointerPos.y, 6, 0, Math.PI * 2);
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        return totalContacts;
+      }
+
+      let lastTime = performance.now();
+      let fpsAccum = 0;
+      let fpsFrames = 0;
+
+      function mainLoop(now) {
+        const rawDt = (now - lastTime) / 1000;
+        lastTime = now;
+
+        // 限制最大时间步长防止切后台恢复后爆炸
+        const dt = Math.min(rawDt, 1 / 30);
+
+        if (!isPaused) {
+          applyDragSpring(dt);
+          world.step(dt);
+        }
+
+        renderBackgroundGrid();
+        renderBodies();
+        const contactCount = renderContactsAndDrag();
+
+        // 更新实时 HUD 数据
+        fpsAccum += rawDt;
+        fpsFrames++;
+        if (fpsAccum >= 0.25) {
+          const fps = Math.round(fpsFrames / fpsAccum);
+          fpsDisplay.textContent = String(fps);
+          fpsAccum = 0;
+          fpsFrames = 0;
+        }
+
+        let dynamicCount = 0;
+        for (let i = 0; i < world.bodies.length; i++) {
+          if (!world.bodies[i].isStatic) dynamicCount++;
+        }
+        bodyCountDisplay.textContent = String(dynamicCount);
+        contactCountDisplay.textContent = String(contactCount);
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      // 启动初始化
+      resizeCanvas();
+      initDemoScene();
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Normalize line endings & keep GitHub Linguist focused on core platform code
+* text=auto eol=lf
+
+docs/archive/** linguist-vendored
+submissions/** linguist-vendored
+web/public/artifacts/** linguist-generated
+web/public/starters/** linguist-generated
+web/src/data/leaderboard.json linguist-generated

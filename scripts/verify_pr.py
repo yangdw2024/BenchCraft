@@ -276,15 +276,32 @@ def run_sandbox_tests(
         else:
             run_cmd = exec_parts
 
-        proc = subprocess.run(
-            run_cmd,
-            cwd=str(work),
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-            shell=False,
-        )
+        try:
+            proc = subprocess.run(
+                run_cmd,
+                cwd=str(work),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                shell=False,
+            )
+        except subprocess.TimeoutExpired:
+            return {
+                "passed_tests": 0,
+                "total_tests": 1,
+                "auto_pass_rate": 0.0,
+                "test_cases": [
+                    {
+                        "name": "sandbox_timeout",
+                        "passed": False,
+                        "duration_ms": float(timeout_s * 1000),
+                        "message": f"Execution timed out after {timeout_s}s",
+                    }
+                ],
+                "tests_sha256": compute_dir_sha256(task_dir / "tests"),
+                "returncode": 124,
+            }
 
         if is_pytest:
             if not junit_path.exists():

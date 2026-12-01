@@ -1,0 +1,31 @@
+id: t009-crdt-text-rga-sync
+title: "零依赖分布式协同文本 CRDT (RGA) 与乱序因果同步"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "core-algorithm"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "rga_crdt.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: convergence_and_order
+      label: "多副本强最终一致性与确定性并发排序"
+      description: "不同站点在相同位置并发插入时按 (lamport_clock, site_id) 确定性收敛"
+    - id: causal_buffering
+      label: "乱序投递因果缓冲与幂等去重"
+      description: "先收到子操作或删除操作时安全挂起等待父节点到达，重复投递幂等无副作用"
+    - id: tombstone_and_index
+      label: "墓碑删除与可见索引精确映射"
+      description: "本地插入/删除仅按可见字符下标定位，正确跳过已删除墓碑节点"
+    - id: code_clarity
+      label: "零依赖实现清晰度与性能"
+      description: "仅使用 Python 标准库，千级操作同步耗时低于 200ms"

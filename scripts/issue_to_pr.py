@@ -282,6 +282,14 @@ execution:
   turns: 1
   est_cost_usd: 0.02
   agent_harness: null
+eval_metadata:
+  exact_model_id: "deepseek-v3-2"
+  model_snapshot: "2026-11-26"
+  temperature: 0.0
+  thinking_budget: "default"
+  evaluated_at: "2026-11-26"
+  environment: "Python 3.11 / Linux-x64"
+  reproduce_command: "python scripts/run_real_eval.py --model deepseek-v3-2 --task t001-mini-markdown-zero-dep"
 scores:
   auto_pass_rate: 0.0
   rubric_scores:

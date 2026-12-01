@@ -160,6 +160,16 @@ export interface TestCaseResult {
   message: string;
 }
 
+export interface EvalMetadata {
+  exact_model_id: string;
+  model_snapshot: string;
+  temperature: number | null;
+  thinking_budget: string | number | null;
+  evaluated_at: string;
+  environment: string;
+  reproduce_command: string;
+}
+
 export interface ArtifactEntry {
   sub_id: string;
   model_id: string;
@@ -177,6 +187,7 @@ export interface ArtifactEntry {
   rubric_scores: Record<string, number>;
   composite: number;
   comment: string;
+  eval_metadata?: EvalMetadata;
   test_cases: TestCaseResult[];
 }
 

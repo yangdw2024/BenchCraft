@@ -1,0 +1,42 @@
+task_id: t001-mini-markdown-zero-dep
+model_id: gemini-3-5-flash-lite
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.001
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-3.5-flash-lite
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: default
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-3-5-flash-lite
+    --task t001-mini-markdown-zero-dep --temperature 0.0
+scores:
+  auto_pass_rate: 0.0
+  rubric_scores:
+    code_clarity: 0.5
+    edge_resilience: 0.5
+    security_sanitization: 0.5
+    linear_performance: 0.5
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 0/1 tests (0.0%)
+    in 9.9s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-01T15:03:16Z'
+  tests_sha256: 0ddb575e76a29f4f8396fc61d5fac50d5c960e312d2fefd5b1837de7bce99b84
+  passed_tests: 0
+  total_tests: 1
+  test_cases:
+  - name: sandbox_timeout
+    passed: false
+    duration_ms: 25000.0
+    message: Execution timed out after 25s

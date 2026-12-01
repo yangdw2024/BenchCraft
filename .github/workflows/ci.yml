@@ -1,0 +1,60 @@
+name: BenchCraft CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Run Python unit tests
+        run: python -m pytest tests/ -v
+
+      - name: Cargo check Rust reference solutions
+        run: |
+          for manifest in tasks/*/reference_solution/Cargo.toml; do
+            if [ -f "$manifest" ]; then
+              cargo check --manifest-path "$manifest"
+            fi
+          done
+
+      - name: Validate schema & ranking engine dry-run
+        run: |
+          python scripts/verify_pr.py --all --skip-sandbox
+          python scripts/ranking_engine.py --dry-run
+
+      - name: Frontend typecheck, unit tests & build
+        working-directory: web
+        env:
+          VITE_REPO_SLUG: "${{ github.repository }}"
+        run: |
+          export VITE_BASE_PATH="/${GITHUB_REPOSITORY#*/}/"
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build

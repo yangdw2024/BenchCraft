@@ -243,6 +243,14 @@ BenchCraft/
 | `execution.turns` | `integer` | 是 | 整数 `>= 1`；若 `mode == "1-shot"` 则强制 `turns == 1` |
 | `execution.est_cost_usd` | `number \| null` | 是 | `null` 或 `>= 0.0` 浮点数 |
 | `execution.agent_harness` | `string \| null` | 是 | `null` 或长度 `1..60` 字符串；若 `mode == "1-shot"` 则强制 `null` |
+| `eval_metadata` | `object` | 是 | 可复现评测元数据（强制记录精确模型与环境，禁止包含密钥/本机路径/内网地址） |
+| `eval_metadata.exact_model_id` | `string` | 是 | 精确 API/CLI 模型标识符（长度 `1..120`） |
+| `eval_metadata.model_snapshot` | `string` | 是 | 模型快照版本或评测日期标记（长度 `4..40`） |
+| `eval_metadata.temperature` | `number \| null` | 是 | 采样温度（`0.0..2.0` 或 `null`） |
+| `eval_metadata.thinking_budget` | `string \| integer \| null` | 是 | 思考预算/推理强度（如 `"default"`、`"medium"`、`8192` 或 `null`） |
+| `eval_metadata.evaluated_at` | `string` | 是 | 实测日期，合法 `YYYY-MM-DD` |
+| `eval_metadata.environment` | `string` | 是 | 运行与沙箱环境摘要（长度 `3..200`，禁止硬编码机器绝对路径） |
+| `eval_metadata.reproduce_command` | `string` | 是 | 脱敏后的复现命令（长度 `5..300`，禁止包含 API Key 或 `127.0.0.1`） |
 | `scores` | `object` | 是 | 成绩对象 |
 | `scores.auto_pass_rate` | `number` | 是 | 浮点数 `0.0 <= auto_pass_rate <= 1.0`（PR 验卷阶段由 `verify_pr.py` 沙箱实测覆写锁定） |
 | `scores.rubric_scores` | `object` | 是 | 键集合必须与对应 `task.yaml -> rubric.criteria[].id` **完全一致**，每个值域为 `0.0 <= v <= 5.0` |

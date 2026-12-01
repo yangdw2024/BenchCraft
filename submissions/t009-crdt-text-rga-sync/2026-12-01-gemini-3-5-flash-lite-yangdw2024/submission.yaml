@@ -1,0 +1,126 @@
+task_id: t009-crdt-text-rga-sync
+model_id: gemini-3-5-flash-lite
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.001
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-3.5-flash-lite
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: default
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-3-5-flash-lite
+    --task t009-crdt-text-rga-sync --temperature 0.0
+scores:
+  auto_pass_rate: 0.1111
+  rubric_scores:
+    convergence_and_order: 1.0
+    causal_buffering: 1.0
+    tombstone_and_index: 1.0
+    code_clarity: 1.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 2/18 tests (11.1%)
+    in 5.3s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-01T15:04:13Z'
+  tests_sha256: 29d00934eaa745fc80877eb7ad6005c472fb490ed4b5667e698f9c5d5c2effe6
+  passed_tests: 2
+  total_tests: 18
+  test_cases:
+  - name: tests.test_rga_crdt::test_01_empty_initial_text
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_rga_crdt::test_02_sequential_local_inserts
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_03_insert_middle_and_front
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_04_local_delete_and_tombstone_index_skipping
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_05_validation_errors
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_rga_crdt::test_06_concurrent_insert_same_position_converges
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_07_concurrent_word_typing_no_interleaving
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_08_lamport_clock_advances_on_remote_apply
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_09_idempotent_duplicate_insert_and_delete
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_10_out_of_order_insert_causal_buffering
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_11_delete_arrives_before_insert_buffered
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_12_insert_after_deleted_node_works
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_13_three_way_shuffled_delivery_convergence
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_14_export_ops_bootstraps_fresh_replica
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_15_delete_same_char_concurrently
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_16_random_fuzz_convergence_5_replicas
+    passed: false
+    duration_ms: 1.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_17_unicode_characters_supported
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'
+  - name: tests.test_rga_crdt::test_18_performance_1000_ops
+    passed: false
+    duration_ms: 0.0
+    message: 'AttributeError: ''set'' object has no attribute ''nid'' and no __dict__
+      for setting new attributes'

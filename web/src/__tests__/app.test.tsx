@@ -4,7 +4,7 @@ import { computeParetoPoints } from '../utils/pareto';
 import { buildZipBlob } from '../utils/zipBuilder';
 import { buildQueryString, readInitialQueryState } from '../utils/urlSync';
 import rawLeaderboard from '../data/leaderboard.json';
-import type { LeaderboardPayload } from '../types/leaderboard';
+import type { LeaderboardPayload, ModelLeaderboardRow } from '../types/leaderboard';
 
 const data = rawLeaderboard as unknown as LeaderboardPayload;
 
@@ -13,10 +13,13 @@ describe('BenchCraft Frontend Core Modules', () => {
     window.history.replaceState(null, '', '/');
     render(<App />);
     expect(screen.getByText('BenchCraft')).toBeInTheDocument();
-    expect(screen.getByText('Claude 4.5 Sonnet')).toBeInTheDocument();
-    expect(screen.getByText('DeepSeek-V3.2')).toBeInTheDocument();
+    const rows = data.models_leaderboard['1-shot'].overall;
+    expect(rows.length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(rows[0].name).length).toBeGreaterThanOrEqual(1);
     if (data.is_demo_dataset) {
       expect(screen.getByTestId('demo-seed-banner')).toBeInTheDocument();
+    } else {
+      expect(screen.queryByTestId('demo-seed-banner')).not.toBeInTheDocument();
     }
   });
 
@@ -47,8 +50,18 @@ describe('BenchCraft Frontend Core Modules', () => {
   });
 
   it('computes Pareto frontier accurately and plots self-hosted models without NaN', () => {
-    const rows = data.models_leaderboard['1-shot'].overall;
-    const { frontier, selfHosted, selfHostedPoints, allPoints, xDomain } = computeParetoPoints(rows);
+    const baseRows = data.models_leaderboard['1-shot'].overall;
+    const syntheticSelfHost: ModelLeaderboardRow = {
+      ...baseRows[0],
+      model_id: 'self-hosted-fixture',
+      name: 'Self Hosted Fixture',
+      avg_task_cost_usd: null,
+      open_weights: true,
+    };
+    const { frontier, selfHosted, selfHostedPoints, allPoints, xDomain } = computeParetoPoints([
+      ...baseRows,
+      syntheticSelfHost,
+    ]);
     expect(frontier.length).toBeGreaterThanOrEqual(1);
     for (let i = 1; i < frontier.length; i++) {
       expect(frontier[i].elo).toBeGreaterThan(frontier[i - 1].elo);
@@ -73,11 +86,11 @@ describe('BenchCraft Frontend Core Modules', () => {
       track: 'agentic',
       category: 'port',
       openness: 'open',
-      q: 'deepseek',
+      q: 'gemini',
       hidePreview: false,
       hideProvisional: true,
-      pkA: 'claude-4-5-sonnet',
-      pkB: 'deepseek-v3-2',
+      pkA: 'claude-opus-5-5',
+      pkB: 'gemini-4-neon',
       pkTask: 't001-mini-markdown-zero-dep',
       task: '',
       theme: 'dark',
@@ -86,6 +99,10 @@ describe('BenchCraft Frontend Core Modules', () => {
     const parsed = readInitialQueryState();
     expect(parsed.tab).toBe('arena');
     expect(parsed.track).toBe('agentic');
-    expect(parsed.pkA).toBe('claude-4-5-sonnet');
+    expect(parsed.category).toBe('port');
+    expect(parsed.openness).toBe('open');
+    expect(parsed.q).toBe('gemini');
+    expect(parsed.hideProvisional).toBe(true);
+    expect(parsed.theme).toBe('dark');
   });
 });

@@ -1,0 +1,177 @@
+task_id: t004-python-cli-to-rust-port
+model_id: gemini-3-5-flash-lite
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.001
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-3.5-flash-lite
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: default
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-3-5-flash-lite
+    --task t004-python-cli-to-rust-port --temperature 0.0
+scores:
+  auto_pass_rate: 0.0556
+  rubric_scores:
+    behavioral_parity: 0.8
+    rust_safety: 0.8
+    error_handling: 0.8
+    performance_and_cleanliness: 0.8
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 1/18 tests (5.6%)
+    in 13.0s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-01T15:03:53Z'
+  tests_sha256: dbf85cd015d441249151133cfc8296b24d2a2607ea83f1acf28002846972532a
+  passed_tests: 1
+  total_tests: 18
+  test_cases:
+  - name: tests.test_differential_cli::test_01_rust_compiles_cleanly
+    passed: false
+    duration_ms: 1156.0
+    message: "AssertionError: error: expected item, found `import`\n   --> C:\\Users\\\
+      Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\src\\main.rs:2:1\n\
+      \    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help: items are imported\
+      \ using the `use` keyword\n    |\n  2 - import std::fs;\n  2 + use std::fs;\n\
+      \    |\n  \n"
+  - name: tests.test_differential_cli::test_02_zero_external_crates_in_cargo_toml
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_differential_cli::test_03_compile_zero_warnings
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 1 == 0\n +  where 1 = CompletedProcess(args=['rustc',\
+      \ '-O', '--edition', '2021', 'C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\
+      \\Temp\\\\benchcraft...\\n\\nerror: aborting due to 5 previous errors\\n\\nFor\
+      \ more information about this error, try `rustc --explain E0277`.\\n').returncode"
+  - name: tests.test_differential_cli::test_04_level_case_insensitive_error
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_05_level_info
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_06_since_inclusive
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_07_until_inclusive
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_08_since_and_until_window_with_timezone
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_09_grep_case_sensitive
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_10_limit_truncates_output
+    passed: false
+    duration_ms: 0.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_11_summary_counts_and_malformed
+    passed: false
+    duration_ms: 0.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_12_summary_combined_with_level_and_since
+    passed: false
+    duration_ms: 0.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_13_file_flag_reads_disk_file
+    passed: false
+    duration_ms: 5.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_14_empty_stdin_summary_zeros
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_15_non_utf8_invalid_bytes_no_panic
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_16_invalid_since_exits_2
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_17_invalid_limit_zero_or_negative_exits_2
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"
+  - name: tests.test_differential_cli::test_18_missing_flag_value_and_unknown_flag_exit_2
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed: error: expected item, found `import`\n\
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_w8w_gk8b\\\
+      src\\main.rs:2:1\n    |\n  2 | import std::fs;\n    | ^^^^^^\n    |\n  help:\
+      \ items are imported using the `use` keyword\n    |\n  2 - import std::fs;\n\
+      \  2 + u"

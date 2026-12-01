@@ -546,6 +546,19 @@ export const HeadToHeadArena: React.FC<HeadToHeadArenaProps> = ({
                         实测评语: “{sub.comment}”
                       </p>
                     )}
+                    {sub?.eval_metadata && (
+                      <div className="pt-1 border-t border-slate-200/70 dark:border-slate-800 font-mono text-[10.5px] text-slate-500 dark:text-slate-400 space-y-0.5">
+                        <div className="flex flex-wrap gap-x-2.5 gap-y-0.5">
+                          <span>ID: {sub.eval_metadata.exact_model_id}</span>
+                          <span>Snap: {sub.eval_metadata.model_snapshot}</span>
+                          <span>T={sub.eval_metadata.temperature ?? 'auto'}</span>
+                          <span>Think: {String(sub.eval_metadata.thinking_budget ?? 'default')}</span>
+                        </div>
+                        <div className="truncate" title={sub.eval_metadata.reproduce_command}>
+                          Repro: {sub.eval_metadata.reproduce_command}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
