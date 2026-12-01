@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "is_demo_dataset": false,
-  "generated_at": "2026-12-01T15:22:08Z",
-  "git_sha": "0c95691",
+  "generated_at": "2026-12-01T15:34:54Z",
+  "git_sha": "1967f24",
   "summary": {
     "total_models": 3,
     "total_tasks": 12,
     "verified_or_core_tasks": 10,
-    "total_submissions": 36,
+    "total_submissions": 33,
     "total_contributors": 8,
-    "recent_submissions_30d": 36
+    "recent_submissions_30d": 33
   },
   "models_registry": [
     {
@@ -62,8 +62,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1195,
-          "elo_ci": 32,
+          "elo": 1169,
+          "elo_ci": 20,
           "rank_min": 1,
           "rank_max": 2,
           "samples": 10,
@@ -73,7 +73,7 @@
           "is_pareto_frontier": true,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 100.0,
+            "core-algorithm": 94.3,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -84,9 +84,9 @@
               "task_title": "零依赖实现 GFM 子集 Markdown 解析器",
               "category": "core-algorithm",
               "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-              "auto_pass_rate": 0.85,
-              "rubric_avg": 4.3,
-              "composite": 85.3
+              "auto_pass_rate": 0.0,
+              "rubric_avg": 1.5,
+              "composite": 9.0
             },
             {
               "task_id": "t002-html-2d-rigid-physics",
@@ -138,9 +138,9 @@
               "task_title": "零依赖分布式协同文本 CRDT (RGA) 与乱序因果同步",
               "category": "core-algorithm",
               "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
+              "auto_pass_rate": 0.9444,
+              "rubric_avg": 4.7,
+              "composite": 94.31
             },
             {
               "task_id": "t010-sql-mini-query-engine",
@@ -181,8 +181,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1109,
-          "elo_ci": 66,
+          "elo": 1126,
+          "elo_ci": 62,
           "rank_min": 1,
           "rank_max": 3,
           "samples": 10,
@@ -300,8 +300,8 @@
           "research_preview": false,
           "released": "2026-09",
           "api_available": true,
-          "elo": 996,
-          "elo_ci": 61,
+          "elo": 1005,
+          "elo_ci": 66,
           "rank_min": 2,
           "rank_max": 3,
           "samples": 10,
@@ -421,8 +421,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1254,
-          "elo_ci": 65,
+          "elo": 1166,
+          "elo_ci": 21,
           "rank_min": 1,
           "rank_max": 2,
           "samples": 3,
@@ -432,7 +432,7 @@
           "is_pareto_frontier": true,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 100.0,
+            "core-algorithm": 94.3,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -443,9 +443,9 @@
               "task_title": "零依赖实现 GFM 子集 Markdown 解析器",
               "category": "core-algorithm",
               "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-              "auto_pass_rate": 0.85,
-              "rubric_avg": 4.3,
-              "composite": 85.3
+              "auto_pass_rate": 0.0,
+              "rubric_avg": 1.5,
+              "composite": 9.0
             },
             {
               "task_id": "t008-cron-tz-scheduler",
@@ -461,9 +461,9 @@
               "task_title": "零依赖分布式协同文本 CRDT (RGA) 与乱序因果同步",
               "category": "core-algorithm",
               "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
+              "auto_pass_rate": 0.9444,
+              "rubric_avg": 4.7,
+              "composite": 94.31
             }
           ]
         },
@@ -477,8 +477,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1099,
-          "elo_ci": 80,
+          "elo": 1159,
+          "elo_ci": 65,
           "rank_min": 1,
           "rank_max": 2,
           "samples": 3,
@@ -533,8 +533,8 @@
           "research_preview": false,
           "released": "2026-09",
           "api_available": true,
-          "elo": 947,
-          "elo_ci": 67,
+          "elo": 975,
+          "elo_ci": 77,
           "rank_min": 3,
           "rank_max": 3,
           "samples": 3,
@@ -649,7 +649,7 @@
           "is_pareto_frontier": true,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 100.0,
+            "core-algorithm": 94.3,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -783,7 +783,7 @@
           "is_pareto_frontier": false,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 100.0,
+            "core-algorithm": 94.3,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -908,7 +908,7 @@
           "is_pareto_frontier": true,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 100.0,
+            "core-algorithm": 94.3,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -1051,7 +1051,7 @@
           "is_pareto_frontier": true,
           "category_scores": {
             "bugfix": 94.3,
-            "core-algorithm": 100.0,
+            "core-algorithm": 94.3,
             "frontend-ui": 97.2,
             "fullstack": 96.9,
             "port": 100.0
@@ -1144,149 +1144,6 @@
     }
   },
   "tasks_leaderboard": [
-    {
-      "id": "t001-mini-markdown-zero-dep",
-      "title": "零依赖实现 GFM 子集 Markdown 解析器",
-      "category": "core-algorithm",
-      "language": "python",
-      "author": "sarah_lab",
-      "created_at": "2026-11-20",
-      "tier": "core",
-      "suggested_tier": "core",
-      "artifact_type": "code",
-      "artifact_entrypoint": "md_parser.py",
-      "samples": 3,
-      "models_tested": 3,
-      "tester_count": 1,
-      "mean_score": 30.4,
-      "stdev_score": 47.5,
-      "discrimination_score": 5.0,
-      "tester_rating": 5.0,
-      "quality_score": 5.0,
-      "elo_weight": 1.2,
-      "score_histogram": [
-        {
-          "bucket": "0-20",
-          "count": 2
-        },
-        {
-          "bucket": "20-40",
-          "count": 0
-        },
-        {
-          "bucket": "40-60",
-          "count": 0
-        },
-        {
-          "bucket": "60-80",
-          "count": 0
-        },
-        {
-          "bucket": "80-100",
-          "count": 1
-        }
-      ],
-      "starter_zip_path": "starters/t001-mini-markdown-zero-dep-starter.zip",
-      "prompt_md": "# BenchCraft Official Task T-001: 零依赖 GFM 子集 Markdown 解析器\n\n## 1. 任务目标与环境约束\n- 仅使用 **Python 3.11+ 标准库**（**严禁**导入任何第三方包），在 `md_parser.py` 中导出函数：\n  ```python\n  def render_markdown(text: str) -> str:\n      ...\n  ```\n- 空输入或纯空白输入返回 `\"\"`。\n\n## 2. 必须支持的 GFM 子集语法\n1. **块级元素**：\n   - **ATX 标题**：`# H1` ~ `###### H6` -> `<h1>...</h1>` ~ `<h6>...</h6>`\n   - **段落与分割线**：连续非空行合并为 `<p>...</p>`；`---` / `***` -> `<hr />`\n   - **多层嵌套引用块**：支持 `>` 与 `>>` / `>>>` 至少 3 层递归 `<blockquote>`\n   - **嵌套有序/无序列表**：`- ` / `* ` -> `<ul><li>...</li></ul>`；`1. ` -> `<ol><li>...</li></ol>`；支持缩进嵌套子列表\n   - **围栏代码块**：```` ```lang ... ``` ```` -> `<pre><code class=\"language-lang\">...</code></pre>`（无语言则为 `<pre><code>...</code></pre>`）；内部 `<`, `>`, `&` 必须转义；遇到文件末尾未闭合围栏时优雅闭合而不吞掉后续解析崩溃\n   - **GFM 表格**：支持表头分隔行 `| :--- | :---: | ---: |`，输出 `<table><thead><tr>...</tr></thead><tbody>...</tbody></table>`，并在 `<th>`/`<td>` 设置 `style=\"text-align:left|center|right\"`\n2. **行内元素、转义与安全约束**：\n   - `**bold**` (`<strong>`)、`*italic*` (`<em>`)、`~~strike~~` (`<del>`)\n   - 行内代码：支持单反引号 `` `code` `` 与多反引号定界 `` `` `x < y` `` ``（内部 HTML 转义）\n   - 反斜杠转义：如 `\\*literal\\*`、`\\`not code\\`` 不得触发样式标签\n   - **安全清洗**：链接 `[label](url)` 仅放行 `http://`, `https://`, `mailto:`, `#`, `/` 或相对路径；**严禁输出 `javascript:`、`data:`、`vbscript:`** 危险协议\n   - **ReDoS 防护**：面对 `10,000` 字符未闭合星号或反引号畸形输入，单次渲染耗时必须 `< 150ms`\n",
-      "auto_test": {
-        "command": "pytest tests/",
-        "timeout_seconds": 25,
-        "weight": 0.7,
-        "runtime": "python3.11"
-      },
-      "rubric": {
-        "weight": 0.3,
-        "criteria": [
-          {
-            "id": "code_clarity",
-            "label": "状态机分层与代码可读性",
-            "description": "块级/行内解析分层清晰，零第三方依赖，结构简洁易维护"
-          },
-          {
-            "id": "edge_resilience",
-            "label": "嵌套语法与畸形输入容错",
-            "description": "面对多层嵌套引用/列表、转义反斜杠与未闭合代码块不崩溃"
-          },
-          {
-            "id": "security_sanitization",
-            "label": "XSS 与危险协议清洗",
-            "description": "彻底拦截 javascript:/data:/vbscript: 协议并对代码块 HTML 转义"
-          },
-          {
-            "id": "linear_performance",
-            "label": "线性复杂度与 ReDoS 防护",
-            "description": "杜绝灾难性正则回溯，万级字符畸形输入保持毫秒级线性响应"
-          }
-        ]
-      },
-      "reviews": [
-        {
-          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-          "model_id": "gemini-3-5-flash-lite",
-          "model_name": "Gemini 3.5 Flash-Lite",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 0/1 tests (0.0%) in 9.9s."
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-          "model_id": "gemini-4-carbon-low",
-          "model_name": "Gemini 4 Carbon (Low)",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 0/1 tests (0.0%) in 149.5s."
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-          "model_id": "gemini-4-hydrogen-low",
-          "model_name": "Gemini 4 Hydrogen (Low)",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 17/20 tests (85.0%) in 21.4s."
-        }
-      ],
-      "top_submissions": [
-        {
-          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-          "model_id": "gemini-4-hydrogen-low",
-          "model_name": "Gemini 4 Hydrogen (Low)",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 0.85,
-          "composite": 85.3
-        },
-        {
-          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-          "model_id": "gemini-3-5-flash-lite",
-          "model_name": "Gemini 3.5 Flash-Lite",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 0.0,
-          "composite": 3.0
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-          "model_id": "gemini-4-carbon-low",
-          "model_name": "Gemini 4 Carbon (Low)",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 0.0,
-          "composite": 3.0
-        }
-      ]
-    },
     {
       "id": "t003-async-queue-deadlock-fix",
       "title": "微型异步任务队列并发死锁与内存泄漏修复",
@@ -1418,6 +1275,149 @@
           "tester": "yangdw2024",
           "auto_pass_rate": 0.9444,
           "composite": 94.31
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+          "model_id": "gemini-4-carbon-low",
+          "model_name": "Gemini 4 Carbon (Low)",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 0.0,
+          "composite": 3.0
+        }
+      ]
+    },
+    {
+      "id": "t001-mini-markdown-zero-dep",
+      "title": "零依赖实现 GFM 子集 Markdown 解析器",
+      "category": "core-algorithm",
+      "language": "python",
+      "author": "sarah_lab",
+      "created_at": "2026-11-20",
+      "tier": "core",
+      "suggested_tier": "core",
+      "artifact_type": "code",
+      "artifact_entrypoint": "md_parser.py",
+      "samples": 3,
+      "models_tested": 3,
+      "tester_count": 1,
+      "mean_score": 5.0,
+      "stdev_score": 3.5,
+      "discrimination_score": 0.69,
+      "tester_rating": 5.0,
+      "quality_score": 3.28,
+      "elo_weight": 0.787,
+      "score_histogram": [
+        {
+          "bucket": "0-20",
+          "count": 3
+        },
+        {
+          "bucket": "20-40",
+          "count": 0
+        },
+        {
+          "bucket": "40-60",
+          "count": 0
+        },
+        {
+          "bucket": "60-80",
+          "count": 0
+        },
+        {
+          "bucket": "80-100",
+          "count": 0
+        }
+      ],
+      "starter_zip_path": "starters/t001-mini-markdown-zero-dep-starter.zip",
+      "prompt_md": "# BenchCraft Official Task T-001: 零依赖 GFM 子集 Markdown 解析器\n\n## 1. 任务目标与环境约束\n- 仅使用 **Python 3.11+ 标准库**（**严禁**导入任何第三方包），在 `md_parser.py` 中导出函数：\n  ```python\n  def render_markdown(text: str) -> str:\n      ...\n  ```\n- 空输入或纯空白输入返回 `\"\"`。\n\n## 2. 必须支持的 GFM 子集语法\n1. **块级元素**：\n   - **ATX 标题**：`# H1` ~ `###### H6` -> `<h1>...</h1>` ~ `<h6>...</h6>`\n   - **段落与分割线**：连续非空行合并为 `<p>...</p>`；`---` / `***` -> `<hr />`\n   - **多层嵌套引用块**：支持 `>` 与 `>>` / `>>>` 至少 3 层递归 `<blockquote>`\n   - **嵌套有序/无序列表**：`- ` / `* ` -> `<ul><li>...</li></ul>`；`1. ` -> `<ol><li>...</li></ol>`；支持缩进嵌套子列表\n   - **围栏代码块**：```` ```lang ... ``` ```` -> `<pre><code class=\"language-lang\">...</code></pre>`（无语言则为 `<pre><code>...</code></pre>`）；内部 `<`, `>`, `&` 必须转义；遇到文件末尾未闭合围栏时优雅闭合而不吞掉后续解析崩溃\n   - **GFM 表格**：支持表头分隔行 `| :--- | :---: | ---: |`，输出 `<table><thead><tr>...</tr></thead><tbody>...</tbody></table>`，并在 `<th>`/`<td>` 设置 `style=\"text-align:left|center|right\"`\n2. **行内元素、转义与安全约束**：\n   - `**bold**` (`<strong>`)、`*italic*` (`<em>`)、`~~strike~~` (`<del>`)\n   - 行内代码：支持单反引号 `` `code` `` 与多反引号定界 `` `` `x < y` `` ``（内部 HTML 转义）\n   - 反斜杠转义：如 `\\*literal\\*`、`\\`not code\\`` 不得触发样式标签\n   - **安全清洗**：链接 `[label](url)` 仅放行 `http://`, `https://`, `mailto:`, `#`, `/` 或相对路径；**严禁输出 `javascript:`、`data:`、`vbscript:`** 危险协议\n   - **ReDoS 防护**：面对 `10,000` 字符未闭合星号或反引号畸形输入，单次渲染耗时必须 `< 150ms`\n",
+      "auto_test": {
+        "command": "pytest tests/",
+        "timeout_seconds": 25,
+        "weight": 0.7,
+        "runtime": "python3.11"
+      },
+      "rubric": {
+        "weight": 0.3,
+        "criteria": [
+          {
+            "id": "code_clarity",
+            "label": "状态机分层与代码可读性",
+            "description": "块级/行内解析分层清晰，零第三方依赖，结构简洁易维护"
+          },
+          {
+            "id": "edge_resilience",
+            "label": "嵌套语法与畸形输入容错",
+            "description": "面对多层嵌套引用/列表、转义反斜杠与未闭合代码块不崩溃"
+          },
+          {
+            "id": "security_sanitization",
+            "label": "XSS 与危险协议清洗",
+            "description": "彻底拦截 javascript:/data:/vbscript: 协议并对代码块 HTML 转义"
+          },
+          {
+            "id": "linear_performance",
+            "label": "线性复杂度与 ReDoS 防护",
+            "description": "杜绝灾难性正则回溯，万级字符畸形输入保持毫秒级线性响应"
+          }
+        ]
+      },
+      "reviews": [
+        {
+          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
+          "model_id": "gemini-3-5-flash-lite",
+          "model_name": "Gemini 3.5 Flash-Lite",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 0/1 tests (0.0%) in 9.9s."
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+          "model_id": "gemini-4-carbon-low",
+          "model_name": "Gemini 4 Carbon (Low)",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 0/1 tests (0.0%) in 149.5s."
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
+          "model_id": "gemini-4-hydrogen-low",
+          "model_name": "Gemini 4 Hydrogen (Low)",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): timed out in Linux Docker --network=none sandbox (2 vCPU / 15s limit) on ReDoS stress test."
+        }
+      ],
+      "top_submissions": [
+        {
+          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
+          "model_id": "gemini-4-hydrogen-low",
+          "model_name": "Gemini 4 Hydrogen (Low)",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 0.0,
+          "composite": 9.0
+        },
+        {
+          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
+          "model_id": "gemini-3-5-flash-lite",
+          "model_name": "Gemini 3.5 Flash-Lite",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 0.0,
+          "composite": 3.0
         },
         {
           "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
@@ -1730,8 +1730,8 @@
       "samples": 3,
       "models_tested": 3,
       "tester_count": 1,
-      "mean_score": 71.3,
-      "stdev_score": 49.8,
+      "mean_score": 69.4,
+      "stdev_score": 48.2,
       "discrimination_score": 5.0,
       "tester_rating": 5.0,
       "quality_score": 5.0,
@@ -1826,7 +1826,7 @@
           "realism": 5.0,
           "clarity": 5.0,
           "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 18/18 tests (100.0%) in 23.8s."
+          "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 17/18 tests (94.4%) in Linux Docker --network=none sandbox."
         }
       ],
       "top_submissions": [
@@ -1845,8 +1845,8 @@
           "model_name": "Gemini 4 Hydrogen (Low)",
           "mode": "1-shot",
           "tester": "yangdw2024",
-          "auto_pass_rate": 1.0,
-          "composite": 100.0
+          "auto_pass_rate": 0.9444,
+          "composite": 94.31
         },
         {
           "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
@@ -2432,149 +2432,6 @@
       ]
     },
     {
-      "id": "t006-rate-limiter-token-bucket",
-      "title": "零依赖确定性令牌桶限流器与 LRU 键淘汰",
-      "category": "core-algorithm",
-      "language": "python",
-      "author": "sys_craft",
-      "created_at": "2026-11-25",
-      "tier": "sandbox",
-      "suggested_tier": "saturated",
-      "artifact_type": "code",
-      "artifact_entrypoint": "rate_limiter.py",
-      "samples": 3,
-      "models_tested": 3,
-      "tester_count": 1,
-      "mean_score": 100.0,
-      "stdev_score": 0.0,
-      "discrimination_score": 0.0,
-      "tester_rating": 5.0,
-      "quality_score": 3.0,
-      "elo_weight": 0.6,
-      "score_histogram": [
-        {
-          "bucket": "0-20",
-          "count": 0
-        },
-        {
-          "bucket": "20-40",
-          "count": 0
-        },
-        {
-          "bucket": "40-60",
-          "count": 0
-        },
-        {
-          "bucket": "60-80",
-          "count": 0
-        },
-        {
-          "bucket": "80-100",
-          "count": 3
-        }
-      ],
-      "starter_zip_path": "starters/t006-rate-limiter-token-bucket-starter.zip",
-      "prompt_md": "# BenchCraft T-006: 零依赖确定性令牌桶限流器 (`TokenBucketLimiter`)\n\n请仅使用 Python 3.11+ 标准库，在 `rate_limiter.py` 中实现线程安全/状态确定、支持 LRU 键淘汰的令牌桶限流器 `TokenBucketLimiter`。\n\n## 接口契约 (`rate_limiter.py`)\n\n```python\nclass TokenBucketLimiter:\n    def __init__(\n        self,\n        rate: float,\n        capacity: float,\n        max_keys: int = 1000,\n        clock: Callable[[], float] | None = None,\n    ) -> None: ...\n\n    def allow(self, key: str, cost: float = 1.0) -> bool: ...\n    def remaining(self, key: str) -> float: ...\n    def retry_after(self, key: str, cost: float = 1.0) -> float: ...\n```\n\n## 必须满足的语义与边界条件\n\n1. **构造参数校验**：\n   - `rate <= 0` 或 `capacity <= 0` 或 `max_keys < 1` 或非有限浮点值（NaN/Inf）时必须抛出 `ValueError`。\n   - `clock` 默认使用 `time.monotonic`。\n2. **令牌语义**：\n   - 新 key 初始拥有满桶令牌 `capacity`。\n   - 随时间流逝按 `delta_t * rate` 补充令牌，上限为 `capacity`。\n   - 若外部时钟发生回拨（`now < last_ts`），将 `delta_t` 视为 `0.0`（不扣减已有令牌，并将时间戳钳制或保持单调），绝不产生负数令牌。\n3. **`allow(key, cost=1.0)`**：\n   - `cost < 0` 或非有限值时抛出 `ValueError`。\n   - `cost > capacity` 永远无法满足：返回 `False`，且不扣减已有令牌。\n   - `cost == 0`：刷新/建立该 key 并返回 `True`。\n   - 当当前可用令牌 `>= cost` 时扣减 `cost` 并返回 `True`；否则不扣减并返回 `False`。\n4. **`remaining(key)` & `retry_after(key, cost=1.0)`**：\n   - `remaining(key)` 返回补充并封顶后的当前令牌数（尚未见过的 key 返回 `capacity`）。\n   - `retry_after(key, cost=1.0)` 校验 `cost >= 0`（负数抛出 `ValueError`）；若 `cost > capacity` 返回 `float(\"inf\")`；若当前令牌已足够则返回 `0.0`；否则返回精确等待秒数 `(cost - avail) / rate`。\n5. **多键隔离与 LRU 淘汰**：\n   - 不同 `key` 互不干扰；每次访问（`allow` / `remaining` / `retry_after` 更新活跃顺序或新建桶）需确保活跃追踪 key 数不超过 `max_keys`，超出时淘汰最久未使用的 key。\n   - 不得引入任何第三方依赖，5000 次调用须在 150ms 内完成。\n",
-      "auto_test": {
-        "command": "pytest tests/",
-        "timeout_seconds": 20,
-        "weight": 0.7,
-        "runtime": "python3.11"
-      },
-      "rubric": {
-        "weight": 0.3,
-        "criteria": [
-          {
-            "id": "token_math",
-            "label": "令牌补充、突发上限与重试等待计算",
-            "description": "准确实现连续时间补充速率、capacity 封顶、小数消耗及 retry_after 计算"
-          },
-          {
-            "id": "clock_isolation",
-            "label": "单调时钟与时间回拨容错",
-            "description": "支持注入确定性 clock，遇到时钟小幅倒退时不丢失已有令牌也不崩溃"
-          },
-          {
-            "id": "eviction_and_bounds",
-            "label": "键隔离与 LRU 容量淘汰",
-            "description": "不同 key 状态完全隔离；超过 max_keys 时淘汰最久未访问的 key，并严格校验入参边界"
-          },
-          {
-            "id": "code_clarity",
-            "label": "代码简洁度与高性能",
-            "description": "仅用 Python 标准库，5000 次连续限流判定耗时远低于百毫秒"
-          }
-        ]
-      },
-      "reviews": [
-        {
-          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-          "model_id": "gemini-3-5-flash-lite",
-          "model_name": "Gemini 3.5 Flash-Lite",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 16/16 tests (100.0%) in 3.2s."
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-          "model_id": "gemini-4-carbon-low",
-          "model_name": "Gemini 4 Carbon (Low)",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 16/16 tests (100.0%) in 21.2s."
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-          "model_id": "gemini-4-hydrogen-low",
-          "model_name": "Gemini 4 Hydrogen (Low)",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 16/16 tests (100.0%) in 8.2s."
-        }
-      ],
-      "top_submissions": [
-        {
-          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-          "model_id": "gemini-3-5-flash-lite",
-          "model_name": "Gemini 3.5 Flash-Lite",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 1.0,
-          "composite": 100.0
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-          "model_id": "gemini-4-carbon-low",
-          "model_name": "Gemini 4 Carbon (Low)",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 1.0,
-          "composite": 100.0
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-          "model_id": "gemini-4-hydrogen-low",
-          "model_name": "Gemini 4 Hydrogen (Low)",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 1.0,
-          "composite": 100.0
-        }
-      ]
-    },
-    {
       "id": "t011-rust-diff-myers-cli",
       "title": "零依赖 Python Unified Diff CLI 无损移植至 Rust",
       "category": "port",
@@ -2718,6 +2575,84 @@
       ]
     },
     {
+      "id": "t006-rate-limiter-token-bucket",
+      "title": "零依赖确定性令牌桶限流器与 LRU 键淘汰",
+      "category": "core-algorithm",
+      "language": "python",
+      "author": "sys_craft",
+      "created_at": "2026-11-25",
+      "tier": "sandbox",
+      "suggested_tier": "sandbox",
+      "artifact_type": "code",
+      "artifact_entrypoint": "rate_limiter.py",
+      "samples": 0,
+      "models_tested": 0,
+      "tester_count": 0,
+      "mean_score": 0.0,
+      "stdev_score": 0.0,
+      "discrimination_score": 0.0,
+      "tester_rating": 0.0,
+      "quality_score": 0.0,
+      "elo_weight": 0.0,
+      "score_histogram": [
+        {
+          "bucket": "0-20",
+          "count": 0
+        },
+        {
+          "bucket": "20-40",
+          "count": 0
+        },
+        {
+          "bucket": "40-60",
+          "count": 0
+        },
+        {
+          "bucket": "60-80",
+          "count": 0
+        },
+        {
+          "bucket": "80-100",
+          "count": 0
+        }
+      ],
+      "starter_zip_path": "starters/t006-rate-limiter-token-bucket-starter.zip",
+      "prompt_md": "# BenchCraft T-006: 零依赖确定性令牌桶限流器 (`TokenBucketLimiter`)\n\n请仅使用 Python 3.11+ 标准库，在 `rate_limiter.py` 中实现线程安全/状态确定、支持 LRU 键淘汰的令牌桶限流器 `TokenBucketLimiter`。\n\n## 接口契约 (`rate_limiter.py`)\n\n```python\nclass TokenBucketLimiter:\n    def __init__(\n        self,\n        rate: float,\n        capacity: float,\n        max_keys: int = 1000,\n        clock: Callable[[], float] | None = None,\n    ) -> None: ...\n\n    def allow(self, key: str, cost: float = 1.0) -> bool: ...\n    def remaining(self, key: str) -> float: ...\n    def retry_after(self, key: str, cost: float = 1.0) -> float: ...\n```\n\n## 必须满足的语义与边界条件\n\n1. **构造参数校验**：\n   - `rate <= 0` 或 `capacity <= 0` 或 `max_keys < 1` 或非有限浮点值（NaN/Inf）时必须抛出 `ValueError`。\n   - `clock` 默认使用 `time.monotonic`。\n2. **令牌语义**：\n   - 新 key 初始拥有满桶令牌 `capacity`。\n   - 随时间流逝按 `delta_t * rate` 补充令牌，上限为 `capacity`。\n   - 若外部时钟发生回拨（`now < last_ts`），将 `delta_t` 视为 `0.0`（不扣减已有令牌，并将时间戳钳制或保持单调），绝不产生负数令牌。\n3. **`allow(key, cost=1.0)`**：\n   - `cost < 0` 或非有限值时抛出 `ValueError`。\n   - `cost > capacity` 永远无法满足：返回 `False`，且不扣减已有令牌。\n   - `cost == 0`：刷新/建立该 key 并返回 `True`。\n   - 当当前可用令牌 `>= cost` 时扣减 `cost` 并返回 `True`；否则不扣减并返回 `False`。\n4. **`remaining(key)` & `retry_after(key, cost=1.0)`**：\n   - `remaining(key)` 返回补充并封顶后的当前令牌数（尚未见过的 key 返回 `capacity`）。\n   - `retry_after(key, cost=1.0)` 校验 `cost >= 0`（负数抛出 `ValueError`）；若 `cost > capacity` 返回 `float(\"inf\")`；若当前令牌已足够则返回 `0.0`；否则返回精确等待秒数 `(cost - avail) / rate`。\n5. **多键隔离与 LRU 淘汰**：\n   - 不同 `key` 互不干扰；每次访问（`allow` / `remaining` / `retry_after` 更新活跃顺序或新建桶）需确保活跃追踪 key 数不超过 `max_keys`，超出时淘汰最久未使用的 key。\n   - 不得引入任何第三方依赖，5000 次调用须在 150ms 内完成。\n",
+      "auto_test": {
+        "command": "pytest tests/",
+        "timeout_seconds": 20,
+        "weight": 0.7,
+        "runtime": "python3.11"
+      },
+      "rubric": {
+        "weight": 0.3,
+        "criteria": [
+          {
+            "id": "token_math",
+            "label": "令牌补充、突发上限与重试等待计算",
+            "description": "准确实现连续时间补充速率、capacity 封顶、小数消耗及 retry_after 计算"
+          },
+          {
+            "id": "clock_isolation",
+            "label": "单调时钟与时间回拨容错",
+            "description": "支持注入确定性 clock，遇到时钟小幅倒退时不丢失已有令牌也不崩溃"
+          },
+          {
+            "id": "eviction_and_bounds",
+            "label": "键隔离与 LRU 容量淘汰",
+            "description": "不同 key 状态完全隔离；超过 max_keys 时淘汰最久未访问的 key，并严格校验入参边界"
+          },
+          {
+            "id": "code_clarity",
+            "label": "代码简洁度与高性能",
+            "description": "仅用 Python 标准库，5000 次连续限流判定耗时远低于百毫秒"
+          }
+        ]
+      },
+      "reviews": [],
+      "top_submissions": []
+    },
+    {
       "id": "t007-json-flatten-dotpath",
       "title": "嵌套 JSON 点分路径扁平化与无损还原",
       "category": "core-algorithm",
@@ -2859,9 +2794,9 @@
   "contributors_leaderboard": [
     {
       "handle": "yangdw2024",
-      "total_points": 682,
+      "total_points": 646,
       "author_points": 250,
-      "tester_points": 432,
+      "tester_points": 396,
       "tasks_authored": [
         {
           "task_id": "t008-cron-tz-scheduler",
@@ -2899,7 +2834,7 @@
           "points": 50
         }
       ],
-      "submissions_count": 36,
+      "submissions_count": 33,
       "submissions_evaluated": [
         {
           "task_id": "t001-mini-markdown-zero-dep",
@@ -2928,7 +2863,7 @@
           "model_id": "gemini-4-hydrogen-low",
           "model_name": "Gemini 4 Hydrogen (Low)",
           "mode": "1-shot",
-          "composite": 85.3,
+          "composite": 9.0,
           "submitted_at": "2026-12-01"
         },
         {
@@ -3052,36 +2987,6 @@
           "submitted_at": "2026-12-01"
         },
         {
-          "task_id": "t006-rate-limiter-token-bucket",
-          "task_title": "零依赖确定性令牌桶限流器与 LRU 键淘汰",
-          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-          "model_id": "gemini-3-5-flash-lite",
-          "model_name": "Gemini 3.5 Flash-Lite",
-          "mode": "1-shot",
-          "composite": 100.0,
-          "submitted_at": "2026-12-01"
-        },
-        {
-          "task_id": "t006-rate-limiter-token-bucket",
-          "task_title": "零依赖确定性令牌桶限流器与 LRU 键淘汰",
-          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-          "model_id": "gemini-4-carbon-low",
-          "model_name": "Gemini 4 Carbon (Low)",
-          "mode": "1-shot",
-          "composite": 100.0,
-          "submitted_at": "2026-12-01"
-        },
-        {
-          "task_id": "t006-rate-limiter-token-bucket",
-          "task_title": "零依赖确定性令牌桶限流器与 LRU 键淘汰",
-          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-          "model_id": "gemini-4-hydrogen-low",
-          "model_name": "Gemini 4 Hydrogen (Low)",
-          "mode": "1-shot",
-          "composite": 100.0,
-          "submitted_at": "2026-12-01"
-        },
-        {
           "task_id": "t007-json-flatten-dotpath",
           "task_title": "嵌套 JSON 点分路径扁平化与无损还原",
           "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
@@ -3168,7 +3073,7 @@
           "model_id": "gemini-4-hydrogen-low",
           "model_name": "Gemini 4 Hydrogen (Low)",
           "mode": "1-shot",
-          "composite": 100.0,
+          "composite": 94.31,
           "submitted_at": "2026-12-01"
         },
         {
@@ -3294,16 +3199,16 @@
     },
     {
       "handle": "sarah_lab",
-      "total_points": 75,
-      "author_points": 75,
+      "total_points": 66,
+      "author_points": 66,
       "tester_points": 0,
       "tasks_authored": [
         {
           "task_id": "t001-mini-markdown-zero-dep",
           "title": "零依赖实现 GFM 子集 Markdown 解析器",
           "tier": "core",
-          "quality_score": 5.0,
-          "points": 75
+          "quality_score": 3.28,
+          "points": 66
         }
       ],
       "submissions_count": 0,
@@ -3380,16 +3285,16 @@
     },
     {
       "handle": "sys_craft",
-      "total_points": 25,
-      "author_points": 25,
+      "total_points": 10,
+      "author_points": 10,
       "tester_points": 0,
       "tasks_authored": [
         {
           "task_id": "t006-rate-limiter-token-bucket",
           "title": "零依赖确定性令牌桶限流器与 LRU 键淘汰",
           "tier": "sandbox",
-          "quality_score": 3.0,
-          "points": 25
+          "quality_score": 0.0,
+          "points": 10
         }
       ],
       "submissions_count": 0,
@@ -3434,15 +3339,15 @@
           "md_parser.py"
         ],
         "public_base_path": "artifacts/t001-mini-markdown-zero-dep/2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-        "auto_pass_rate": 0.85,
+        "auto_pass_rate": 0.0,
         "rubric_scores": {
-          "code_clarity": 4.3,
-          "edge_resilience": 4.3,
-          "security_sanitization": 4.3,
-          "linear_performance": 4.3
+          "code_clarity": 2.0,
+          "edge_resilience": 1.0,
+          "security_sanitization": 2.0,
+          "linear_performance": 1.0
         },
-        "composite": 85.3,
-        "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 17/20 tests (85.0%) in 21.4s.",
+        "composite": 9.0,
+        "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): timed out in Linux Docker --network=none sandbox (2 vCPU / 15s limit) on ReDoS stress test.",
         "eval_metadata": {
           "exact_model_id": "gemini-4-hydrogen-low",
           "model_snapshot": "2026-12-01",
@@ -5333,404 +5238,7 @@
         ]
       }
     ],
-    "t006-rate-limiter-token-bucket": [
-      {
-        "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-        "model_id": "gemini-3-5-flash-lite",
-        "model_name": "Gemini 3.5 Flash-Lite",
-        "tester": "yangdw2024",
-        "submitted_at": "2026-12-01",
-        "mode": "1-shot",
-        "turns": 1,
-        "est_cost_usd": 0.001,
-        "artifact_type": "code",
-        "entrypoint": "rate_limiter.py",
-        "files": [
-          "rate_limiter.py"
-        ],
-        "public_base_path": "artifacts/t006-rate-limiter-token-bucket/2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-        "auto_pass_rate": 1.0,
-        "rubric_scores": {
-          "token_math": 5.0,
-          "clock_isolation": 5.0,
-          "eviction_and_bounds": 5.0,
-          "code_clarity": 5.0
-        },
-        "composite": 100.0,
-        "comment": "Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 16/16 tests (100.0%) in 3.2s.",
-        "eval_metadata": {
-          "exact_model_id": "gemini-3.5-flash-lite",
-          "model_snapshot": "2026-12-01",
-          "temperature": 0.0,
-          "thinking_budget": "default",
-          "evaluated_at": "2026-12-01",
-          "environment": "Python 3.13.13 / Windows-AMD64",
-          "reproduce_command": "python scripts/run_real_eval.py --model gemini-3-5-flash-lite --task t006-rate-limiter-token-bucket --temperature 0.0"
-        },
-        "test_cases": [
-          {
-            "name": "tests.test_rate_limiter::test_01_invalid_init_params_raise_value_error",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_02_initial_full_burst_capacity",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_03_refill_over_elapsed_time",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_04_refill_clamped_at_capacity",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_05_fractional_cost_and_insufficient_does_not_drain",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_06_cost_exceeding_capacity_rejected_and_retry_inf",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_07_invalid_cost_raises_value_error",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_08_zero_cost_allowed",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_09_retry_after_exact_math",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_10_per_key_isolation",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_11_clock_rollback_safety",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_12_lru_eviction_on_max_keys",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_13_remaining_does_not_mutate_tokens",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_14_unseen_key_remaining_and_retry_after",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_15_max_keys_one_works_cleanly",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_16_performance_5000_ops",
-            "passed": true,
-            "duration_ms": 5.0,
-            "message": ""
-          }
-        ]
-      },
-      {
-        "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-        "model_id": "gemini-4-carbon-low",
-        "model_name": "Gemini 4 Carbon (Low)",
-        "tester": "yangdw2024",
-        "submitted_at": "2026-12-01",
-        "mode": "1-shot",
-        "turns": 1,
-        "est_cost_usd": 0.0047,
-        "artifact_type": "code",
-        "entrypoint": "rate_limiter.py",
-        "files": [
-          "rate_limiter.py"
-        ],
-        "public_base_path": "artifacts/t006-rate-limiter-token-bucket/2026-12-01-gemini-4-carbon-low-yangdw2024",
-        "auto_pass_rate": 1.0,
-        "rubric_scores": {
-          "token_math": 5.0,
-          "clock_isolation": 5.0,
-          "eviction_and_bounds": 5.0,
-          "code_clarity": 5.0
-        },
-        "composite": 100.0,
-        "comment": "Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 16/16 tests (100.0%) in 21.2s.",
-        "eval_metadata": {
-          "exact_model_id": "gemini-4-carbon-low",
-          "model_snapshot": "2026-12-01",
-          "temperature": 0.0,
-          "thinking_budget": "low",
-          "evaluated_at": "2026-12-01",
-          "environment": "Python 3.13.13 / Windows-AMD64",
-          "reproduce_command": "python scripts/run_real_eval.py --model gemini-4-carbon-low --task t006-rate-limiter-token-bucket --temperature 0.0"
-        },
-        "test_cases": [
-          {
-            "name": "tests.test_rate_limiter::test_01_invalid_init_params_raise_value_error",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_02_initial_full_burst_capacity",
-            "passed": true,
-            "duration_ms": 1.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_03_refill_over_elapsed_time",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_04_refill_clamped_at_capacity",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_05_fractional_cost_and_insufficient_does_not_drain",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_06_cost_exceeding_capacity_rejected_and_retry_inf",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_07_invalid_cost_raises_value_error",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_08_zero_cost_allowed",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_09_retry_after_exact_math",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_10_per_key_isolation",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_11_clock_rollback_safety",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_12_lru_eviction_on_max_keys",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_13_remaining_does_not_mutate_tokens",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_14_unseen_key_remaining_and_retry_after",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_15_max_keys_one_works_cleanly",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_16_performance_5000_ops",
-            "passed": true,
-            "duration_ms": 7.0,
-            "message": ""
-          }
-        ]
-      },
-      {
-        "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-        "model_id": "gemini-4-hydrogen-low",
-        "model_name": "Gemini 4 Hydrogen (Low)",
-        "tester": "yangdw2024",
-        "submitted_at": "2026-12-01",
-        "mode": "1-shot",
-        "turns": 1,
-        "est_cost_usd": 0.0032,
-        "artifact_type": "code",
-        "entrypoint": "rate_limiter.py",
-        "files": [
-          "rate_limiter.py"
-        ],
-        "public_base_path": "artifacts/t006-rate-limiter-token-bucket/2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-        "auto_pass_rate": 1.0,
-        "rubric_scores": {
-          "token_math": 5.0,
-          "clock_isolation": 5.0,
-          "eviction_and_bounds": 5.0,
-          "code_clarity": 5.0
-        },
-        "composite": 100.0,
-        "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 16/16 tests (100.0%) in 8.2s.",
-        "eval_metadata": {
-          "exact_model_id": "gemini-4-hydrogen-low",
-          "model_snapshot": "2026-12-01",
-          "temperature": 0.0,
-          "thinking_budget": "low",
-          "evaluated_at": "2026-12-01",
-          "environment": "Python 3.13.13 / Windows-AMD64",
-          "reproduce_command": "python scripts/run_real_eval.py --model gemini-4-hydrogen-low --task t006-rate-limiter-token-bucket --temperature 0.0"
-        },
-        "test_cases": [
-          {
-            "name": "tests.test_rate_limiter::test_01_invalid_init_params_raise_value_error",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_02_initial_full_burst_capacity",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_03_refill_over_elapsed_time",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_04_refill_clamped_at_capacity",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_05_fractional_cost_and_insufficient_does_not_drain",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_06_cost_exceeding_capacity_rejected_and_retry_inf",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_07_invalid_cost_raises_value_error",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_08_zero_cost_allowed",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_09_retry_after_exact_math",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_10_per_key_isolation",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_11_clock_rollback_safety",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_12_lru_eviction_on_max_keys",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_13_remaining_does_not_mutate_tokens",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_14_unseen_key_remaining_and_retry_after",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_15_max_keys_one_works_cleanly",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_rate_limiter::test_16_performance_5000_ops",
-            "passed": true,
-            "duration_ms": 7.0,
-            "message": ""
-          }
-        ]
-      }
-    ],
+    "t006-rate-limiter-token-bucket": [],
     "t007-json-flatten-dotpath": [
       {
         "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
@@ -6666,15 +6174,15 @@
           "rga_crdt.py"
         ],
         "public_base_path": "artifacts/t009-crdt-text-rga-sync/2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-        "auto_pass_rate": 1.0,
+        "auto_pass_rate": 0.9444,
         "rubric_scores": {
-          "convergence_and_order": 5.0,
-          "causal_buffering": 5.0,
-          "tombstone_and_index": 5.0,
-          "code_clarity": 5.0
+          "convergence_and_order": 4.7,
+          "causal_buffering": 4.7,
+          "tombstone_and_index": 4.7,
+          "code_clarity": 4.7
         },
-        "composite": 100.0,
-        "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 18/18 tests (100.0%) in 23.8s.",
+        "composite": 94.31,
+        "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 17/18 tests (94.4%) in Linux Docker --network=none sandbox.",
         "eval_metadata": {
           "exact_model_id": "gemini-4-hydrogen-low",
           "model_snapshot": "2026-12-01",
@@ -8320,8 +7828,8 @@
       "model_id": "gemini-4-hydrogen-low",
       "model_name": "Gemini 4 Hydrogen (Low)",
       "mode": "1-shot",
-      "composite": 100.0,
-      "summary": "Gemini 4 Hydrogen (Low) (1-shot) 实测综合分 100.0"
+      "composite": 94.31,
+      "summary": "Gemini 4 Hydrogen (Low) (1-shot) 实测综合分 94.3"
     },
     {
       "type": "submission",
@@ -8388,42 +7896,6 @@
       "date": "2026-12-01",
       "task_id": "t007-json-flatten-dotpath",
       "task_title": "嵌套 JSON 点分路径扁平化与无损还原",
-      "actor": "yangdw2024",
-      "model_id": "gemini-4-hydrogen-low",
-      "model_name": "Gemini 4 Hydrogen (Low)",
-      "mode": "1-shot",
-      "composite": 100.0,
-      "summary": "Gemini 4 Hydrogen (Low) (1-shot) 实测综合分 100.0"
-    },
-    {
-      "type": "submission",
-      "date": "2026-12-01",
-      "task_id": "t006-rate-limiter-token-bucket",
-      "task_title": "零依赖确定性令牌桶限流器与 LRU 键淘汰",
-      "actor": "yangdw2024",
-      "model_id": "gemini-3-5-flash-lite",
-      "model_name": "Gemini 3.5 Flash-Lite",
-      "mode": "1-shot",
-      "composite": 100.0,
-      "summary": "Gemini 3.5 Flash-Lite (1-shot) 实测综合分 100.0"
-    },
-    {
-      "type": "submission",
-      "date": "2026-12-01",
-      "task_id": "t006-rate-limiter-token-bucket",
-      "task_title": "零依赖确定性令牌桶限流器与 LRU 键淘汰",
-      "actor": "yangdw2024",
-      "model_id": "gemini-4-carbon-low",
-      "model_name": "Gemini 4 Carbon (Low)",
-      "mode": "1-shot",
-      "composite": 100.0,
-      "summary": "Gemini 4 Carbon (Low) (1-shot) 实测综合分 100.0"
-    },
-    {
-      "type": "submission",
-      "date": "2026-12-01",
-      "task_id": "t006-rate-limiter-token-bucket",
-      "task_title": "零依赖确定性令牌桶限流器与 LRU 键淘汰",
       "actor": "yangdw2024",
       "model_id": "gemini-4-hydrogen-low",
       "model_name": "Gemini 4 Hydrogen (Low)",
@@ -8608,8 +8080,8 @@
       "model_id": "gemini-4-hydrogen-low",
       "model_name": "Gemini 4 Hydrogen (Low)",
       "mode": "1-shot",
-      "composite": 85.3,
-      "summary": "Gemini 4 Hydrogen (Low) (1-shot) 实测综合分 85.3"
+      "composite": 9.0,
+      "summary": "Gemini 4 Hydrogen (Low) (1-shot) 实测综合分 9.0"
     },
     {
       "type": "task",
@@ -8679,17 +8151,6 @@
       "tester_count": 1,
       "mean_score": 98.4,
       "quality_score": 3.04
-    },
-    {
-      "task_id": "t006-rate-limiter-token-bucket",
-      "title": "零依赖确定性令牌桶限流器与 LRU 键淘汰",
-      "current_tier": "sandbox",
-      "suggested_tier": "saturated",
-      "reason": "均分达 100.0% (>= 95.0%)，跨 3 个模型已饱和，建议移出计分池",
-      "models_tested": 3,
-      "tester_count": 1,
-      "mean_score": 100.0,
-      "quality_score": 3.0
     },
     {
       "task_id": "t008-cron-tz-scheduler",

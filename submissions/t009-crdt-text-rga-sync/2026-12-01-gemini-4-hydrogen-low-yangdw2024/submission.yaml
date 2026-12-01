@@ -17,23 +17,22 @@ eval_metadata:
   reproduce_command: python scripts/run_real_eval.py --model gemini-4-hydrogen-low
     --task t009-crdt-text-rga-sync --temperature 0.0
 scores:
-  auto_pass_rate: 1.0
+  auto_pass_rate: 0.9444
   rubric_scores:
-    convergence_and_order: 5.0
-    causal_buffering: 5.0
-    tombstone_and_index: 5.0
-    code_clarity: 5.0
+    convergence_and_order: 4.7
+    causal_buffering: 4.7
+    tombstone_and_index: 4.7
+    code_clarity: 4.7
 task_review:
   realism: 5
   clarity: 5
   anti_memorization: 5
-  comment: 'Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 18/18 tests (100.0%)
-    in 23.8s.'
+  comment: 'Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 17/18 tests (94.4%) in Linux Docker --network=none sandbox.'
 verification:
   ci_verified: true
-  verified_at: '2026-12-01T15:04:16Z'
+  verified_at: '2026-12-01T15:32:45Z'
   tests_sha256: 29d00934eaa745fc80877eb7ad6005c472fb490ed4b5667e698f9c5d5c2effe6
-  passed_tests: 18
+  passed_tests: 17
   total_tests: 18
   test_cases:
   - name: tests.test_rga_crdt::test_01_empty_initial_text
