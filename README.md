@@ -1,5 +1,7 @@
 # BenchCraft — Zero-Cost, GitHub-Native Dual AI Benchmark
 
+> **Notice — Demo Dataset Active (`is_demo_dataset: true`):** The seed leaderboard currently bundled in `models/registry.yaml` and `submissions/` uses **synthetic/demo entries** solely to verify the platform pipeline and UI. It is **not** a live ranking of real model capabilities. See [Switching to Real Benchmark Data](#切换真实评测数据清理内置示例提交) to reset to production mode.
+
 **BenchCraft** 是一个**全链路零服务器费用（\$0/月）**、**Git-as-a-Database**、完全自动化的双边 AI 模型实战评测平台。通过 GitHub Repo + GitHub Actions 断网沙箱 + GitHub Pages，实现**「模型天梯榜 × 神题精选榜 × 贡献者荣誉榜 × 产物实景对比（Artifact Arena）」**的闭环治理。
 
 ---
@@ -95,3 +97,9 @@ python scripts/reset_demo_data.py --apply
 1. 在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
 2. 在 **Settings → Actions → General → Workflow permissions** 中开启 **Read and write permissions** 并勾选 **Allow GitHub Actions to create and approve pull requests**（供 `issue-to-pr.yml` 自动开 PR）。
 3. 将全部改动推送至 `main` 分支，等待 **Build & Deploy BenchCraft Pages** 工作流完成即自动发布上线。
+
+---
+
+## License
+
+[MIT](./LICENSE)
