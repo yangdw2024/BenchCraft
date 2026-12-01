@@ -268,15 +268,19 @@ def run_sandbox_tests(
                 "-v", f"{out_dir}:/out:rw",
                 "-w", "/workspace",
                 "-e", "PYTHONDONTWRITEBYTECODE=1",
+                "-e", "PYTHONPATH=/workspace",
                 "-e", "TMPDIR=/tmp",
                 "-e", "HOME=/tmp",
                 "-e", f"BENCHCRAFT_ENTRYPOINT={task.get('artifact_entrypoint') or ''}",
             ])
             if is_pytest:
+                pytest_args = cmd_parts[3:] if cmd_parts[0] in ("python", "python3") else cmd_parts[1:]
                 container_cmd = [
                     image,
+                    "python",
+                    "-m",
                     "pytest",
-                    *cmd_parts[1:],
+                    *pytest_args,
                     "--junitxml=/out/junit.xml",
                     "-o",
                     "cache_dir=/tmp/pytest_cache",
