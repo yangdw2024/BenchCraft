@@ -62,6 +62,15 @@ def test_sparse_matrix_and_bridge_model_elo(tmp_path: Path) -> None:
                 "tester": tester,
                 "submitted_at": "2026-11-26",
                 "execution": {"mode": "1-shot", "turns": 1, "est_cost_usd": 0.05, "agent_harness": None},
+                "eval_metadata": {
+                    "exact_model_id": mid,
+                    "model_snapshot": "2026-11-26",
+                    "temperature": 0.0,
+                    "thinking_budget": "default",
+                    "evaluated_at": "2026-11-26",
+                    "environment": "Python 3.11 / Linux-x64",
+                    "reproduce_command": f"python scripts/run_real_eval.py --model {mid} --task {tid}",
+                },
                 "scores": {"auto_pass_rate": rate, "rubric_scores": {"clarity": rub, "safety": rub}},
                 "task_review": {"realism": 5, "clarity": 5, "anti_memorization": 5, "comment": "Good sparse benchmark."},
             },
@@ -94,6 +103,15 @@ def test_score_stuffing_median_and_broken_task_penalty(tmp_path: Path) -> None:
                 "tester": f"tester{idx}",
                 "submitted_at": "2026-11-26",
                 "execution": {"mode": "1-shot", "turns": 1, "est_cost_usd": 0.01, "agent_harness": None},
+                "eval_metadata": {
+                    "exact_model_id": "model-beta",
+                    "model_snapshot": "2026-11-26",
+                    "temperature": 0.0,
+                    "thinking_budget": "default",
+                    "evaluated_at": "2026-11-26",
+                    "environment": "Python 3.11 / Linux-x64",
+                    "reproduce_command": "python scripts/run_real_eval.py --model model-beta --task t001-sum-task",
+                },
                 "scores": {"auto_pass_rate": rate, "rubric_scores": {"clarity": rub, "safety": rub}},
                 "task_review": {"realism": 4, "clarity": 4, "anti_memorization": 4, "comment": "Repeated run test."},
             },
@@ -111,6 +129,15 @@ def test_score_stuffing_median_and_broken_task_penalty(tmp_path: Path) -> None:
             "tester": "alice",
             "submitted_at": "2026-11-26",
             "execution": {"mode": "1-shot", "turns": 1, "est_cost_usd": 0.2, "agent_harness": None},
+            "eval_metadata": {
+                "exact_model_id": "model-alpha",
+                "model_snapshot": "2026-11-26",
+                "temperature": 0.0,
+                "thinking_budget": "default",
+                "evaluated_at": "2026-11-26",
+                "environment": "Python 3.11 / Linux-x64",
+                "reproduce_command": "python scripts/run_real_eval.py --model model-alpha --task t001-sum-task",
+            },
             "scores": {"auto_pass_rate": 1.0, "rubric_scores": {"clarity": 5.0, "safety": 5.0}},
             "task_review": {"realism": 5, "clarity": 5, "anti_memorization": 5, "comment": "Clean single pass."},
         },
@@ -129,6 +156,15 @@ def test_score_stuffing_median_and_broken_task_penalty(tmp_path: Path) -> None:
                 "tester": "alice",
                 "submitted_at": "2026-11-26",
                 "execution": {"mode": "1-shot", "turns": 1, "est_cost_usd": 0.05, "agent_harness": None},
+                "eval_metadata": {
+                    "exact_model_id": mid,
+                    "model_snapshot": "2026-11-26",
+                    "temperature": 0.0,
+                    "thinking_budget": "default",
+                    "evaluated_at": "2026-11-26",
+                    "environment": "Python 3.11 / Linux-x64",
+                    "reproduce_command": f"python scripts/run_real_eval.py --model {mid} --task t002-str-task",
+                },
                 "scores": {"auto_pass_rate": 0.0, "rubric_scores": {"clarity": 0.0, "safety": 0.0}},
                 "task_review": {"realism": 2, "clarity": 1, "anti_memorization": 3, "comment": "Broken spec."},
             },
@@ -353,5 +389,35 @@ def test_reset_demo_data_dry_run_and_apply(tmp_path: Path) -> None:
     rebuilt = json.loads((repo / "web" / "src" / "data" / "leaderboard.json").read_text(encoding="utf-8"))
     assert rebuilt["is_demo_dataset"] is False
     assert rebuilt["summary"]["total_submissions"] == 0
+
+
+def test_eval_metadata_required_and_blocks_secrets(tmp_path: Path) -> None:
+    repo = _make_mini_repo(tmp_path, with_submissions=True)
+    models = schema.validate_models_registry(repo / "models" / "registry.yaml")
+    t1 = schema.validate_task(repo / "tasks" / "t001-sum-task")
+    sub_dir = repo / "submissions" / "t001-sum-task" / "2026-11-26-model-alpha-alice"
+    sub_file = sub_dir / "submission.yaml"
+    data = yaml.safe_load(sub_file.read_text(encoding="utf-8"))
+
+    # Leaked API key in reproduce_command must be rejected
+    bad_key = dict(data)
+    bad_key["eval_metadata"] = dict(data["eval_metadata"], reproduce_command="curl -H 'Authorization: Bearer sk-1234567890abcdef'")
+    _write_yaml(sub_file, bad_key)
+    with pytest.raises(schema.SchemaError, match="forbidden secret"):
+        schema.validate_submission(sub_dir, {"t001-sum-task": t1}, models)
+
+    # Leaked local loopback address must be rejected
+    bad_ip = dict(data)
+    bad_ip["eval_metadata"] = dict(data["eval_metadata"], reproduce_command="python run.py --base http://127.0.0.1:9999/v1")
+    _write_yaml(sub_file, bad_ip)
+    with pytest.raises(schema.SchemaError, match="forbidden secret"):
+        schema.validate_submission(sub_dir, {"t001-sum-task": t1}, models)
+
+    # Missing eval_metadata must be rejected
+    no_meta = {k: v for k, v in data.items() if k != "eval_metadata"}
+    _write_yaml(sub_file, no_meta)
+    with pytest.raises(schema.SchemaError, match="eval_metadata"):
+        schema.validate_submission(sub_dir, {"t001-sum-task": t1}, models)
+
 
 

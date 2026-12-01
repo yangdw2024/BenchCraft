@@ -13,6 +13,21 @@ web/dist/
 web/.vite/
 *.local
 
+# Rust build outputs
+target/
+
+# Secrets & Credentials (Red Line 4)
+.env
+.env.*
+!.env.example
+*secret*
+*token*
+*cred*
+*.key
+*.pem
+*.p12
+eval_logs/
+
 # OS / Editor
 .DS_Store
 Thumbs.db

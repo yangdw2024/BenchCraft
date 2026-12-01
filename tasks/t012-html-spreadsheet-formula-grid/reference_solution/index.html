@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniSheet — Reactive Formula Grid</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #0f172a; color: #e2e8f0; }
+    .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .bar input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-family: ui-monospace, monospace; }
+    .bar button { padding: 8px 12px; border-radius: 6px; border: 1px solid #475569; background: #4f46e5; color: #fff; cursor: pointer; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 8px; overflow: hidden; }
+    th, td { border: 1px solid #334155; padding: 6px 8px; font-size: 13px; text-align: left; }
+    th { background: #0f172a; color: #94a3b8; text-align: center; width: 42px; }
+    td input { width: 100%; border: none; background: transparent; color: #f8fafc; font-family: ui-monospace, monospace; outline: none; }
+    td.err input { color: #fb7185; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <strong id="active-ref" style="font-family:monospace;min-width:36px;">A1</strong>
+    <input id="formula-bar" type="text" placeholder="Enter value or formula (=SUM(A1:A3))" />
+    <button id="export-csv" type="button">Export CSV</button>
+  </div>
+  <table id="sheet-table"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody id="sheet-body"></tbody></table>
+  <script>
+    (function () {
+      const COLS = ["A", "B", "C", "D", "E", "F"];
+      const ROWS = 10;
+
+      function parseCellId(ref) {
+        const m = /^([A-Z]+)(\d+)$/i.exec(ref.trim());
+        if (!m) return null;
+        return { col: m[1].toUpperCase(), row: parseInt(m[2], 10) };
+      }
+
+      function expandRange(a, b) {
+        const p1 = parseCellId(a);
+        const p2 = parseCellId(b);
+        if (!p1 || !p2) return [];
+        const c1 = p1.col.charCodeAt(0), c2 = p2.col.charCodeAt(0);
+        const r1 = p1.row, r2 = p2.row;
+        const out = [];
+        for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) {
+          for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) {
+            out.push(String.fromCharCode(c) + r);
+          }
+        }
+        return out;
+      }
+
+      function tokenize(expr) {
+        const tokens = [];
+        let i = 0;
+        while (i < expr.length) {
+          const ch = expr[i];
+          if (/\s/.test(ch)) { i++; continue; }
+          if (/[0-9.]/.test(ch)) {
+            let s = "";
+            while (i < expr.length && /[0-9.]/.test(expr[i])) s += expr[i++];
+            tokens.push({ t: "NUM", v: parseFloat(s) });
+            continue;
+          }
+          if (/[A-Za-z_]/.test(ch)) {
+            let s = "";
+            while (i < expr.length && /[A-Za-z0-9_]/.test(expr[i])) s += expr[i++];
+            tokens.push({ t: "ID", v: s.toUpperCase() });
+            continue;
+          }
+          const two = expr.slice(i, i + 2);
+          if (two === ">=" || two === "<=" || two === "!=" || two === "<>") {
+            tokens.push({ t: "OP", v: two });
+            i += 2;
+            continue;
+          }
+          if ("+-*/(),:=<>".includes(ch)) {
+            tokens.push({ t: ch, v: ch });
+            i++;
+            continue;
+          }
+          throw new Error("#ERR");
+        }
+        return tokens;
+      }
+
+      function evaluateGrid(rawMap) {
+        const norm = {};
+        for (const [k, v] of Object.entries(rawMap || {})) {
+          norm[k.toUpperCase()] = v == null ? "" : String(v);
+        }
+        const memo = {};
+        const visiting = new Set();
+
+        function evalCell(id) {
+          const key = id.toUpperCase();
+          if (key in memo) return memo[key];
+          if (visiting.has(key)) return "#CYCLE!";
+          const raw = (norm[key] ?? "").trim();
+          if (raw === "") { memo[key] = ""; return ""; }
+          if (!raw.startsWith("=")) {
+            const num = Number(raw);
+            memo[key] = !isNaN(num) && isFinite(num) ? num : raw;
+            return memo[key];
+          }
+          visiting.add(key);
+          let val;
+          try {
+            val = evalFormula(raw.slice(1));
+          } catch (e) {
+            const msg = String(e && e.message ? e.message : e);
+            val = msg.startsWith("#") ? msg : "#ERR";
+          }
+          visiting.delete(key);
+          memo[key] = val;
+          return val;
+        }
+
+        function toNum(v) {
+          if (typeof v === "string" && v.startsWith("#")) throw new Error(v);
+          if (v === "" || v === null || v === undefined) return 0;
+          const n = Number(v);
+          if (isNaN(n)) throw new Error("#ERR");
+          return n;
+        }
+
+        function evalFormula(src) {
+          const toks = tokenize(src);
+          let pos = 0;
+          const peek = (o = 0) => toks[pos + o];
+          const eat = (t) => {
+            const cur = toks[pos++];
+            if (!cur || (t && cur.t !== t)) throw new Error("#ERR");
+            return cur;
+          };
+
+          function parseCmp() {
+            let left = parseAdd();
+            while (peek() && (peek().t === "OP" || peek().t === "=" || peek().t === "<" || peek().t === ">")) {
+              const op = eat().v;
+              const right = parseAdd();
+              const ln = toNum(left), rn = toNum(right);
+              if (op === ">") left = ln > rn ? 1 : 0;
+              else if (op === ">=") left = ln >= rn ? 1 : 0;
+              else if (op === "<") left = ln < rn ? 1 : 0;
+              else if (op === "<=") left = ln <= rn ? 1 : 0;
+              else if (op === "=") left = ln === rn ? 1 : 0;
+              else left = ln !== rn ? 1 : 0;
+            }
+            return left;
+          }
+
+          function parseAdd() {
+            let left = parseMul();
+            while (peek() && (peek().t === "+" || peek().t === "-")) {
+              const op = eat().t;
+              const right = parseMul();
+              const ln = toNum(left), rn = toNum(right);
+              left = op === "+" ? ln + rn : ln - rn;
+            }
+            return left;
+          }
+
+          function parseMul() {
+            let left = parseUnary();
+            while (peek() && (peek().t === "*" || peek().t === "/")) {
+              const op = eat().t;
+              const right = parseUnary();
+              const ln = toNum(left), rn = toNum(right);
+              if (op === "/") {
+                if (rn === 0) throw new Error("#DIV/0!");
+                left = ln / rn;
+              } else {
+                left = ln * rn;
+              }
+            }
+            return left;
+          }
+
+          function parseUnary() {
+            if (peek() && peek().t === "-") { eat("-"); return -toNum(parseUnary()); }
+            if (peek() && peek().t === "+") { eat("+"); return toNum(parseUnary()); }
+            return parsePrimary();
+          }
+
+          function collectArgValues() {
+            const vals = [];
+            if (peek() && peek().t === ")") return vals;
+            while (true) {
+              if (peek() && peek().t === "ID" && peek(1) && peek(1).t === ":" && peek(2) && peek(2).t === "ID") {
+                const start = eat("ID").v;
+                eat(":");
+                const end = eat("ID").v;
+                for (const cid of expandRange(start, end)) {
+                  const v = evalCell(cid);
+                  if (typeof v === "string" && v.startsWith("#")) throw new Error(v);
+                  if (typeof v === "number") vals.push(v);
+                }
+              } else {
+                const v = parseCmp();
+                vals.push(toNum(v));
+              }
+              if (peek() && peek().t === ",") { eat(","); continue; }
+              break;
+            }
+            return vals;
+          }
+
+          function parsePrimary() {
+            const cur = peek();
+            if (!cur) throw new Error("#ERR");
+            if (cur.t === "NUM") { eat("NUM"); return cur.v; }
+            if (cur.t === "(") {
+              eat("(");
+              const v = parseCmp();
+              eat(")");
+              return v;
+            }
+            if (cur.t === "ID") {
+              const name = eat("ID").v;
+              if (peek() && peek().t === "(") {
+                eat("(");
+                if (name === "IF") {
+                  const cond = parseCmp();
+                  eat(",");
+                  const tVal = parseCmp();
+                  eat(",");
+                  const fVal = parseCmp();
+                  eat(")");
+                  return cond ? tVal : fVal;
+                }
+                const nums = collectArgValues();
+                eat(")");
+                if (name === "SUM") return nums.reduce((a, b) => a + b, 0);
+                if (name === "AVG") return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
+                if (name === "MIN") return nums.length ? Math.min(...nums) : 0;
+                if (name === "MAX") return nums.length ? Math.max(...nums) : 0;
+                throw new Error("#ERR");
+              }
+              const v = evalCell(name);
+              if (typeof v === "string" && v.startsWith("#")) throw new Error(v);
+              return v;
+            }
+            throw new Error("#ERR");
+          }
+
+          const res = parseCmp();
+          if (pos !== toks.length) throw new Error("#ERR");
+          return res;
+        }
+
+        const out = {};
+        for (const k of Object.keys(norm)) {
+          out[k] = evalCell(k);
+        }
+        return out;
+      }
+
+      window.SheetEngine = { evaluateGrid };
+
+      const state = { A1: "120", A2: "85", A3: "195", A4: "=SUM(A1:A3)", B1: "=AVG(A1:A3)", C1: "=IF(A4>300, 1, 0)" };
+      let activeCell = "A1";
+      const tbody = document.getElementById("sheet-body");
+      const fbar = document.getElementById("formula-bar");
+      const activeRef = document.getElementById("active-ref");
+      const inputs = {};
+
+      function render() {
+        const computed = evaluateGrid(state);
+        for (const id of Object.keys(inputs)) {
+          const inp = inputs[id];
+          const val = computed[id];
+          inp.value = val === undefined ? "" : String(val);
+        }
+        if (fbar) fbar.value = state[activeCell] || "";
+        if (activeRef) activeRef.textContent = activeCell;
+      }
+
+      if (tbody && typeof document.createElement === "function") {
+        for (let r = 1; r <= ROWS; r++) {
+          const tr = document.createElement("tr");
+          const th = document.createElement("th");
+          th.textContent = String(r);
+          tr.appendChild(th);
+          for (const c of COLS) {
+            const id = c + r;
+            const td = document.createElement("td");
+            const inp = document.createElement("input");
+            inp.addEventListener("focus", () => { activeCell = id; inp.value = state[id] || ""; if (fbar) fbar.value = state[id] || ""; if (activeRef) activeRef.textContent = id; });
+            inp.addEventListener("blur", () => { state[id] = inp.value; render(); });
+            td.appendChild(inp);
+            tr.appendChild(td);
+            inputs[id] = inp;
+          }
+          tbody.appendChild(tr);
+        }
+        if (fbar) {
+          fbar.addEventListener("change", () => { state[activeCell] = fbar.value; render(); });
+        }
+        const csvBtn = document.getElementById("export-csv");
+        if (csvBtn) {
+          csvBtn.addEventListener("click", () => {
+            const comp = evaluateGrid(state);
+            const lines = [];
+            for (let r = 1; r <= ROWS; r++) {
+              lines.push(COLS.map((c) => JSON.stringify(comp[c + r] ?? "")).join(","));
+            }
+            const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "minisheet.csv";
+            a.click();
+          });
+        }
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>

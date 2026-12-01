@@ -571,6 +571,7 @@ def export_artifacts_and_starters(
             "rubric_scores": {k: float(v) for k, v in s["scores"]["rubric_scores"].items()},
             "composite": compute_submission_score(s, task),
             "comment": (s.get("task_review") or {}).get("comment", ""),
+            "eval_metadata": s.get("eval_metadata"),
             "test_cases": test_cases,
         })
 

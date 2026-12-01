@@ -234,18 +234,32 @@ def run_sandbox_tests(
             image = docker_image
             out_dir = work / ".benchcraft_out"
             out_dir.mkdir(exist_ok=True)
+            # Ensure non-root container user (sandbox) can traverse/read /workspace and write /out
+            try:
+                os.chmod(work, 0o755)
+                for p in work.rglob("*"):
+                    try:
+                        if p.is_dir():
+                            os.chmod(p, 0o755)
+                        elif p.is_file():
+                            os.chmod(p, 0o644)
+                    except OSError:
+                        pass
+                os.chmod(out_dir, 0o777)
+            except OSError:
+                pass
             docker_cmd = [
                 "docker",
                 "run",
                 "--rm",
                 "--cpus=2",
-                "--memory=512m",
+                "--memory=1024m",
                 "--pids-limit=128",
                 "--cap-drop=ALL",
                 "--security-opt=no-new-privileges",
                 "--read-only",
                 "--tmpfs",
-                "/tmp:rw,exec,size=256m",
+                "/tmp:rw,exec,size=512m",
             ]
             if network_none:
                 docker_cmd.append("--network=none")
@@ -255,6 +269,7 @@ def run_sandbox_tests(
                 "-w", "/workspace",
                 "-e", "PYTHONDONTWRITEBYTECODE=1",
                 "-e", "TMPDIR=/tmp",
+                "-e", "HOME=/tmp",
                 "-e", f"BENCHCRAFT_ENTRYPOINT={task.get('artifact_entrypoint') or ''}",
             ])
             if is_pytest:
@@ -276,15 +291,32 @@ def run_sandbox_tests(
         else:
             run_cmd = exec_parts
 
-        proc = subprocess.run(
-            run_cmd,
-            cwd=str(work),
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-            shell=False,
-        )
+        try:
+            proc = subprocess.run(
+                run_cmd,
+                cwd=str(work),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                shell=False,
+            )
+        except subprocess.TimeoutExpired:
+            return {
+                "passed_tests": 0,
+                "total_tests": 1,
+                "auto_pass_rate": 0.0,
+                "test_cases": [
+                    {
+                        "name": "sandbox_timeout",
+                        "passed": False,
+                        "duration_ms": float(timeout_s * 1000),
+                        "message": f"Execution timed out after {timeout_s}s",
+                    }
+                ],
+                "tests_sha256": compute_dir_sha256(task_dir / "tests"),
+                "returncode": 124,
+            }
 
         if is_pytest:
             if not junit_path.exists():

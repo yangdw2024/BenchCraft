@@ -23,6 +23,10 @@ CRITERIA_ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,40}$")
 SUB_ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9-]+-[a-zA-Z0-9_-]+(?:-[0-9]+)?$")
 REVIEW_FILENAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-zA-Z0-9_-]+\.yaml$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+SENSITIVE_METADATA_RE = re.compile(
+    r"(sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]+|Bearer\s+\S+|127\.0\.0\.1|localhost:\d+|[A-Za-z]:\\)",
+    re.IGNORECASE,
+)
 
 CATEGORIES = frozenset({"core-algorithm", "frontend-ui", "bugfix", "port", "fullstack"})
 LANGUAGES = frozenset({"python", "typescript", "rust", "html-single", "multi"})
@@ -446,7 +450,7 @@ def validate_submission(
     if not isinstance(data, dict):
         raise SchemaError(f"{sub_file} must be a YAML mapping")
 
-    required = {"task_id", "model_id", "tester", "submitted_at", "execution", "scores", "task_review"}
+    required = {"task_id", "model_id", "tester", "submitted_at", "execution", "eval_metadata", "scores", "task_review"}
     missing = required - set(data.keys())
     if missing:
         raise SchemaError(f"{sub_file} missing required fields: {sorted(missing)}")
@@ -494,6 +498,43 @@ def validate_submission(
         raise SchemaError(f"{sub_file}: execution.mode == '1-shot' requires agent_harness == null")
     if harness is not None and (not isinstance(harness, str) or not (1 <= len(harness.strip()) <= 60)):
         raise SchemaError(f"{sub_file}.execution.agent_harness must be null or 1..60 chars")
+
+    em = data["eval_metadata"]
+    if not isinstance(em, dict):
+        raise SchemaError(f"{sub_file}.eval_metadata must be a mapping")
+    em_required = {
+        "exact_model_id",
+        "model_snapshot",
+        "temperature",
+        "thinking_budget",
+        "evaluated_at",
+        "environment",
+        "reproduce_command",
+    }
+    em_missing = em_required - set(em.keys())
+    if em_missing:
+        raise SchemaError(f"{sub_file}.eval_metadata missing required fields: {sorted(em_missing)}")
+    if not isinstance(em["exact_model_id"], str) or not (1 <= len(em["exact_model_id"].strip()) <= 120):
+        raise SchemaError(f"{sub_file}.eval_metadata.exact_model_id must be 1..120 chars")
+    if not isinstance(em["model_snapshot"], str) or not (4 <= len(em["model_snapshot"].strip()) <= 40):
+        raise SchemaError(f"{sub_file}.eval_metadata.model_snapshot must be 4..40 chars")
+    temp = em["temperature"]
+    if temp is not None and (not _is_number(temp) or not (0.0 <= float(temp) <= 2.0)):
+        raise SchemaError(f"{sub_file}.eval_metadata.temperature must be null or in 0.0..2.0")
+    tb = em["thinking_budget"]
+    if tb is not None:
+        if _is_int(tb):
+            if tb < 0:
+                raise SchemaError(f"{sub_file}.eval_metadata.thinking_budget int must be >= 0")
+        elif not isinstance(tb, str) or not (1 <= len(tb.strip()) <= 40):
+            raise SchemaError(f"{sub_file}.eval_metadata.thinking_budget must be null, int >= 0, or 1..40 char string")
+    _validate_iso_date(em["evaluated_at"], f"{sub_file}.eval_metadata.evaluated_at")
+    for sfield, lo_len, hi_len in (("environment", 3, 200), ("reproduce_command", 5, 300)):
+        sval = em[sfield]
+        if not isinstance(sval, str) or not (lo_len <= len(sval.strip()) <= hi_len):
+            raise SchemaError(f"{sub_file}.eval_metadata.{sfield} must be {lo_len}..{hi_len} chars")
+        if SENSITIVE_METADATA_RE.search(sval):
+            raise SchemaError(f"{sub_file}.eval_metadata.{sfield} contains forbidden secret, local address, or machine path")
 
     scores = data["scores"]
     if not isinstance(scores, dict):

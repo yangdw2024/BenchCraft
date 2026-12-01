@@ -1,0 +1,31 @@
+id: t008-cron-tz-scheduler
+title: "零依赖 5 字段 Cron 调度解析器与 IANA 夏令时边界求值"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "core-algorithm"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "cron_sched.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: cron_syntax
+      label: "5 字段 Cron 语法与校验完整性"
+      description: "准确解析 */step、范围、逗号列表、0/7 双星期日及非法字段 ValueError 校验"
+    - id: dom_dow_and_calendar
+      label: "DOM/DOW 联合语义与闰年月末处理"
+      description: "遵循 Vixie Cron 的 DOM/DOW OR 语义，正确跨越 2 月 29 日与 31 日缺失月份"
+    - id: dst_correctness
+      label: "IANA 时区与夏令时跳变边界"
+      description: "在春季缺失时间（Spring-Forward）不误触发或正确跳过，在秋季重复时间（Fall-Back）不重复触发"
+    - id: code_clarity
+      label: "零依赖清晰度与跳过加速性能"
+      description: "仅使用标准库 datetime/zoneinfo，跨越数年查找闰年触发点无超时"

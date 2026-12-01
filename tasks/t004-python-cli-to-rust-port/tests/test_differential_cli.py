@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 import pytest
@@ -12,7 +13,7 @@ WORK_ROOT = Path.cwd()
 PY_CLI = WORK_ROOT / "logslice.py"
 RS_SRC = WORK_ROOT / "src" / "main.rs"
 CARGO_TOML = WORK_ROOT / "Cargo.toml"
-RS_BIN = WORK_ROOT / ("logslice_rs.exe" if os.name == "nt" else "logslice_rs")
+RS_BIN = Path(tempfile.gettempdir()) / (f"logslice_rs_{os.getpid()}.exe" if os.name == "nt" else f"logslice_rs_{os.getpid()}")
 
 SAMPLE_LOGS = (
     b'{"ts":"2026-11-26T01:00:00Z","level":"INFO","msg":"boot ok"}\n'
