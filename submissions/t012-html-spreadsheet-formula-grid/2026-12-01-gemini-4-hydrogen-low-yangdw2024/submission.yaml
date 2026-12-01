@@ -1,0 +1,102 @@
+task_id: t012-html-spreadsheet-formula-grid
+model_id: gemini-4-hydrogen-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.011
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-hydrogen-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-hydrogen-low
+    --task t012-html-spreadsheet-formula-grid --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    formula_engine: 5.0
+    cycle_and_error_handling: 5.0
+    ui_interactivity: 5.0
+    code_architecture: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 16/16 tests (100.0%)
+    in 34.0s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-01T15:04:28Z'
+  tests_sha256: 62eae89531f1c0cd4b0e0988b0464713ac89a7467f833248591c1a63c0ce13fd
+  passed_tests: 16
+  total_tests: 16
+  test_cases:
+  - name: 01_valid_html_structure_and_table
+    passed: true
+    duration_ms: 0.02
+    message: ''
+  - name: 02_no_external_cdn_links
+    passed: true
+    duration_ms: 0.07
+    message: ''
+  - name: 03_no_eval_or_new_function
+    passed: true
+    duration_ms: 0.04
+    message: ''
+  - name: 04_sheet_engine_exported
+    passed: true
+    duration_ms: 0.01
+    message: ''
+  - name: 05_literals_numbers_and_strings
+    passed: true
+    duration_ms: 0.05
+    message: ''
+  - name: 06_arithmetic_precedence_and_parens
+    passed: true
+    duration_ms: 0.03
+    message: ''
+  - name: 07_cell_references_and_dependency_chain
+    passed: true
+    duration_ms: 0.02
+    message: ''
+  - name: 08_out_of_order_dependencies
+    passed: true
+    duration_ms: 0.02
+    message: ''
+  - name: 09_sum_and_avg_range
+    passed: true
+    duration_ms: 0.04
+    message: ''
+  - name: 10_2d_range_min_max
+    passed: true
+    duration_ms: 0.04
+    message: ''
+  - name: 11_case_insensitive_functions_and_refs
+    passed: true
+    duration_ms: 0.03
+    message: ''
+  - name: 12_if_conditional_function
+    passed: true
+    duration_ms: 0.04
+    message: ''
+  - name: 13_direct_cycle_detected
+    passed: true
+    duration_ms: 0.07
+    message: ''
+  - name: 14_indirect_cycle_detected
+    passed: true
+    duration_ms: 0.04
+    message: ''
+  - name: 15_division_by_zero_and_propagation
+    passed: true
+    duration_ms: 0.03
+    message: ''
+  - name: 16_csv_export_present_in_ui
+    passed: true
+    duration_ms: 0.01
+    message: ''

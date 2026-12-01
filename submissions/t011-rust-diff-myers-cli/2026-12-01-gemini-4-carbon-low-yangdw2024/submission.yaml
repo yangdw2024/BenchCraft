@@ -1,0 +1,102 @@
+task_id: t011-rust-diff-myers-cli
+model_id: gemini-4-carbon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0106
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-carbon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-carbon-low --task
+    t011-rust-diff-myers-cli --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    diff_parity: 5.0
+    flags_and_edges: 5.0
+    rust_safety: 5.0
+    code_clarity: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 16/16 tests (100.0%)
+    in 39.8s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-01T15:04:26Z'
+  tests_sha256: 64c88ad188d80a466be48770b40012bff2dfecf913e26201be6f7f44a185a15c
+  passed_tests: 16
+  total_tests: 16
+  test_cases:
+  - name: tests.test_diff_port::test_01_identical_files_exit_0
+    passed: true
+    duration_ms: 745.0
+    message: ''
+  - name: tests.test_diff_port::test_02_identical_files_stat
+    passed: true
+    duration_ms: 45.0
+    message: ''
+  - name: tests.test_diff_port::test_03_single_line_replacement
+    passed: true
+    duration_ms: 48.0
+    message: ''
+  - name: tests.test_diff_port::test_04_pure_insertion
+    passed: true
+    duration_ms: 43.0
+    message: ''
+  - name: tests.test_diff_port::test_05_pure_deletion
+    passed: true
+    duration_ms: 52.0
+    message: ''
+  - name: tests.test_diff_port::test_06_stat_counts_parity
+    passed: true
+    duration_ms: 55.0
+    message: ''
+  - name: tests.test_diff_port::test_07_ignore_space_flag_matches
+    passed: true
+    duration_ms: 53.0
+    message: ''
+  - name: tests.test_diff_port::test_08_ignore_space_long_flag_with_real_diff
+    passed: true
+    duration_ms: 57.0
+    message: ''
+  - name: tests.test_diff_port::test_09_unified_zero_context
+    passed: true
+    duration_ms: 48.0
+    message: ''
+  - name: tests.test_diff_port::test_10_multiple_separated_hunks
+    passed: true
+    duration_ms: 39.0
+    message: ''
+  - name: tests.test_diff_port::test_11_empty_vs_nonempty_file
+    passed: true
+    duration_ms: 40.0
+    message: ''
+  - name: tests.test_diff_port::test_12_both_empty_files
+    passed: true
+    duration_ms: 43.0
+    message: ''
+  - name: tests.test_diff_port::test_13_non_utf8_bytes_no_panic
+    passed: true
+    duration_ms: 40.0
+    message: ''
+  - name: tests.test_diff_port::test_14_missing_file_returns_2
+    passed: true
+    duration_ms: 51.0
+    message: ''
+  - name: tests.test_diff_port::test_15_invalid_unified_arg_returns_2
+    passed: true
+    duration_ms: 87.0
+    message: ''
+  - name: tests.test_diff_port::test_16_unknown_flag_and_wrong_argc_return_2
+    passed: true
+    duration_ms: 78.0
+    message: ''

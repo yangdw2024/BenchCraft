@@ -1,0 +1,42 @@
+task_id: t003-async-queue-deadlock-fix
+model_id: gemini-4-carbon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0042
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-carbon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-carbon-low --task
+    t003-async-queue-deadlock-fix --temperature 0.0
+scores:
+  auto_pass_rate: 0.0
+  rubric_scores:
+    root_cause_fix: 0.5
+    concurrency_safety: 0.5
+    memory_safety: 0.5
+    api_compatibility: 0.5
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 0/1 tests (0.0%)
+    in 20.4s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-01T15:03:48Z'
+  tests_sha256: 40f967ae88cfeebf79cc5e355cff1670f57191828c315ca71d184484e12178d3
+  passed_tests: 0
+  total_tests: 1
+  test_cases:
+  - name: sandbox_timeout
+    passed: false
+    duration_ms: 25000.0
+    message: Execution timed out after 25s

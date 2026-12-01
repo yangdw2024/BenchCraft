@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>2D Rigid Body Physics Sandbox</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #111;
+      color: #eee;
+      font-family: sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    #ui {
+      background: #222;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #333;
+      z-index: 10;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+    button {
+      background: #444;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #555;
+    }
+    input[type="range"] {
+      cursor: pointer;
+    }
+    #canvas-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 13px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <div class="control-group">
+      <button id="btn-pause">Pause</button>
+      <button id="btn-reset">Reset</button>
+    </div>
+    <div class="control-group">
+      <label for="gravity">Gravity:</label>
+      <input type="range" id="gravity" min="0" max="2000" value="980" step="10">
+      <span id="gravity-val">980</span>
+    </div>
+    <div class="control-group">
+      <label for="restitution">Restitution:</label>
+      <input type="range" id="restitution" min="0" max="1" value="0.4" step="0.05">
+      <span id="restitution-val">0.4</span>
+    </div>
+    <div class="control-group">
+      <span>Click to spawn shape, drag to throw.</span>
+    </div>
+  </div>
+  <div id="canvas-container">
+    <canvas id="scene"></canvas>
+    <div id="hud">Bodies: 0 | FPS: 0</div>
+  </div>
+
+  <script>
+    // --- Vector 2D Math ---
+    class Vec2 {
+      constructor(x = 0, y = 0) {
+        this.x = x;
+        this.y = y;
+      }
+      set(x, y) { this.x = x; this.y = y; return this; }
+      add(v) { return new Vec2(this.x + v.x, this.y + v.y); }
+      addScaled(v, s) { return new Vec2(this.x + v.x * s, this.y + v.y * s); }
+      sub(v) { return new Vec2(this.x - v.x, this.y - v.y); }
+      mul(s) { return new Vec2(this.x * s, this.y * s); }
+      dot(v) { return this.x * v.x + this.y * v.y; }
+      cross(v) { return this.x * v.y - this.y * v.x; }
+      crossScalar(s) { return new Vec2(-s * this.y, s * this.x); }
+      scalarCross(s) { return new Vec2(s * this.y, -s * this.x); }
+      lengthSq() { return this.x * this.x + this.y * this.y; }
+      length() { return Math.sqrt(this.lengthSq()); }
+      normalize() {
+        let len = this.length();
+        if (len > 0.00001) { this.x /= len; this.y /= len; }
+        return this;
+      }
+      clone() { return new Vec2(this.x, this.y); }
+    }
+
+    // --- Physics Body ---
+    class Body {
+      constructor(type, x, y, options = {}) {
+        this.type = type; // 'circle' or 'box' or 'polygon'
+        this.pos = new Vec2(x, y);
+        this.vel = new Vec2(options.vx || 0, options.vy || 0);
+        this.force = new Vec2(0, 0);
+        
+        this.angle = options.angle || 0;
+        this.angularVel = options.angularVel || 0;
+        this.torque = 0;
+
+        this.mass = options.isStatic ? 0 : (options.mass || 1);
+        this.invMass = this.mass > 0 ? 1 / this.mass : 0;
+        
+        this.restitution = options.restitution !== undefined ? options.restitution : 0.4;
+        this.friction = options.friction !== undefined ? options.friction : 0.2;
+        this.isStatic = !!options.isStatic;
+
+        if (this.type === 'circle') {
+          this.radius = options.radius || 20;
+          this.inertia = this.isStatic ? 0 : 0.5 * this.mass * this.radius * this.radius;
+        } else if (this.type === 'box') {
+          this.width = options.width || 40;
+          this.height = options.height || 40;
+          this.inertia = this.isStatic ? 0 : (1 / 12) * this.mass * (this.width**2 + this.height**2);
+          this.localVertices = [
+            new Vec2(-this.width/2, -this.height/2),
+            new Vec2(this.width/2, -this.height/2),
+            newVec2(this.width/2, this.height/2),
+            new Vec2(-this.width/2, this.height/2)
+          ];
+        } else if (this.type === 'ramp') {
+          // Right triangle ramp
+          this.width = options.width || 100;
+          this.height = options.height || 60;
+          this.inertia = 0; // Static usually
+          this.localVertices = [
+            new Vec2(-this.width/2, this.height/2),
+            new Vec2(this.width/2, this.height/2),
+            new Vec2(-this.width/2, -this.height/2)
+          ];
+        }
+        this.invInertia = this.inertia > 0 ? 1 / this.inertia : 0;
+      }
+
+      getWorldVertices() {
+        if (this.type === 'circle') return [];
+        let cos = Math.cos(this.angle);
+        let sin = Math.sin(this.angle);
+        return this.localVertices.map(v => {
+          return new Vec2(
+            this.pos.x + (v.x * cos - v.y * sin),
+            this.pos.y + (v.x * sin + v.y * cos)
+          );
+        });
+      }
+
+      getAxes() {
+        if (this.type === 'circle') return [];
+        let verts = this.getWorldVertices();
+        let axes = [];
+        let count = verts.length;
+        for (let i = 0; i < count; i++) {
+          let p1 = verts[i];
+          let p2 = verts[(i + 1) % count];
+          let edge = p2.sub(p1);
+          let normal = new Vec2(-edge.y, edge.x).normalize();
+          axes.push(normal);
+        }
+        return axes;
+      }
+    }
+
+    // --- Collision Detection & Resolution ---
+    function projectVertices(verts, axis) {
+      let min = verts[0].dot(axis);
+      let max = min;
+      for (let i = 1; i < verts.length; i++) {
+        let p = verts[i].dot(axis);
+        if (p < min) min = p;
+        if (p > max) max = p;
+      }
+      return { min, max };
+    }
+
+    function projectCircle(center, radius, axis) {
+      let c = center.dot(axis);
+      return { min: c - radius, max: c + radius };
+    }
+
+    function checkCollision(b1, b2) {
+      if (b1.isStatic && b2.isStatic) return null;
+
+      let axes = [];
+      if (b1.type === 'circle' && b2.type === 'circle') {
+        let normal = b2.pos.sub(b1.pos);
+        let dist = normal.length();
+        let minDist = b1.radius + b2.radius;
+        if (dist >= minDist) return null;
+        normal.normalize();
+        return {
+          normal: normal,
+          depth: minDist - dist,
+          contact: b1.pos.add(normal.mul(b1.radius))
+        };
+      }
+
+      if (b1.type === 'box' || b1.type === 'ramp') axes.push(...b1.getAxes());
+      if (b2.type === 'box' || b2.type === 'ramp') axes.push(...b2.getAxes());
+
+      if (b1.type === 'circle') {
+        let verts = b2.getWorldVertices();
+        let closest = verts[0];
+        let minDist = b1.pos.sub(verts[0]).lengthSq();
+        for(let i=1; i<verts.length; i++) {
+          let d = b1.pos.sub(verts[i]).lengthSq();
+          if(d < minDist) { minDist = d; closest = verts[i]; }
+        }
+        axes.push(b1.pos.sub(closest).normalize());
+      }
+      if (b2.type === 'circle') {
+        let verts = b1.getWorldVertices();
+        let closest = verts[0];
+        let minDist = b2.pos.sub(verts[0]).lengthSq();
+        for(let i=1; i<verts.length; i++) {
+          let d = b2.pos.sub(verts[i]).lengthSq();
+          if(d < minDist) { minDist = d; closest = verts[i]; }
+        }
+        axes.push(b2.pos.sub(closest).normalize());
+      }
+
+      let minOverlap = Infinity;
+      let smallestAxis = null;
+
+      for (let axis of axes) {
+        if (axis.lengthSq() < 0.0001) continue;
+        axis.normalize();
+        let p1 = b1.type === 'circle' ? projectCircle(b1.pos, b1.radius, axis) : projectVertices(b1.getWorldVertices(), axis);
+        let p2 = b2.type === 'circle' ? projectCircle(b2.pos, b2.radius, axis) : projectVertices(b2.getWorldVertices(), axis);
+
+        let overlap = Math.min(p1.max, p2.max) - Math.max(p1.min, p2.min);
+        if (overlap < 0) return null;
+        if (overlap < minOverlap) {
+          minOverlap = overlap;
+          smallestAxis = axis;
+        }
+      }
+
+      if (!smallestAxis) return null;
+
+      // Ensure normal points from b1 to b2
+      let centerDir = b2.pos.sub(b1.pos);
+      if (centerDir.dot(smallestAxis) < 0) {
+        smallestAxis = smallestAxis.mul(-1);
+      }
+
+      return {
+        normal: smallestAxis,
+        depth: minOverlap,
+        contact: b1.pos.add(smallestAxis.mul(minOverlap * 0.5))
+      };
+    }
+
+    function resolveCollision(b1, b2, info) {
+      let { normal, depth } = info;
+
+      // Positional correction
+      let percent = 0.4;
+      let slop = 0.01;
+      let correction = Math.max(depth - slop, 0) / (b1.invMass + b2.invMass) * percent;
+      if (!b1.isStatic) b1.pos = b1.pos.sub(normal.mul(correction * b1.invMass));
+      if (!b2.isStatic) b2.pos = b2.pos.add(normal.mul(correction * b2.invMass));
+
+      // Contact point relative to bodies
+      let cp = info.contact;
+      let r1 = cp.sub(b1.pos);
+      let r2 = cp.sub(b2.pos);
+
+      let vel1 = b1.vel.add(r1.crossScalar(b1.angularVel));
+      let vel2 = b2.vel.add(r2.crossScalar(b2.angularVel));
+      let relativeVel = vel2.sub(vel1);
+
+      let velAlongNormal = relativeVel.dot(normal);
+      if (velAlongNormal > 0) return; // Moving apart
+
+      let e = Math.min(b1.restitution, b2.restitution);
+      let r1CrossN = r1.cross(normal);
+      let r2CrossN = r2.cross(normal);
+      
+      let denom = b1.invMass + b2.invMass + 
+                  (r1CrossN * r1CrossN) * b1.invInertia + 
+                  (r2CrossN * r2CrossN) * b2.invInertia;
+
+      let impulseScalar = -(1 + e) * velAlongNormal / denom;
+      let impulse = normal.mul(impulseScalar);
+
+      if (!b1.isStatic) {
+        b1.vel = b1.vel.sub(impulse.mul(b1.invMass));
+        b1.angularVel -= b1.invInertia * r1.cross(impulse);
+      }
+      if (!b2.isStatic) {
+        b2.vel = b2.vel.add(impulse.mul(b2.invMass));
+        b2.angularVel += b2.invInertia * r2.cross(impulse);
+      }
+
+      // Friction
+      let tangent = new Vec2(-normal.y, normal.x);
+      let velAlongTangent = relativeVel.dot(tangent);
+      let tangentImpulseScalar = -velAlongTangent / denom;
+      let friction = Math.sqrt(b1.friction * b2.friction);
+      
+      let maxTangentImpulse = Math.abs(impulseScalar) * friction;
+      let clampedTangentImpulse = Math.max(-maxTangentImpulse, Math.min(maxTangentImpulse, tangentImpulseScalar));
+      let tangentImpulse = tangent.mul(clampedTangentImpulse);
+
+      if (!b1.isStatic) {
+        b1.vel = b1.vel.sub(tangentImpulse.mul(b1.invMass));
+        b1.angularVel -= b1.invInertia * r1.cross(tangentImpulse);
+      }
+      if (!b2.isStatic) {
+        b2.vel = b2.vel.add(tangentImpulse.mul(b2.invMass));
+        b2.angularVel += b2.invInertia * r2.cross(tangentImpulse);
+      }
+    }
+
+    // --- Sandbox Setup ---
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvas-container');
+
+    let bodies = [];
+    let isPaused = false;
+    let gravityVal = 980;
+    let restitutionVal = 0.4;
+
+    let width = 800, height = 600;
+
+    function resizeCanvas() {
+      width = container.clientWidth;
+      height = container.clientHeight;
+      let dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function initScene() {
+      bodies = [];
+      // Boundaries
+      let wallThickness = 50;
+      // Floor
+      bodies.push(new Body('box', width/2, height + wallThickness/2 - 10, { width: width * 2, height: wallThickness, isStatic: true, restitution: restitutionVal }));
+      // Ceiling
+      bodies.push(new Body('box', width/2, -wallThickness/2 + 10, { width: width * 2, height: wallThickness, isStatic: true, restitution: restitutionVal }));
+      // Left Wall
+      bodies.push(new Body('box', -wallThickness/2 + 10, height/2, { width: wallThickness, height: height * 2, isStatic: true, restitution: restitutionVal }));
+      // Right Wall
+      bodies.push(new Body('box', width + wallThickness/2 - 10, height/2, { width: wallThickness, height: height * 2, isStatic: true, restitution: restitutionVal }));
+
+      // Ramp
+      bodies.push(new Body('ramp', width/3, height - 150, { width: 250, height: 80, isStatic: true, restitution: restitutionVal, angle: 0.2 }));
+
+      // 12+ Stacked bodies
+      for (let i = 0; i < 15; i++) {
+        let x = width/2 + (Math.random() - 0.5) * 100;
+        let y = height - 150 - i * 45;
+        if (i % 2 === 0) {
+          bodies.push(new Body('circle', x, y, { radius: 18, mass: 1, restitution: restitutionVal }));
+        } else {
+          bodies.push(new Body('box', x, y, { width: 35, height: 35, mass: 1, restitution: restitutionVal, angle: Math.random() }));
+        }
+      }
+    }
+    initScene();
+
+    // --- UI Controls ---
+    const btnPause = document.getElementById('btn-pause');
+    const btnReset = document.getElementById('btn-reset');
+    const rangeGravity = document.getElementById('gravity');
+    const spanGravity = document.getElementById('gravity-val');
+    const rangeRestitution = document.getElementById('restitution');
+    const spanRestitution = document.getElementById('restitution-val');
+    const hud = document.getElementById('hud');
+
+    btnPause.addEventListener('click', () => {
+      isPaused = !isPaused;
+      btnPause.textContent = isPaused ? 'Resume' : 'Pause';
+    });
+    btnReset.addEventListener('click', () => {
+      initScene();
+    });
+    rangeGravity.addEventListener('input', (e) => {
+      gravityVal = parseFloat(e.target.value);
+      spanGravity.textContent = gravityVal;
+    });
+    rangeRestitution.addEventListener('input', (e) => {
+      restitutionVal = parseFloat(e.target.value);
+      spanRestitution.textContent = restitutionVal;
+      bodies.forEach(b => b.restitution = restitutionVal);
+    });
+
+    // --- Interaction ---
+    let dragBody = null;
+    let mousePos = new Vec2();
+    let lastMousePos = new Vec2();
+    let isDragging = false;
+
+    canvas.addEventListener('mousedown', (e) => {
+      let rect = canvas.getBoundingClientRect();
+      let mx = e.clientX - rect.left;
+      let my = e.clientY - rect.top;
+      mousePos.set(mx, my);
+
+      for (let i = bodies.length - 1; i >= 0; i--) {
+        let b = bodies[i];
+        if (b.isStatic) continue;
+        let dist = b.pos.sub(mousePos).length();
+        if ((b.type === 'circle' && dist < b.radius) || 
+            (b.type === 'box' && dist < 40)) {
+          dragBody = b;
+          isDragging = true;
+          dragBody.vel.set(0, 0);
+          dragBody.angularVel = 0;
+          return;
+        }
+      }
+
+      // Spawn on click if not dragging
+      let type = Math.random() > 0.5 ? 'circle' : 'box';
+      if (type === 'circle') {
+        bodies.push(new Body('circle', mx, my, { radius: 18 + Math.random()*10, restitution: restitutionVal }));
+      } else {
+        bodies.push(new Body('box', mx, my, { width: 30 + Math.random()*20, height: 30 + Math.random()*20, restitution: restitutionVal, angle: Math.random() }));
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      let rect = canvas.getBoundingClientRect();
+      lastMousePos.copy(mousePos);
+      mousePos.set(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging && dragBody) {
+        let throwVel = mousePos.sub(lastMousePos).mul(30);
+        dragBody.vel = throwVel;
+      }
+      isDragging = false;
+      dragBody = null;
+    });
+
+    // --- Main Loop ---
+    let lastTime = performance.now();
+    let frameCount = 0;
+    let fpsTimer = 0;
+    let currentFps = 0;
+
+    function update(dt) {
+      if (isPaused) return;
+
+      if (isDragging && dragBody) {
+        let targetVel = mousePos.sub(dragBody.pos).mul(15);
+        dragBody.vel = targetVel;
+        dragBody.pos.copy(mousePos);
+        dragBody.angularVel = 0;
+      }
+
+      // Physics Sub-stepping
+      let subSteps = 8;
+      let subDt = dt / subSteps;
+
+      for (let step = 0; step < subSteps; step++) {
+        // Forces & Integration
+        for (let b of bodies) {
+          if (b.isStatic) continue;
+          b.vel.y += gravityVal * subDt;
+          b.pos = b.pos.add(b.vel.mul(subDt));
+          b.angle += b.angularVel * subDt;
+        }
+
+        // Broadphase & Narrowphase Collision
+        for (let i = 0; i < bodies.length; i++) {
+          for (let j = i + 1; j < bodies.length; j++) {
+            let b1 = bodies[i];
+            let b2 = bodies[j];
+            if (b1.isStatic && b2.isStatic) continue;
+
+            let info = checkCollision(b1, b2);
+            if (info) {
+              resolveCollision(b1, b2, info);
+            }
+          }
+        }
+      }
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let b of bodies) {
+        ctx.save();
+        ctx.translate(b.pos.x, b.pos.y);
+        ctx.rotate(b.angle);
+
+        if (b.isStatic) {
+          ctx.fillStyle = '#444';
+        } else {
+          ctx.fillStyle = '#68c';
+        }
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+
+        if (b.type === 'circle') {
+          ctx.beginPath();
+          ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Orientation line
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(b.radius, 0);
+          ctx.strokeStyle = '#222';
+          ctx.stroke();
+        } else if (b.type === 'box') {
+          ctx.beginPath();
+          ctx.rect(-b.width/2, -b.height/2, b.width, b.height);
+          ctx.fill();
+          ctx.stroke();
+        } else if (b.type === 'ramp') {
+          let verts = b.localVertices;
+          ctx.beginPath();
+          ctx.moveTo(verts[0].x, verts[0].y);
+          for (let i = 1; i < verts.length; i++) {
+            ctx.lineTo(verts[i].x, verts[i].y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = '#555';
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function loop(time) {
+      let dt = (time - lastTime) / 1000;
+      if (dt > 0.1) dt = 0.1;
+      lastTime = time;
+
+      frameCount++;
+      fpsTimer += dt;
+      if (fpsTimer >= 1.0) {
+        currentFps = Math.round(frameCount / fpsTimer);
+        frameCount = 0;
+        fpsTimer = 0;
+        hud.textContent = `Bodies: ${bodies.length} | FPS: ${currentFps}`;
+      }
+
+      update(dt);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
