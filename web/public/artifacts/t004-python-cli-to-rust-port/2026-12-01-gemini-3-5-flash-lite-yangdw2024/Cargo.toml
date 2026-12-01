@@ -1,0 +1,6 @@
+[package]
+name = "t004_python_cli_to_rust_port"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]

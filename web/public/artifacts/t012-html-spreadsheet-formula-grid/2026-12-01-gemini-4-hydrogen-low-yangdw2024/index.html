@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniSheet — 交互式电子表格与公式引擎</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --header-bg: #f1f5f9;
+      --selected-bg: #eff6ff;
+      --error-text: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: var(--header-bg);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      gap: 10px;
+    }
+
+    .cell-indicator {
+      min-width: 48px;
+      padding: 4px 8px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 13px;
+      background: var(--header-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+    }
+
+    .fx-label {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: bold;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    #formula-input {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      outline: none;
+    }
+
+    #formula-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .grid-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th, td {
+      border: 1px solid var(--border-light);
+      height: 32px;
+      padding: 0 8px;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--header-bg);
+      color: var(--text-muted);
+      font-weight: 600;
+      text-align: center;
+      user-select: none;
+    }
+
+    th.row-header {
+      width: 44px;
+    }
+
+    td.cell {
+      cursor: cell;
+      background: var(--surface);
+      transition: background 0.1s;
+    }
+
+    td.cell.number {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    td.cell.error {
+      color: var(--error-text);
+      font-weight: 600;
+    }
+
+    td.cell.selected {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+      background: var(--selected-bg);
+    }
+
+    .status-bar {
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--header-bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="toolbar">
+      <h1>MiniSheet 电子表格</h1>
+      <div class="actions">
+        <button id="btn-reset" type="button">重置示例</button>
+        <button id="btn-export" class="primary" type="button">导出 CSV</button>
+      </div>
+    </div>
+
+    <div class="formula-bar">
+      <div class="cell-indicator" id="selected-cell">A1</div>
+      <span class="fx-label">fx</span>
+      <input id="formula-input" type="text" placeholder="输入数值、文本或公式 (如 =SUM(A1:A5)*2)" />
+    </div>
+
+    <div class="grid-wrapper">
+      <table id="sheet-table"></table>
+    </div>
+
+    <div class="status-bar">
+      <span>支持公式: +, -, *, /, (), SUM, AVG, MIN, MAX, IF</span>
+      <span>范围: A1:F10</span>
+    </div>
+  </div>
+
+  <script>
+    (function (global) {
+      "use strict";
+
+      class FormulaError extends Error {
+        constructor(code) {
+          super(code);
+          this.code = code;
+        }
+      }
+
+      const ERROR_CODES = new Set(["#CYCLE!", "#DIV/0!", "#ERR"]);
+
+      function isErrorValue(val) {
+        return typeof val === "string" && ERROR_CODES.has(val);
+      }
+
+      function colToIndex(colStr) {
+        let idx = 0;
+        const upper = colStr.toUpperCase();
+        for (let i = 0; i < upper.length; i++) {
+          idx = idx * 26 + (upper.charCodeAt(i) - 64);
+        }
+        return idx;
+      }
+
+      function indexToCol(idx) {
+        let str = "";
+        while (idx > 0) {
+          const rem = (idx - 1) % 26;
+          str = String.fromCharCode(65 + rem) + str;
+          idx = Math.floor((idx - 1) / 26);
+        }
+        return str;
+      }
+
+      function parseCellRef(ref) {
+        const match = /^([A-Za-z]+)(\d+)$/.exec(ref);
+        if (!match) return null;
+        return {
+          col: colToIndex(match[1]),
+          row: parseInt(match[2], 10),
+          id: match[1].toUpperCase() + match[2]
+        };
+      }
+
+      function expandRange(startRef, endRef) {
+        const start = parseCellRef(startRef);
+        const end = parseCellRef(endRef);
+        if (!start || !end) throw new FormulaError("#ERR");
+        const minCol = Math.min(start.col, end.col);
+        const maxCol = Math.max(start.col, end.col);
+        const minRow = Math.min(start.row, end.row);
+        const maxRow = Math.max(start.row, end.row);
+        const cells = [];
+        for (let r = minRow; r <= maxRow; r++) {
+          for (let c = minCol; c <= maxCol; c++) {
+            cells.push(indexToCol(c) + r);
+          }
+        }
+        return cells;
+      }
+
+      function tokenize(expr) {
+        const tokens = [];
+        let i = 0;
+        const len = expr.length;
+
+        while (i < len) {
+          const ch = expr[i];
+
+          if (/\s/.test(ch)) {
+            i++;
+            continue;
+          }
+
+          if (ch === '"') {
+            let str = "";
+            i++;
+            while (i < len && expr[i] !== '"') {
+              str += expr[i++];
+            }
+            if (i >= len) throw new FormulaError("#ERR");
+            i++; // skip closing quote
+            tokens.push({ type: "STRING", value: str });
+            continue;
+          }
+
+          if (/[0-9]/.test(ch) || (ch === "." && i + 1 < len && /[0-9]/.test(expr[i + 1]))) {
+            let numStr = "";
+            while (i < len && /[0-9.]/.test(expr[i])) {
+              numStr += expr[i++];
+            }
+            const num = Number(numStr);
+            if (Number.isNaN(num)) throw new FormulaError("#ERR");
+            tokens.push({ type: "NUMBER", value: num });
+            continue;
+          }
+
+          if (/[A-Za-z]/.test(ch)) {
+            let ident = "";
+            while (i < len && /[A-Za-z0-9]/.test(expr[i])) {
+              ident += expr[i++];
+            }
+            tokens.push({ type: "IDENT", value: ident });
+            continue;
+          }
+
+          const twoChar = expr.slice(i, i + 2);
+          if (twoChar === ">=" || twoChar === "<=" || twoChar === "!=") {
+            tokens.push({ type: "OP", value: twoChar });
+            i += 2;
+            continue;
+          }
+
+          if ("+-*/(),:><=".includes(ch)) {
+            tokens.push({ type: "OP", value: ch });
+            i++;
+            continue;
+          }
+
+          throw new FormulaError("#ERR");
+        }
+
+        return tokens;
+      }
+
+      function evaluateGrid(rawMap) {
+        const normalizedMap = {};
+        if (rawMap && typeof rawMap === "object") {
+          for (const k of Object.keys(rawMap)) {
+            normalizedMap[k.toUpperCase()] = rawMap[k];
+          }
+        }
+
+        const memo = {};
+        const visiting = new Set();
+
+        function toNumber(val) {
+          if (isErrorValue(val)) throw new FormulaError(val);
+          if (typeof val === "number") return val;
+          if (val === "" || val === null || val === undefined) return 0;
+          const n = Number(val);
+          if (Number.isNaN(n)) throw new FormulaError("#ERR");
+          return n;
+        }
+
+        function evalCell(cellId) {
+          const id = cellId.toUpperCase();
+          if (Object.prototype.hasOwnProperty.call(memo, id)) {
+            return memo[id];
+          }
+          if (visiting.has(id)) {
+            return "#CYCLE!";
+          }
+
+          visiting.add(id);
+          let result;
+
+          try {
+            const raw = normalizedMap[id];
+            if (raw === undefined || raw === null || raw === "") {
+              result = "";
+            } else if (typeof raw === "number") {
+              result = raw;
+            } else if (typeof raw === "string") {
+              if (raw.startsWith("=")) {
+                result = evalFormula(raw.slice(1));
+              } else {
+                const trimmed = raw.trim();
+                if (trimmed !== "" && !Number.isNaN(Number(trimmed))) {
+                  result = Number(trimmed);
+                } else {
+                  result = raw;
+                }
+              }
+            } else {
+              result = String(raw);
+            }
+          } catch (err) {
+            if (err instanceof FormulaError) {
+              result = err.code;
+            } else {
+              result = "#ERR";
+            }
+          } finally {
+            visiting.delete(id);
+          }
+
+          memo[id] = result;
+          return result;
+        }
+
+        function evalFormula(expr) {
+          const tokens = tokenize(expr);
+          let pos = 0;
+
+          function peek() {
+            return tokens[pos] || null;
+          }
+
+          function consume() {
+            return tokens[pos++];
+          }
+
+          function parseExpr() {
+            return parseComparison();
+          }
+
+          function parseComparison() {
+            let left = parseAddSub();
+            const tok = peek();
+            if (tok && tok.type === "OP" && [">", ">=", "<", "<=", "=", "!="].includes(tok.value)) {
+              consume();
+              const right = parseAddSub();
+              if (isErrorValue(left)) throw new FormulaError(left);
+              if (isErrorValue(right)) throw new FormulaError(right);
+              switch (tok.value) {
+                case ">": return left > right ? 1 : 0;
+                case ">=": return left >= right ? 1 : 0;
+                case "<": return left < right ? 1 : 0;
+                case "<=": return left <= right ? 1 : 0;
+                case "=": return left === right ? 1 : 0;
+                case "!=": return left !== right ? 1 : 0;
+              }
+            }
+            return left;
+          }
+
+          function parseAddSub() {
+            let left = parseMulDiv();
+            while (peek() && peek().type === "OP" && (peek().value === "+" || peek().value === "-")) {
+              const op = consume().value;
+              const right = parseMulDiv();
+              const lNum = toNumber(left);
+              const rNum = toNumber(right);
+              left = op === "+" ? lNum + rNum : lNum - rNum;
+            }
+            return left;
+          }
+
+          function parseMulDiv() {
+            let left = parseUnary();
+            while (peek() && peek().type === "OP" && (peek().value === "*" || peek().value === "/")) {
+              const op = consume().value;
+              const right = parseUnary();
+              const lNum = toNumber(left);
+              const rNum = toNumber(right);
+              if (op === "/") {
+                if (rNum === 0) throw new FormulaError("#DIV/0!");
+                left = lNum / rNum;
+              } else {
+                left = lNum * rNum;
+              }
+            }
+            return left;
+          }
+
+          function parseUnary() {
+            const tok = peek();
+            if (tok && tok.type === "OP" && (tok.value === "-" || tok.value === "+")) {
+              consume();
+              const val = parseUnary();
+              const num = toNumber(val);
+              return tok.value === "-" ? -num : num;
+            }
+            return parsePrimary();
+          }
+
+          function collectNumericArgs(argsNodes) {
+            const values = [];
+            for (const item of argsNodes) {
+              if (item.isRange) {
+                for (const cellId of item.cells) {
+                  const v = evalCell(cellId);
+                  if (isErrorValue(v)) throw new FormulaError(v);
+                  if (v !== "" && typeof v === "number") {
+                    values.push(v);
+                  } else if (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v))) {
+                    values.push(Number(v));
+                  }
+                }
+              } else {
+                const v = item.value;
+                if (isErrorValue(v)) throw new FormulaError(v);
+                if (v !== "") {
+                  values.push(toNumber(v));
+                }
+              }
+            }
+            return values;
+          }
+
+          function skipExpr() {
+            let depth = 0;
+            while (peek()) {
+              const t = peek();
+              if (t.type === "OP" && t.value === "(") {
+                depth++;
+              } else if (t.type === "OP" && t.value === ")") {
+                if (depth === 0) break;
+                depth--;
+              } else if (t.type === "OP" && t.value === "," && depth === 0) {
+                break;
+              }
+              consume();
+            }
+          }
+
+          function parsePrimary() {
+            const tok = peek();
+            if (!tok) throw new FormulaError("#ERR");
+
+            if (tok.type === "NUMBER" || tok.type === "STRING") {
+              consume();
+              return tok.value;
+            }
+
+            if (tok.type === "OP" && tok.value === "(") {
+              consume();
+              const val = parseExpr();
+              const close = peek();
+              if (!close || close.type !== "OP" || close.value !== ")") {
+                throw new FormulaError("#ERR");
+              }
+              consume();
+              return val;
+            }
+
+            if (tok.type === "IDENT") {
+              consume();
+              const name = tok.value.toUpperCase();
+
+              if (peek() && peek().type === "OP" && peek().value === "(") {
+                consume(); // '('
+
+                if (name === "IF") {
+                  const cond = parseExpr();
+                  if (!peek() || peek().value !== ",") throw new FormulaError("#ERR");
+                  consume(); // ','
+                  if (isErrorValue(cond)) throw new FormulaError(cond);
+
+                  const isTrue = Boolean(cond);
+                  let result;
+                  if (isTrue) {
+                    result = parseExpr();
+                    if (!peek() || peek().value !== ",") throw new FormulaError("#ERR");
+                    consume(); // ','
+                    skipExpr();
+                  } else {
+                    skipExpr();
+                    if (!peek() || peek().value !== ",") throw new FormulaError("#ERR");
+                    consume(); // ','
+                    result = parseExpr();
+                  }
+
+                  if (!peek() || peek().value !== ")") throw new FormulaError("#ERR");
+                  consume(); // ')'
+                  return result;
+                }
+
+                const args = [];
+                if (peek() && !(peek().type === "OP" && peek().value === ")")) {
+                  while (true) {
+                    const t1 = peek();
+                    const t2 = tokens[pos + 1];
+                    const t3 = tokens[pos + 2];
+                    if (
+                      t1 && t1.type === "IDENT" &&
+                      t2 && t2.type === "OP" && t2.value === ":" &&
+                      t3 && t3.type === "IDENT"
+                    ) {
+                      consume();
+                      consume();
+                      consume();
+                      args.push({ isRange: true, cells: expandRange(t1.value, t3.value) });
+                    } else {
+                      args.push({ isRange: false, value: parseExpr() });
+                    }
+
+                    if (peek() && peek().type === "OP" && peek().value === ",") {
+                      consume();
+                    } else {
+                      break;
+                    }
+                  }
+                }
+
+                if (!peek() || peek().type !== "OP" || peek().value !== ")") {
+                  throw new FormulaError("#ERR");
+                }
+                consume(); // ')'
+
+                const nums = collectNumericArgs(args);
+                switch (name) {
+                  case "SUM":
+                    return nums.reduce((acc, n) => acc + n, 0);
+                  case "AVG":
+                    if (nums.length === 0) throw new FormulaError("#DIV/0!");
+                    return nums.reduce((acc, n) => acc + n, 0) / nums.length;
+                  case "MIN":
+                    if (nums.length === 0) return 0;
+                    return Math.min(...nums);
+                  case "MAX":
+                    if (nums.length === 0) return 0;
+                    return Math.max(...nums);
+                  default:
+                    throw new FormulaError("#ERR");
+                }
+              }
+
+              const cellRef = parseCellRef(name);
+              if (cellRef) {
+                const val = evalCell(cellRef.id);
+                if (isErrorValue(val)) throw new FormulaError(val);
+                return val;
+              }
+
+              throw new FormulaError("#ERR");
+            }
+
+            throw new FormulaError("#ERR");
+          }
+
+          if (tokens.length === 0) return "";
+          const result = parseExpr();
+          if (pos < tokens.length) throw new FormulaError("#ERR");
+          return result;
+        }
+
+        const output = {};
+        for (const key of Object.keys(normalizedMap)) {
+          output[key] = evalCell(key);
+        }
+        return output;
+      }
+
+      global.SheetEngine = {
+        evaluateGrid
+      };
+    })(typeof window !== "undefined" ? window : globalThis);
+  </script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const COLS = ["A", "B", "C", "D", "E", "F"];
+      const ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+      const PRESET_DATA = {
+        A1: "项目",
+        B1: "单价",
+        C1: "数量",
+        D1: "小计",
+        E1: "状态",
+        A2: "笔记本",
+        B2: "4500",
+        C2: "2",
+        D2: "=B2*C2",
+        E2: '=IF(D2>=5000, "高", "普通")',
+        A3: "显示器",
+        B3: "1200",
+        C3: "3",
+        D3: "=B3*C3",
+        E3: '=IF(D3>=5000, "高", "普通")',
+        A4: "键盘",
+        B4: "350",
+        C4: "4",
+        D4: "=B4*C4",
+        E4: '=IF(D4>=5000, "高", "普通")',
+        A6: "总计",
+        D6: "=SUM(D2:D4)",
+        A7: "平均",
+        D7: "=AVG(D2:D4)"
+      };
+
+      let rawData = { ...PRESET_DATA };
+      let selectedCell = "A1";
+
+      const tableEl = document.getElementById("sheet-table");
+      const formulaInput = document.getElementById("formula-input");
+      const selectedIndicator = document.getElementById("selected-cell");
+      const btnReset = document.getElementById("btn-reset");
+      const btnExport = document.getElementById("btn-export");
+
+      function buildTable() {
+        tableEl.innerHTML = "";
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        const cornerTh = document.createElement("th");
+        cornerTh.className = "row-header";
+        headerRow.appendChild(cornerTh);
+
+        for (const col of COLS) {
+          const th = document.createElement("th");
+          th.textContent = col;
+          headerRow.appendChild(th);
+        }
+        thead.appendChild(headerRow);
+        tableEl.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        for (const row of ROWS) {
+          const tr = document.createElement("tr");
+          const rowTh = document.createElement("th");
+          rowTh.className = "row-header";
+          rowTh.textContent = String(row);
+          tr.appendChild(rowTh);
+
+          for (const col of COLS) {
+            const cellId = col + row;
+            const td = document.createElement("td");
+            td.className = "cell";
+            td.dataset.cell = cellId;
+            td.addEventListener("click", () => selectCell(cellId));
+            td.addEventListener("dblclick", () => {
+              selectCell(cellId);
+              formulaInput.focus();
+            });
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+        tableEl.appendChild(tbody);
+      }
+
+      function render() {
+        const evaluated = window.SheetEngine.evaluateGrid(rawData);
+        const cells = tableEl.querySelectorAll("td.cell");
+
+        cells.forEach((td) => {
+          const id = td.dataset.cell;
+          const val = evaluated[id] !== undefined ? evaluated[id] : "";
+          td.textContent = val;
+          td.classList.remove("number", "error", "selected");
+
+          if (typeof val === "number") {
+            td.classList.add("number");
+          } else if (typeof val === "string" && val.startsWith("#")) {
+            td.classList.add("error");
+          }
+
+          if (id === selectedCell) {
+            td.classList.add("selected");
+          }
+        });
+
+        selectedIndicator.textContent = selectedCell;
+        formulaInput.value = rawData[selectedCell] !== undefined ? rawData[selectedCell] : "";
+      }
+
+      function selectCell(cellId) {
+        selectedCell = cellId;
+        render();
+      }
+
+      function commitFormula() {
+        const val = formulaInput.value;
+        if (val === "") {
+          delete rawData[selectedCell];
+        } else {
+          rawData[selectedCell] = val;
+        }
+        render();
+      }
+
+      formulaInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          commitFormula();
+          formulaInput.blur();
+        }
+      });
+
+      formulaInput.addEventListener("blur", () => {
+        commitFormula();
+      });
+
+      btnReset.addEventListener("click", () => {
+        rawData = { ...PRESET_DATA };
+        selectedCell = "A1";
+        render();
+      });
+
+      btnExport.addEventListener("click", () => {
+        const evaluated = window.SheetEngine.evaluateGrid(rawData);
+        const lines = [];
+        for (const row of ROWS) {
+          const rowVals = COLS.map((col) => {
+            const val = evaluated[col + row];
+            const str = val === undefined || val === null ? "" : String(val);
+            if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+              return '"' + str.replace(/"/g, '""') + '"';
+            }
+            return str;
+          });
+          lines.push(rowVals.join(","));
+        }
+        const csvContent = lines.join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "minisheet.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      buildTable();
+      render();
+    })();
+  </script>
+</body>
+</html>
