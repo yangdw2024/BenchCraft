@@ -36,6 +36,9 @@ describe('BenchCraft Frontend Core Modules', () => {
     fireEvent.click(screen.getByText('贡献者荣誉榜'));
     expect(screen.getByText(/贡献者与出题人荣誉榜/)).toBeInTheDocument();
 
+    fireEvent.click(screen.getByText('评测生态 & 聚合站'));
+    expect(screen.getByText(/Benchmarks & Aggregators Hub/)).toBeInTheDocument();
+
     fireEvent.click(screen.getByText('交卷 / 出题向导'));
     expect(screen.getByText(/Zero-Touch GitHub Actions/)).toBeInTheDocument();
   });

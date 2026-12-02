@@ -15,7 +15,7 @@ export interface AppQueryState {
   theme: ThemeMode;
 }
 
-const VALID_TABS: TabId[] = ['models', 'arena', 'tasks', 'contributors', 'submit'];
+const VALID_TABS: TabId[] = ['models', 'arena', 'tasks', 'contributors', 'ecosystem', 'submit'];
 const VALID_TRACKS: ExecutionMode[] = ['1-shot', 'multi-turn', 'agentic'];
 const VALID_CATEGORIES: CategoryFilter[] = [
   'overall',

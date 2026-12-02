@@ -1,0 +1,31 @@
+id: t022-constraint-spreadsheet-solver-sat
+title: "零依赖增量 DPLL(T) 差分逻辑 SMT 求解器"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "core-algorithm"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "diff_smt.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: dpll_theory_integration
+      label: "DPLL(T) 布尔与差分逻辑联合求解"
+      description: "正确实现单位传播、冲突学习/回溯与理论一致性检查，完整支持正负文字绑定不同差分不等式及析取调度问题"
+    - id: negative_cycle_and_core
+      label: "负权环检测与有效 UNSAT Core 提取"
+      description: "基于 Bellman-Ford/SPFA 准确判定负权环与零权环边界，并在布尔与理论冲突下均返回可独立复现 UNSAT 的有效标签核"
+    - id: incremental_push_pop
+      label: "多级 push/pop 增量栈状态回滚"
+      description: "准确保存并恢复多级嵌套子句与差分绑定状态，空栈 pop 抛出 IndexError，不污染父层上下文"
+    - id: performance_and_clarity
+      label: "求解性能与零依赖实现清晰度"
+      description: "在 PHP(4,3)、5 任务无重叠调度及 100 组随机差分压测中高效通过，代码结构清晰且零第三方依赖"

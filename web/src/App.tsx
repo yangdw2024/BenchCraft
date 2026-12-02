@@ -3,6 +3,7 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Compass,
   ExternalLink,
   FilePlus2,
   FlaskConical,
@@ -25,6 +26,7 @@ import { ModelLeaderboard } from './components/ModelLeaderboard';
 import { HeadToHeadArena } from './components/HeadToHeadArena';
 import { TaskWorkbench } from './components/TaskWorkbench';
 import { ContributorsHall } from './components/ContributorsHall';
+import { EcosystemHub } from './components/EcosystemHub';
 import { SubmitWizard } from './components/SubmitWizard';
 
 const data = rawLeaderboard as unknown as LeaderboardPayload;
@@ -104,6 +106,7 @@ export const App: React.FC = () => {
     { id: 'arena', label: '正面 PK & 产物馆', icon: <Swords className="w-3.5 h-3.5" /> },
     { id: 'tasks', label: '神题工作台', icon: <BookOpen className="w-3.5 h-3.5" /> },
     { id: 'contributors', label: '贡献者荣誉榜', icon: <Award className="w-3.5 h-3.5" /> },
+    { id: 'ecosystem', label: '评测生态 & 聚合站', icon: <Compass className="w-3.5 h-3.5" /> },
     { id: 'submit', label: '交卷 / 出题向导', icon: <FilePlus2 className="w-3.5 h-3.5" /> },
   ];
 
@@ -285,6 +288,13 @@ export const App: React.FC = () => {
           <ContributorsHall
             contributors={data.contributors_leaderboard}
             onOpenTaskWorkbench={(taskId) => setState((p) => ({ ...p, tab: 'tasks', task: taskId }))}
+          />
+        )}
+
+        {state.tab === 'ecosystem' && (
+          <EcosystemHub
+            directory={data.ecosystem_directory || { updated_at: '', entries: [] }}
+            onNotify={notify}
           />
         )}
 

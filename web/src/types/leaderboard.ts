@@ -2,7 +2,7 @@ export type ExecutionMode = '1-shot' | 'multi-turn' | 'agentic';
 export type TaskCategory = 'core-algorithm' | 'frontend-ui' | 'bugfix' | 'port' | 'fullstack';
 export type CategoryFilter = 'overall' | TaskCategory;
 export type TaskTier = 'sandbox' | 'verified' | 'core' | 'saturated';
-export type TabId = 'models' | 'arena' | 'tasks' | 'contributors' | 'submit';
+export type TabId = 'models' | 'arena' | 'tasks' | 'contributors' | 'ecosystem' | 'submit';
 export type ThemeMode = 'light' | 'dark';
 
 export interface ModelRegistryEntry {
@@ -216,6 +216,25 @@ export interface MaintenanceSuggestion {
   quality_score: number;
 }
 
+export interface EcosystemEntry {
+  id: string;
+  name: string;
+  kind: 'benchmark' | 'aggregator';
+  url: string;
+  tagline: string;
+  methodology: string;
+  data_access: 'open-dataset' | 'public-api' | 'web-leaderboard' | 'openai-compatible-api';
+  region: 'global' | 'cn-friendly';
+  pricing: 'free' | 'freemium' | 'pay-as-you-go';
+  tags: string[];
+  benchcraft_note: string;
+}
+
+export interface EcosystemDirectory {
+  updated_at: string;
+  entries: EcosystemEntry[];
+}
+
 export interface LeaderboardPayload {
   schema_version: string;
   is_demo_dataset?: boolean;
@@ -236,4 +255,5 @@ export interface LeaderboardPayload {
   artifacts_index: Record<string, ArtifactEntry[]>;
   recent_activity_30d?: ActivityLogItem[];
   maintenance_suggestions?: MaintenanceSuggestion[];
+  ecosystem_directory?: EcosystemDirectory;
 }

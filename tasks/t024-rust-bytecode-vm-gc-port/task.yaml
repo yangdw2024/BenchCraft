@@ -1,0 +1,31 @@
+id: t024-rust-bytecode-vm-gc-port
+title: "带闭包上值、尾调用优化与标记-清除 GC 的字节码虚拟机无损移植至 Rust"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "port"
+language: "rust"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "src/main.rs"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 45
+  weight: 0.70
+  runtime: "multi"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: closure_upvalue_parity
+      label: "词法闭包与共享可变上值语义等价"
+      description: "完整实现堆分配可变上值单元（Cell），支持兄弟闭包共享同一变量、多层嵌套闭包捕获及外层栈帧退出后的上值存活"
+    - id: tco_and_exception_unwinding
+      label: "尾调用优化（TCO）与跨帧异常展开"
+      description: "TAIL_CALL 复用当前调用帧以常数栈深完成 50,000 层递归；TRY_BEGIN/TRY_END/THROW 精确展开跨帧调用栈与操作数栈"
+    - id: mark_sweep_gc_safety
+      label: "标记-清除垃圾回收器的可达性与内存安全"
+      description: "按 gc_threshold 触发 Mark-Sweep GC，完整追踪操作数栈、所有调用帧局部变量与上值、列表与闭包图，回收不可达对象且不损坏存活对象"
+    - id: zero_dep_rust_idioms
+      label: "零第三方依赖 Rust 工程规范与退出码对齐"
+      description: "Cargo.toml 无外部依赖，rustc -O --edition 2021 编译零警告且无 panic，CLI 标志与 0/3/5/6/7/8 退出码与 Python 参考实现完全一致"

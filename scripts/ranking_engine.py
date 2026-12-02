@@ -27,7 +27,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from schema import CATEGORIES, read_is_demo_dataset, validate_repository  # noqa: E402
+from schema import CATEGORIES, read_is_demo_dataset, validate_ecosystem_directory, validate_repository  # noqa: E402
 
 ROOT = SCRIPT_DIR.parent
 TRACKS = ("1-shot", "multi-turn", "agentic")
@@ -330,7 +330,7 @@ def _rank_slice(
         ci_half = round((b_vals[int(len(b_vals) * 0.975)] - b_vals[int(len(b_vals) * 0.025)]) / 2)
         tasks_covered = sum(1 for scores in task_model_scores.values() if mid in scores)
         cat_scores = {
-            cat: round(statistics.median(vals), 1)
+            cat: round(statistics.mean(vals), 1)
             for cat, vals in sorted(model_cat_raw.get(mid, {}).items())
             if vals
         }
@@ -699,6 +699,7 @@ def generate_leaderboard(
     recent_30d = sum(1 for d in sub_dates if d >= recent_cutoff)
     recent_activity = build_recent_activity(tasks, submissions, models_reg, recent_cutoff)
     maintenance_suggestions = build_maintenance_suggestions(task_stats)
+    ecosystem_directory = validate_ecosystem_directory(root / "resources" / "ecosystem.yaml")
 
     payload = {
         "schema_version": "1.0",
@@ -725,6 +726,7 @@ def generate_leaderboard(
         "artifacts_index": artifacts_index,
         "recent_activity_30d": recent_activity,
         "maintenance_suggestions": maintenance_suggestions,
+        "ecosystem_directory": ecosystem_directory,
     }
 
     if not dry_run:

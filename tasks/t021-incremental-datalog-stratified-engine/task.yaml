@@ -1,0 +1,31 @@
+id: t021-incremental-datalog-stratified-engine
+title: "零依赖分层 Datalog 与 DRed 增量维护引擎"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "core-algorithm"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "dred_datalog.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: stratification_and_negation
+      label: "依赖图分层与分层否定正确性"
+      description: "准确识别否定与聚合负边环路并抛出 StratificationError，正确计算最小分层号并严格校验范围受限性"
+    - id: dred_incremental_delete
+      label: "DRed 增量删除与备选推导保留"
+      description: "正确执行 Delete & Rederive：清除仅靠失效路径支撑的推导（含孤立环），保留仍有备选路径的推导，并在删除触发否定反转时联动高层"
+    - id: aggregation_semantics
+      label: "分组聚合语义与跨层联动更新"
+      description: "完整支持 count/sum/min/max 分组与全局聚合，在插入与删除基事实时准确触发聚合重算并向更高层传播增量"
+    - id: performance_and_clarity
+      label: "半朴素增量性能与代码清晰度"
+      description: "采用索引连接与半朴素增量传播而非全量重算，在 200 步随机差分压测中高效稳定通过且零第三方依赖"

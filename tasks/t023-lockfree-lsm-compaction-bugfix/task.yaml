@@ -1,0 +1,31 @@
+id: t023-lockfree-lsm-compaction-bugfix
+title: "分层 LSM-Tree 存储引擎压缩、快照隔离与崩溃恢复缺陷修复"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "bugfix"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "lsm_store.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: tombstone_and_snapshot_safety
+      label: "墓碑保留与 MVCC 快照隔离安全性"
+      description: "非底层压缩（L2 存在数据时）严禁丢弃墓碑以防已删除键复活；存在活跃快照时压缩必须保留所有被快照可见的历史版本"
+    - id: level_compaction_correctness
+      label: "分层压缩区间重叠与 L0 查询顺序正确性"
+      description: "L1/L2 重叠 SSTable 筛选使用闭区间边界比较（<= / >=），避免边界接触表遗漏；L0 点查按最新到最旧顺序检索"
+    - id: bloom_and_scan_integrity
+      label: "布隆过滤器 UTF-8 一致性与范围扫描去重"
+      description: "布隆过滤器构建与探测对多字节 UTF-8 键保持完全一致且跨进程确定；scan 按 seq 降序取 <= snapshot 的最新版本并过滤墓碑"
+    - id: crash_recovery_atomicity
+      label: "MANIFEST 原子持久化与重启序列号单调性"
+      description: "flush/compact 通过临时文件原子替换 MANIFEST.json，持久化并正确恢复 next_seq 与层级元数据，防止重启后序列号回绕覆盖"

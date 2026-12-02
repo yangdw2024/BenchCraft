@@ -1,0 +1,324 @@
+# BenchCraft Ecosystem Directory — Curated Evaluation Benchmarks & Model Aggregators
+# Single source of truth for the "评测生态 & 聚合站" tab (zero hardcoded data in web/src/).
+# Community contributions welcome via PR or GitHub Issue.
+schema_version: "1.0"
+updated_at: "2026-12-01"
+
+entries:
+  # ============================================================
+  # 1. Authoritative AI Evaluation & Benchmark Sites (14)
+  # ============================================================
+  - id: lmarena
+    name: "LMArena (Chatbot Arena)"
+    kind: benchmark
+    url: "https://lmarena.ai/"
+    tagline: "全球最具影响力的匿名双盲众测 Elo 天梯榜（含 Coding / WebDev Arena）"
+    methodology: "真实用户匿名盲测 A/B 对战 + Bradley-Terry Elo 评分与 95% 置信区间，覆盖通用对话、代码与前端可视化。"
+    data_access: "open-dataset"
+    region: "global"
+    pricing: "free"
+    tags: ["人类盲测", "Elo天梯", "前端WebDev", "开源数据"]
+    benchcraft_note: "可作为人类主观偏好与 Elo 统计校准的外部对照基准。"
+
+  - id: artificial-analysis
+    name: "Artificial Analysis"
+    kind: benchmark
+    url: "https://artificialanalysis.ai/"
+    tagline: "综合智能指数 × 吞吐速度（tok/s）× 首字延迟 × 价格帕累托分析标杆"
+    methodology: "整合多维编码与推理指数（含 FrontierCode），同时实测各云厂商推理速度、TTFT 延迟与单位百万 Token 成本。"
+    data_access: "public-api"
+    region: "global"
+    pricing: "freemium"
+    tags: ["性价比帕累托", "速度延迟", "API测速", "多厂商对比"]
+    benchcraft_note: "BenchCraft 帕累托性价比散点图与成本字段的参考信息源，可用于校准各模型真实单价。"
+
+  - id: swe-bench
+    name: "SWE-bench (Verified / Pro)"
+    kind: benchmark
+    url: "https://www.swebench.com/"
+    tagline: "真实 GitHub 开源仓库 Issue 多文件修 Bug 黄金标准"
+    methodology: "从真实 Python/多语言开源仓库抽取历史 Issue 与单元测试补丁，在隔离 Docker 容器内检验 Agent 补丁的端到端通过率。"
+    data_access: "open-dataset"
+    region: "global"
+    pricing: "free"
+    tags: ["真实仓库", "多文件修Bug", "Agent评测", "Docker沙箱"]
+    benchcraft_note: "设计 BenchCraft `bugfix` 赛道与断网容器判卷流水线的核心行业标杆。"
+
+  - id: livecodebench
+    name: "LiveCodeBench"
+    kind: benchmark
+    url: "https://livecodebench.github.io/"
+    tagline: "持续抓取最新竞赛题的防数据污染（Contamination-Free）代码基准"
+    methodology: "按发布时间窗口持续收录 LeetCode / AtCoder / Codeforces 新题，按模型训练截止日期切片评测代码生成、自修复与执行预测。"
+    data_access: "open-dataset"
+    region: "global"
+    pricing: "free"
+    tags: ["防数据污染", "算法竞赛", "时间切片", "开源题目"]
+    benchcraft_note: "检验纯算法推理与防背题能力的首选外部对照榜。"
+
+  - id: livebench
+    name: "LiveBench"
+    kind: benchmark
+    url: "https://livebench.ai/"
+    tagline: "每月滚动更新题目、客观自动判分且零 LLM-as-a-Judge 偏差的综合榜"
+    methodology: "基于最新论文、新闻与数学/代码/数据分析题每月刷新题库，全部采用确定性客观校验器判分。"
+    data_access: "open-dataset"
+    region: "global"
+    pricing: "free"
+    tags: ["月度刷新", "客观判分", "防污染", "综合推理"]
+    benchcraft_note: "其“客观确定性判卷 + 持续换题防饱和”理念与 BenchCraft 题目生命周期机制高度一致。"
+
+  - id: terminal-bench
+    name: "Terminal-Bench"
+    kind: benchmark
+    url: "https://www.tbench.ai/"
+    tagline: "真实容器终端、编译调试、DevOps 与系统工程 Agent 评测基准"
+    methodology: "在真实 Linux 沙盒终端内考察 Agent 端到端完成环境配置、源码编译、排障与脚本自动化的成功率。"
+    data_access: "open-dataset"
+    region: "global"
+    pricing: "free"
+    tags: ["终端Agent", "系统工程", "Linux沙盒", "端到端"]
+    benchcraft_note: "适合规划 BenchCraft `agentic` 赛道与多步骤命令行工具题的参考源。"
+
+  - id: aider-polyglot
+    name: "Aider Polyglot Leaderboard"
+    kind: benchmark
+    url: "https://aider.chat/docs/leaderboards/"
+    tagline: "6 大编程语言（Rust/C++/Go/Python/JS/Java）真实代码编辑精确率榜"
+    methodology: "基于 225 道高难 Exercism 跨语言编程题，真实考核模型输出 Diff/编辑块并一次性通过全量测试的能力与总花费。"
+    data_access: "open-dataset"
+    region: "global"
+    pricing: "free"
+    tags: ["多语言", "代码编辑", "成本透明", "开源脚本"]
+    benchcraft_note: "其开源脚本与按题成本统计方式可直接用于对照 BenchCraft `port` 赛道。"
+
+  - id: seal-leaderboard
+    name: "SEAL Leaderboards (Scale AI)"
+    kind: benchmark
+    url: "https://scale.com/leaderboard"
+    tagline: "专家私有防泄露题库（Coding / Math / Multi-Challenge / Instruction）"
+    methodology: "由领域专家持续维护不公开测试集，避免任何训练集泄露，覆盖复杂编程、多轮指令遵循与企业级场景。"
+    data_access: "web-leaderboard"
+    region: "global"
+    pricing: "free"
+    tags: ["私有题库", "防泄露", "专家命题", "前沿区分度"]
+    benchcraft_note: "观察前沿旗舰模型在未公开难题上真实差距的重要外部参考。"
+
+  - id: epoch-ai-benchmarks
+    name: "Epoch AI Benchmarking Hub"
+    kind: benchmark
+    url: "https://epoch.ai/benchmarks"
+    tagline: "FrontierMath 与长期前沿 AI 能力演进曲线追踪平台"
+    methodology: "聚合经过严格复核的前沿数学（FrontierMath）、GPQA Diamond、SWE-bench 与算力趋势数据，提供可下载 CSV。"
+    data_access: "open-dataset"
+    region: "global"
+    pricing: "free"
+    tags: ["FrontierMath", "前沿数学", "长期趋势", "开放CSV"]
+    benchcraft_note: "可下载结构化 CSV 用于跨平台趋势对比与能力饱和度分析。"
+
+  - id: arc-agi
+    name: "ARC-AGI Prize Leaderboard"
+    kind: benchmark
+    url: "https://arcprize.org/leaderboard"
+    tagline: "抽象视觉推理与零样本泛化极限测试（极强抗背题能力）"
+    methodology: "要求模型从极少演示样本中归纳全新抽象网格变换规则，重点衡量非记忆型泛化推理与单位任务算力成本。"
+    data_access: "open-dataset"
+    region: "global"
+    pricing: "free"
+    tags: ["抗背题", "抽象推理", "泛化能力", "算力成本"]
+    benchcraft_note: "衡量“真推理 vs 记忆套路”的最强外部风向标。"
+
+  - id: bigcodebench
+    name: "BigCodeBench"
+    kind: benchmark
+    url: "https://bigcode-bench.github.io/"
+    tagline: "多库组合调用与复杂工程指令遵循的代码生成基准"
+    methodology: "覆盖 139 个真实 Python 库与 1,140 道复合函数级任务（含 Hard 子集），检验多依赖组合编程与边界健壮性。"
+    data_access: "open-dataset"
+    region: "global"
+    pricing: "free"
+    tags: ["多库组合", "Python工程", "Hard子集", "开源数据"]
+    benchcraft_note: "适合与 BenchCraft 零依赖 `core-algorithm` / `fullstack` 题形成互补。"
+
+  - id: hf-open-llm
+    name: "Hugging Face Open LLM Leaderboard"
+    kind: benchmark
+    url: "https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard"
+    tagline: "全球最大开源权重模型标准化评测与复现平台"
+    methodology: "基于 `lm-evaluation-harness` 在统一硬件上评测数千个开源权重模型（IFEval / BBH / MATH / GPQA / MuSR / MMLU-Pro）。"
+    data_access: "open-dataset"
+    region: "global"
+    pricing: "free"
+    tags: ["开源权重", "标准化复现", "海量模型", "开源Harness"]
+    benchcraft_note: "检索开源权重模型型号、参数量与协议信息的权威入口。"
+
+  - id: vals-ai
+    name: "Vals AI Benchmarks"
+    kind: benchmark
+    url: "https://www.vals.ai/"
+    tagline: "面向法律、金融、医疗与工程生产的垂直行业实测榜"
+    methodology: "联合行业机构构建真实业务文档与复杂工作流评测集，同时披露准确率、延迟与单次推理成本。"
+    data_access: "web-leaderboard"
+    region: "global"
+    pricing: "free"
+    tags: ["垂直行业", "金融法律", "企业实战", "成本对比"]
+    benchcraft_note: "参考其真实业务场景命题思路，减少玩具题比例。"
+
+  - id: opencompass
+    name: "OpenCompass (司南)"
+    kind: benchmark
+    url: "https://rank.opencompass.org.cn/"
+    tagline: "上海人工智能实验室主导的开源大模型与多模态综合评测体系"
+    methodology: "覆盖中英文语言理解、代码、数学推理与多模态基准，提供全套开源评测工具链与细粒度分榜。"
+    data_access: "open-dataset"
+    region: "cn-friendly"
+    pricing: "free"
+    tags: ["中文权威", "开源工具链", "多模态", "国内直连"]
+    benchcraft_note: "中文语境与国产开源模型（DeepSeek / Qwen / GLM 等）评测对照首选。"
+
+  # ============================================================
+  # 2. Model Aggregators & Unified API Routers (12)
+  # ============================================================
+  - id: openrouter
+    name: "OpenRouter"
+    kind: aggregator
+    url: "https://openrouter.ai/"
+    tagline: "全球最大 OpenAI 兼容多模型聚合路由与实时用量/价格排行榜"
+    methodology: "一个 API Key 统一调用 300+ 闭源与开源模型（Claude / GPT / Gemini / DeepSeek / Qwen / Llama），支持按价格/吞吐自动路由。"
+    data_access: "openai-compatible-api"
+    region: "global"
+    pricing: "pay-as-you-go"
+    tags: ["OpenAI兼容", "300+模型", "实时用量榜", "自动路由"]
+    benchcraft_note: "可直接将 `BENCHCRAFT_API_BASE=https://openrouter.ai/api/v1` 接入 `scripts/run_real_eval.py` 一键批量跑分。"
+
+  - id: siliconflow
+    name: "SiliconFlow (硅基流动)"
+    kind: aggregator
+    url: "https://siliconflow.cn/"
+    tagline: "国内高速开源大模型推理聚合平台（OpenAI 兼容 + 免费额度池）"
+    methodology: "聚合 DeepSeek、Qwen、GLM、Llama 等主流开源权重模型，提供国内低延迟 OpenAI 兼容接口与批量评测高并发支持。"
+    data_access: "openai-compatible-api"
+    region: "cn-friendly"
+    pricing: "freemium"
+    tags: ["OpenAI兼容", "国内直连", "开源模型", "免费额度"]
+    benchcraft_note: "国内用户跑开源旗舰模型（DeepSeek / Qwen）BenchCraft 实测的零门槛数据源。"
+
+  - id: together-ai
+    name: "Together AI"
+    kind: aggregator
+    url: "https://www.together.ai/"
+    tagline: "全球领先的开源大模型高速 Serverless 推理与微调平台"
+    methodology: "原生支持 OpenAI 兼容 API，提供 Llama、DeepSeek、Qwen、Mistral 等全系列开源权重的高吞吐稳定推理。"
+    data_access: "openai-compatible-api"
+    region: "global"
+    pricing: "pay-as-you-go"
+    tags: ["OpenAI兼容", "开源旗舰", "高吞吐", "微调托管"]
+    benchcraft_note: "可直接配置到 `run_real_eval.py` 评测最新开源权重模型。"
+
+  - id: fireworks-ai
+    name: "Fireworks AI"
+    kind: aggregator
+    url: "https://fireworks.ai/"
+    tagline: "超低延迟生产级开源模型推理云（Function Calling / JSON 强优化）"
+    methodology: "自研 FireAttention 推理引擎，提供 OpenAI 兼容接口，适合大规模并发跑 Agentic 与代码生成基准。"
+    data_access: "openai-compatible-api"
+    region: "global"
+    pricing: "pay-as-you-go"
+    tags: ["OpenAI兼容", "超低延迟", "并发跑分", "开源模型"]
+    benchcraft_note: "适合批量执行 BenchCraft 24 题高并发实测，降低总评测耗时。"
+
+  - id: groq
+    name: "GroqCloud"
+    kind: aggregator
+    url: "https://groq.com/"
+    tagline: "自研 LPU 芯片驱动的极速推理平台（数百 tok/s 吐字速度）"
+    methodology: "提供免费开发层与 OpenAI 兼容 API，适合极速验证 Llama / Qwen / DeepSeek 蒸馏模型的代码与推理表现。"
+    data_access: "openai-compatible-api"
+    region: "global"
+    pricing: "freemium"
+    tags: ["OpenAI兼容", "LPU极速", "免费开发层", "低延迟"]
+    benchcraft_note: "可在数分钟内完成整套 24 题的快速冒烟与基线跑分。"
+
+  - id: deepinfra
+    name: "DeepInfra"
+    kind: aggregator
+    url: "https://deepinfra.com/"
+    tagline: "极致性价比的按量付费开源模型 API 聚合平台"
+    methodology: "无月费纯按 Token 计费，原生 OpenAI 兼容接口，覆盖主流开源代码与推理模型全尺寸。"
+    data_access: "openai-compatible-api"
+    region: "global"
+    pricing: "pay-as-you-go"
+    tags: ["OpenAI兼容", "高性价比", "开源全系列", "按量计费"]
+    benchcraft_note: "低成本复现开源模型帕累托前沿曲线的理想推理后端。"
+
+  - id: hf-inference-providers
+    name: "Hugging Face Inference Providers"
+    kind: aggregator
+    url: "https://huggingface.co/docs/inference-providers"
+    tagline: "Hugging Face 官方统一推理网关（路由 Together / Fireworks / Cerebras 等）"
+    methodology: "单一 HF Token 通过 OpenAI 兼容路由自动分发至多家开源推理服务商，方便跨后端一致性验证。"
+    data_access: "openai-compatible-api"
+    region: "global"
+    pricing: "freemium"
+    tags: ["OpenAI兼容", "官方网关", "多后端路由", "开源生态"]
+    benchcraft_note: "配合 Hugging Face 模型卡直接联动 BenchCraft 复现命令。"
+
+  - id: volcengine-ark
+    name: "火山方舟 (Volcengine Ark)"
+    kind: aggregator
+    url: "https://www.volcengine.com/product/ark"
+    tagline: "字节跳动豆包与主流开源模型企业级推理平台"
+    methodology: "提供豆包全系列及 DeepSeek 等模型的高并发 OpenAI 兼容接入点（Endpoint），支持免费额度与精细计费。"
+    data_access: "openai-compatible-api"
+    region: "cn-friendly"
+    pricing: "freemium"
+    tags: ["OpenAI兼容", "国内直连", "豆包模型", "免费额度"]
+    benchcraft_note: "国内评测豆包与 DeepSeek 系列的稳定 OpenAI 兼容数据源。"
+
+  - id: aliyun-bailian
+    name: "阿里云百炼 (DashScope)"
+    kind: aggregator
+    url: "https://bailian.console.aliyun.com/"
+    tagline: "通义千问 Qwen 全系列与多模型统一 OpenAI 兼容平台"
+    methodology: "官方托管 Qwen-Coder / Qwen-Max / Qwen-Thinking 及第三方开源模型，支持新用户免费 Token 池。"
+    data_access: "openai-compatible-api"
+    region: "cn-friendly"
+    pricing: "freemium"
+    tags: ["OpenAI兼容", "国内直连", "Qwen官方", "免费额度"]
+    benchcraft_note: "评测 Qwen-Coder 系列在 BenchCraft 跨语言与算法题表现的官方渠道。"
+
+  - id: modelscope
+    name: "ModelScope (魔搭社区)"
+    kind: aggregator
+    url: "https://modelscope.cn/"
+    tagline: "国内最大开源模型社区与免费每日推理 API 额度平台"
+    methodology: "提供大量开源权重托管与 OpenAI 兼容 API-Inference，适合个人开发者零成本验证社区新模型。"
+    data_access: "openai-compatible-api"
+    region: "cn-friendly"
+    pricing: "freemium"
+    tags: ["OpenAI兼容", "国内直连", "开源社区", "免费推理"]
+    benchcraft_note: "适合社区贡献者零成本运行 `run_real_eval.py` 提交开源模型 PR。"
+
+  - id: cerebras-inference
+    name: "Cerebras Inference"
+    kind: aggregator
+    url: "https://inference.cerebras.ai/"
+    tagline: "晶圆级芯片超高速推理 API（千级 tok/s 代码生成体验）"
+    methodology: "提供 OpenAI 兼容接口与免费开发层，在长代码生成与多轮 Agentic 调试中显著缩短评测周期。"
+    data_access: "openai-compatible-api"
+    region: "global"
+    pricing: "freemium"
+    tags: ["OpenAI兼容", "超高速推理", "长代码生成", "免费开发层"]
+    benchcraft_note: "适合高频运行 BenchCraft 长输出 HTML/Rust 题目。"
+
+  - id: poe
+    name: "Poe (by Quora)"
+    kind: aggregator
+    url: "https://poe.com/"
+    tagline: "一站式多厂商闭源/开源旗舰模型对话与人工盲测聚合站"
+    methodology: "聚合 OpenAI / Anthropic / Google / DeepSeek / Meta 等主流旗舰模型，便于手动 1-shot 抽检与多模型横向对比。"
+    data_access: "web-leaderboard"
+    region: "global"
+    pricing: "freemium"
+    tags: ["一站式对话", "多厂商旗舰", "人工抽检", "跨平台"]
+    benchcraft_note: "适合非 API 用户手动复制 BenchCraft 考题 Prompt 实测并经网页 Issue 向导交卷。"

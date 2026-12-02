@@ -616,3 +616,66 @@ def validate_repository(root: Path) -> tuple[dict[str, dict[str, Any]], dict[str
                 submissions.append(validate_submission(sub_dir, tasks_map, models_reg))
 
     return models_reg, tasks_map, submissions
+
+
+ECOSYSTEM_KINDS = {"benchmark", "aggregator"}
+ECOSYSTEM_DATA_ACCESS = {"open-dataset", "public-api", "web-leaderboard", "openai-compatible-api"}
+ECOSYSTEM_REGIONS = {"global", "cn-friendly"}
+ECOSYSTEM_PRICING = {"free", "freemium", "pay-as-you-go"}
+
+
+def validate_ecosystem_directory(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        return {"updated_at": "", "entries": []}
+    data = load_yaml_safe(path)
+    if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
+        raise SchemaError(f"{path} must be a mapping with an 'entries' list")
+    updated_at = str(data.get("updated_at") or "")
+    if updated_at:
+        _validate_iso_date(updated_at, f"{path}.updated_at")
+    seen: set[str] = set()
+    entries: list[dict[str, Any]] = []
+    for idx, item in enumerate(data["entries"]):
+        if not isinstance(item, dict):
+            raise SchemaError(f"{path}.entries[{idx}] must be a mapping")
+        eid = item.get("id")
+        if not isinstance(eid, str) or not re.match(r"^[a-z0-9][a-z0-9-]{1,60}$", eid):
+            raise SchemaError(f"{path}.entries[{idx}].id invalid: {eid!r}")
+        if eid in seen:
+            raise SchemaError(f"Duplicate ecosystem entry id: {eid}")
+        seen.add(eid)
+        kind = item.get("kind")
+        if kind not in ECOSYSTEM_KINDS:
+            raise SchemaError(f"{path}.entries[{idx}].kind invalid: {kind!r}")
+        url = item.get("url")
+        if not isinstance(url, str) or not url.startswith(("https://", "http://")):
+            raise SchemaError(f"{path}.entries[{idx}].url must be http(s) URL")
+        data_access = item.get("data_access")
+        if data_access not in ECOSYSTEM_DATA_ACCESS:
+            raise SchemaError(f"{path}.entries[{idx}].data_access invalid: {data_access!r}")
+        region = item.get("region")
+        if region not in ECOSYSTEM_REGIONS:
+            raise SchemaError(f"{path}.entries[{idx}].region invalid: {region!r}")
+        pricing = item.get("pricing")
+        if pricing not in ECOSYSTEM_PRICING:
+            raise SchemaError(f"{path}.entries[{idx}].pricing invalid: {pricing!r}")
+        for req_key in ("name", "tagline", "methodology", "benchcraft_note"):
+            if not isinstance(item.get(req_key), str) or not item[req_key].strip():
+                raise SchemaError(f"{path}.entries[{idx}].{req_key} must be non-empty string")
+        tags = item.get("tags")
+        if not isinstance(tags, list) or not all(isinstance(t, str) and t.strip() for t in tags):
+            raise SchemaError(f"{path}.entries[{idx}].tags must be list of strings")
+        entries.append({
+            "id": eid,
+            "name": item["name"].strip(),
+            "kind": kind,
+            "url": url.strip(),
+            "tagline": item["tagline"].strip(),
+            "methodology": item["methodology"].strip(),
+            "data_access": data_access,
+            "region": region,
+            "pricing": pricing,
+            "tags": [t.strip() for t in tags],
+            "benchcraft_note": item["benchcraft_note"].strip(),
+        })
+    return {"updated_at": updated_at, "entries": entries}
