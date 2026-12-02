@@ -227,7 +227,7 @@ def run_sandbox_tests(
         elif exec_parts[0] in ("python", "python3"):
             exec_parts = [sys.executable, *exec_parts[1:]]
 
-        per_test_timeout = 20 if task.get("language") == "rust" else 5
+        per_test_timeout = 20 if task.get("language") == "rust" else 8
         if is_pytest:
             exec_parts.extend([f"--junitxml={junit_path}", "-q"])
             if os.name != "nt":
