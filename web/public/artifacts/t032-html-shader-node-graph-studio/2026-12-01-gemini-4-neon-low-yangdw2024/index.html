@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Procedural Node-Based Image &amp; Shader Graph Studio</title>
+<style>
+  :root {
+    --bg: #111318;
+    --panel: #191d26;
+    --panel-2: #222734;
+    --border: #2f3646;
+    --text: #e6eaf2;
+    --muted: #8c96ab;
+    --accent: #4f8cff;
+    --accent-2: #38bdf8;
+    --danger: #ef4444;
+    --ok: #22c55e;
+    --node-bg: #1e2330;
+    --node-head: #272e40;
+    --port: #60a5fa;
+    --port-out: #34d399;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    user-select: none;
+  }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* Top Toolbar */
+  #toolbar {
+    height: 46px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px; padding: 0 12px; flex-shrink: 0;
+  }
+  .brand {
+    font-weight: 700; font-size: 14px; letter-spacing: 0.3px;
+    color: var(--accent-2); margin-right: 8px; white-space: nowrap;
+  }
+  .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+  button, select, input[type="number"], input[type="text"] {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 5px 9px; font-size: 12px; outline: none;
+  }
+  button { cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+  button:hover { background: #2c3345; border-color: #465069; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: #3b7bf2; }
+  button.danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+  button.danger:hover { background: rgba(239,68,68,0.28); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .spacer { flex: 1; }
+  .status-pill {
+    font-size: 11px; color: var(--muted); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px;
+  }
+
+  /* Main Workspace */
+  #workspace { display: flex; flex: 1; min-height: 0; }
+
+  /* Graph Editor */
+  #graph-wrap {
+    flex: 1; position: relative; overflow: hidden;
+    background-color: #13161d;
+    background-image:
+      radial-gradient(circle, #282f3f 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  #wire-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+  }
+  #wire-layer path.wire {
+    fill: none; stroke: #60a5fa; stroke-width: 2.4;
+    pointer-events: stroke; cursor: pointer; opacity: 0.85;
+  }
+  #wire-layer path.wire:hover { stroke: var(--danger); stroke-width: 3.4; opacity: 1; }
+  #wire-layer path.wire-draft {
+    fill: none; stroke: var(--accent-2); stroke-width: 2.2;
+    stroke-dasharray: 5 4; pointer-events: none;
+  }
+  #node-layer {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  }
+  .node {
+    position: absolute; width: 176px; background: var(--node-bg);
+    border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.42);
+    pointer-events: auto;
+  }
+  .node.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(79,140,255,0.28), 0 6px 18px rgba(0,0,0,0.45); }
+  .node-header {
+    background: var(--node-head); padding: 6px 9px; border-radius: 7px 7px 0 0;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: grab; border-bottom: 1px solid var(--border);
+  }
+  .node-header:active { cursor: grabbing; }
+  .node-title { font-weight: 600; font-size: 12px; }
+  .node-id { font-size: 10px; color: var(--muted); font-family: monospace; }
+  .node-body { padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; }
+  .port-row {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 18px; position: relative; font-size: 11px; color: var(--muted);
+  }
+  .port-left, .port-right { display: flex; align-items: center; gap: 6px; }
+  .port-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    border: 2px solid #0e1117; cursor: crosshair; flex-shrink: 0;
+  }
+  .port-dot.in { background: var(--port); margin-left: -14px; }
+  .port-dot.out { background: var(--port-out); margin-right: -14px; }
+  .port-dot:hover { transform: scale(1.25); }
+  .node-hint {
+    font-size: 10px; color: var(--muted); padding-top: 2px;
+    border-top: 1px dashed rgba(255,255,255,0.06);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Sidebar */
+  #sidebar {
+    width: 310px; background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto;
+  }
+  .panel-section { padding: 12px; border-bottom: 1px solid var(--border); }
+  .section-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--muted); margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  #preview-box {
+    background: #0b0d12; border: 1px solid var(--border); border-radius: 6px;
+    padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  #preview-canvas {
+    width: 256px; height: 256px; image-rendering: pixelated;
+    border: 1px solid #262c3a; background: #000;
+  }
+  .preview-meta {
+    width: 100%; display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted); font-family: monospace;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+  .field label {
+    font-size: 11px; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+  .field input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .empty-state { color: var(--muted); font-size: 12px; font-style: italic; }
+
+  /* Modal */
+  #modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.62);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  #modal-backdrop.open { display: flex; }
+  #modal {
+    width: 540px; max-width: 92vw; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  #json-area {
+    width: 100%; height: 280px; background: #0d1016; color: #dbeafe;
+    border: 1px solid var(--border); border-radius: 6px; padding: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    resize: vertical; user-select: text;
+  }
+  #json-error { color: #fca5a5; font-size: 12px; min-height: 16px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="toolbar">
+    <div class="brand">NodeGraph Studio</div>
+    <select id="add-node-type" title="Node type to add">
+      <option value="ConstantColor">ConstantColor</option>
+      <option value="Checkerboard">Checkerboard</option>
+      <option value="Gradient">Gradient</option>
+      <option value="ValueNoise">ValueNoise</option>
+      <option value="MathOp">MathOp</option>
+      <option value="Blend">Blend</option>
+      <option value="Blur3x3">Blur3x3</option>
+      <option value="SobelEdge">SobelEdge</option>
+      <option value="Output">Output</option>
+    </select>
+    <button id="btn-add-node" class="primary">+ Add Node</button>
+    <div class="sep"></div>
+    <select id="preset-select" title="Load preset graph">
+      <option value="sobel_noise">Preset: Edge-Detected Noise</option>
+      <option value="checker_radial">Preset: Checkered Radial Blend</option>
+      <option value="threshold_mask">Preset: Threshold Color Mask</option>
+    </select>
+    <button id="btn-load-preset">Load</button>
+    <div class="sep"></div>
+    <button id="btn-undo" title="Undo">Undo</button>
+    <button id="btn-redo" title="Redo">Redo</button>
+    <div class="sep"></div>
+    <button id="btn-json">JSON Export / Import</button>
+    <div class="spacer"></div>
+    <select id="res-select" title="Preview resolution">
+      <option value="64">64 x 64</option>
+      <option value="128" selected>128 x 128</option>
+      <option value="256">256 x 256</option>
+    </select>
+    <span id="status-pill" class="status-pill">Ready</span>
+  </div>
+
+  <div id="workspace">
+    <div id="graph-wrap">
+      <svg id="wire-layer"></svg>
+      <div id="node-layer"></div>
+    </div>
+
+    <div id="sidebar">
+      <div class="panel-section">
+        <div class="section-title">
+          <span>Live Preview</span>
+          <span id="preview-target">out</span>
+        </div>
+        <div id="preview-box">
+          <canvas id="preview-canvas" width="128" height="128"></canvas>
+          <div class="preview-meta">
+            <span id="meta-res">128x128</span>
+            <span id="meta-evals">evals: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section" style="flex:1;">
+        <div class="section-title">
+          <span>Node Inspector</span>
+          <span id="insp-id"></span>
+        </div>
+        <div id="inspector-body">
+          <div class="empty-state">Select a node to edit its parameters.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-backdrop">
+  <div id="modal">
+    <div class="section-title" style="margin:0;">
+      <span>Graph JSON Export / Import</span>
+      <button id="btn-close-modal">Close</button>
+    </div>
+    <textarea id="json-area" spellcheck="false"></textarea>
+    <div id="json-error"></div>
+    <div class="modal-actions">
+      <button id="btn-copy-json">Copy JSON</button>
+      <button id="btn-import-json" class="primary">Import JSON</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================================
+  // 1. Deterministic Math & Pixel Kernel Engine
+  // =========================================================================
+  function clamp01(v) {
+    return v < 0 ? 0 : (v > 1 ? 1 : v);
+  }
+  function clampInt(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+  function hash2D(ix, iy, seed) {
+    let h = Math.imul(ix | 0, 374761393) + Math.imul(iy | 0, 668265263) + Math.imul(seed | 0, 1442695041);
+    h = (h ^ (h >>> 13)) | 0;
+    h = Math.imul(h, 1274126177);
+    h = (h ^ (h >>> 16)) >>> 0;
+    return h / 4294967295;
+  }
+
+  function makeBlackBuffer(width, height) {
+    const data = new Float32Array(width * height * 4);
+    for (let i = 3; i < data.length; i += 4) {
+      data[i] = 1;
+    }
+    return { width, height, data };
+  }
+
+  const NODE_DEFS = {
+    ConstantColor: {
+      inputs: [],
+      defaults: { r: 0.5, g: 0.5, b: 0.5, a: 1.0 },
+      eval(params, inputs, width, height) {
+        const r = clamp01(Number(params.r));
+        const g = clamp01(Number(params.g));
+        const b = clamp01(Number(params.b));
+        const a = clamp01(Number(params.a));
+        const data = new Float32Array(width * height * 4);
+        for (let i = 0; i < data.length; i += 4) {
+          data[i] = r;
+          data[i + 1] = g;
+          data[i + 2] = b;
+          data[i + 3] = a;
+        }
+        return { width, height, data };
+      }
+    },
+    Checkerboard: {
+      inputs: [],
+      defaults: { scale: 8 },
+      eval(params, inputs, width, height) {
+        const scale = Math.max(1, Number(params.scale) || 1);
+        const data = new Float32Array(width * height * 4);
+        let idx = 0;
+        for (let y = 0; y < height; y++) {
+          const cy = Math.floor(y / scale);
+          for (let x = 0; x < width; x++) {
+            const cx = Math.floor(x / scale);
+            const val = ((cx + cy) & 1) === 0 ? 1 : 0;
+            data[idx++] = val;
+            data[idx++] = val;
+            data[idx++] = val;
+            data[idx++] = 1;
+          }
+        }
+        return { width, height, data };
+      }
+    },
+    Gradient: {
+      inputs: [],
+      defaults: { direction: "x" },
+      eval(params, inputs, width, height) {
+        const dir = params.direction || "x";
+        const data = new Float32Array(width * height * 4);
+        const invW = width > 1 ? 1 / (width - 1) : 0;
+        const invH = height > 1 ? 1 / (height - 1) : 0;
+        let idx = 0;
+        for (let y = 0; y < height; y++) {
+          const v = height > 1 ? y * invH : 0;
+          for (let x = 0; x < width; x++) {
+            const u = width > 1 ? x * invW : 0;
+            let t = u;
+            if (dir === "y") {
+              t = v;
+            } else if (dir === "radial") {
+              t = clamp01(1 - Math.hypot(u - 0.5, v - 0.5) * 2);
+            }
+            data[idx++] = t;
+            data[idx++] = t;
+            data[idx++] = t;
+            data[idx++] = 1;
+          }
+        }
+        return { width, height, data };
+      }
+    },
+    ValueNoise: {
+      inputs: [],
+      defaults: { seed: 1337, scale: 8 },
+      eval(params, inputs, width, height) {
+        const seed = (Number(params.seed) | 0);
+        const scale = Math.max(1e-6, Number(params.scale) || 8);
+        const data = new Float32Array(width * height * 4);
+        let idx = 0;
+        for (let y = 0; y < height; y++) {
+          const fy = y / scale;
+          const y0 = Math.floor(fy);
+          const ty = fy - y0;
+          const sy = ty * ty * (3 - 2 * ty);
+          for (let x = 0; x < width; x++) {
+            const fx = x / scale;
+            const x0 = Math.floor(fx);
+            const tx = fx - x0;
+            const sx = tx * tx * (3 - 2 * tx);
+            const n00 = hash2D(x0, y0, seed);
+            const n10 = hash2D(x0 + 1, y0, seed);
+            const n01 = hash2D(x0, y0 + 1, seed);
+            const n11 = hash2D(x0 + 1, y0 + 1, seed);
+            const nx0 = lerp(n00, n10, sx);
+            const nx1 = lerp(n01, n11, sx);
+            const val = clamp01(lerp(nx0, nx1, sy));
+            data[idx++] = val;
+            data[idx++] = val;
+            data[idx++] = val;
+            data[idx++] = 1;
+          }
+        }
+        return { width, height, data };
+      }
+    },
+    MathOp: {
+      inputs: ["in"],
+      defaults: { op: "invert", param: 0.5 },
+      eval(params, inputs, width, height) {
+        const src = inputs.in.data;
+        const op = params.op || "invert";
+        const p = Number(params.param);
+        const data = new Float32Array(width * height * 4);
+        for (let i = 0; i < data.length; i += 4) {
+          for (let c = 0; c < 3; c++) {
+            const v = src[i + c];
+            if (op === "add") {
+              data[i + c] = clamp01(v + p);
+            } else if (op === "mul") {
+              data[i + c] = clamp01(v * p);
+            } else if (op === "threshold") {
+              data[i + c] = v >= p ? 1 : 0;
+            } else {
+              data[i + c] = clamp01(1 - v);
+            }
+          }
+          data[i + 3] = clamp01(src[i + 3]);
+        }
+        return { width, height, data };
+      }
+    },
+    Blend: {
+      inputs: ["a", "b"],
+      defaults: { mode: "mix", factor: 0.5 },
+      eval(params, inputs, width, height) {
+        const aData = inputs.a.data;
+        const bData = inputs.b.data;
+        const mode = params.mode || "mix";
+        const f = clamp01(Number(params.factor));
+        const data = new Float32Array(width * height * 4);
+        for (let i = 0; i < data.length; i += 4) {
+          for (let c = 0; c < 3; c++) {
+            const a = aData[i + c];
+            const b = bData[i + c];
+            let out;
+            if (mode === "multiply") {
+              out = lerp(a, a * b, f);
+            } else if (mode === "screen") {
+              out = lerp(a, 1 - (1 - a) * (1 - b), f);
+            } else if (mode === "overlay") {
+              const m = a < 0.5 ? 2 * a * b : 1 - 2 * (1 - a) * (1 - b);
+              out = lerp(a, m, f);
+            } else {
+              out = lerp(a, b, f);
+            }
+            data[i + c] = clamp01(out);
+          }
+          data[i + 3] = clamp01(lerp(aData[i + 3], bData[i + 3], f));
+        }
+        return { width, height, data };
+      }
+    },
+    Blur3x3: {
+      inputs: ["in"],
+      defaults: { kernel: "gaussian" },
+      eval(params, inputs, width, height) {
+        const src = inputs.in.data;
+        const isBox = params.kernel === "box";
+        const weights = isBox
+          ? [1/9, 1/9, 1/9, 1/9, 1/9, 1/9, 1/9, 1/9, 1/9]
+          : [1/16, 2/16, 1/16, 2/16, 4/16, 2/16, 1/16, 2/16, 1/16];
+        const data = new Float32Array(width * height * 4);
+        const wMax = width - 1;
+        const hMax = height - 1;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            let r = 0, g = 0, b = 0, a = 0;
+            let k = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              const sy = clampInt(y + dy, 0, hMax);
+              const rowOff = sy * width;
+              for (let dx = -1; dx <= 1; dx++) {
+                const sx = clampInt(x + dx, 0, wMax);
+                const si = (rowOff + sx) * 4;
+                const wt = weights[k++];
+                r += src[si] * wt;
+                g += src[si + 1] * wt;
+                b += src[si + 2] * wt;
+                a += src[si + 3] * wt;
+              }
+            }
+            const di = (y * width + x) * 4;
+            data[di] = clamp01(r);
+            data[di + 1] = clamp01(g);
+            data[di + 2] = clamp01(b);
+            data[di + 3] = clamp01(a);
+          }
+        }
+        return { width, height, data };
+      }
+    },
+    SobelEdge: {
+      inputs: ["in"],
+      defaults: { strength: 1.0 },
+      eval(params, inputs, width, height) {
+        const src = inputs.in.data;
+        const strength = Number(params.strength);
+        const lum = new Float32Array(width * height);
+        for (let i = 0, p = 0; i < lum.length; i++, p += 4) {
+          lum[i] = 0.299 * src[p] + 0.587 * src[p + 1] + 0.114 * src[p + 2];
+        }
+        const data = new Float32Array(width * height * 4);
+        const wMax = width - 1;
+        const hMax = height - 1;
+        for (let y = 0; y < height; y++) {
+          const ym = clampInt(y - 1, 0, hMax) * width;
+          const yc = y * width;
+          const yp = clampInt(y + 1, 0, hMax) * width;
+          for (let x = 0; x < width; x++) {
+            const xm = clampInt(x - 1, 0, wMax);
+            const xc = x;
+            const xp = clampInt(x + 1, 0, wMax);
+            const tl = lum[ym + xm], tc = lum[ym + xc], tr = lum[ym + xp];
+            const ml = lum[yc + xm],                    mr = lum[yc + xp];
+            const bl = lum[yp + xm], bc = lum[yp + xc], br = lum[yp + xp];
+            const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+            const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+            const mag = clamp01(Math.hypot(gx, gy) * strength);
+            const di = (yc + xc) * 4;
+            data[di] = mag;
+            data[di + 1] = mag;
+            data[di + 2] = mag;
+            data[di + 3] = 1;
+          }
+        }
+        return { width, height, data };
+      }
+    },
+    Output: {
+      inputs: ["in"],
+      defaults: {},
+      eval(params, inputs, width, height) {
+        return { width, height, data: new Float32Array(inputs.in.data) };
+      }
+    }
+  };
+
+  // =========================================================================
+  // 2. DAG Engine with Dirty Propagation, Caching, Undo/Redo, Serialization
+  // =========================================================================
+  const nodes = new Map(); // id -> { id, type, params, pos, dirty, cache }
+  let edges = [];          // { from, to, toPort }
+  const evalCounts = Object.create(null);
+  let undoStack = [];
+  let redoStack = [];
+  const listeners = [];
+
+  function notify() {
+    for (let i = 0; i < listeners.length; i++) {
+      listeners[i]();
+    }
+  }
+
+  function snapshotState() {
+    const nList = [];
+    nodes.forEach((n) => {
+      nList.push({
+        id: n.id,
+        type: n.type,
+        params: Object.assign({}, n.params),
+        pos: { x: n.pos.x, y: n.pos.y }
+      });
+    });
+    const eList = edges.map((e) => ({ from: e.from, to: e.to, toPort: e.toPort }));
+    return { nodes: nList, edges: eList };
+  }
+
+  function pushUndo() {
+    undoStack.push(snapshotState());
+    if (undoStack.length > 100) undoStack.shift();
+    redoStack = [];
+  }
+
+  function restoreSnapshot(snap) {
+    nodes.clear();
+    for (const n of snap.nodes) {
+      nodes.set(n.id, {
+        id: n.id,
+        type: n.type,
+        params: Object.assign({}, NODE_DEFS[n.type].defaults, n.params),
+        pos: { x: n.pos.x, y: n.pos.y },
+        dirty: true,
+        cache: null
+      });
+    }
+    edges = snap.edges.map((e) => ({ from: e.from, to: e.to, toPort: e.toPort }));
+  }
+
+  function markDownstreamDirty(startId, includeStart) {
+    const visited = new Set();
+    const queue = [startId];
+    if (includeStart) {
+      const startNode = nodes.get(startId);
+      if (startNode) startNode.dirty = true;
+    }
+    visited.add(startId);
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        if (e.from === cur && !visited.has(e.to)) {
+          visited.add(e.to);
+          const target = nodes.get(e.to);
+          if (target) target.dirty = true;
+          queue.push(e.to);
+        }
+      }
+    }
+  }
+
+  function isReachable(fromId, targetId, edgeList) {
+    const visited = new Set([fromId]);
+    const queue = [fromId];
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      if (cur === targetId) return true;
+      for (let i = 0; i < edgeList.length; i++) {
+        const e = edgeList[i];
+        if (e.from === cur && !visited.has(e.to)) {
+          visited.add(e.to);
+          queue.push(e.to);
+        }
+      }
+    }
+    return false;
+  }
+
+  function hasCycle(nodeMap, edgeList) {
+    const indeg = new Map();
+    nodeMap.forEach((_, id) => indeg.set(id, 0));
+    for (const e of edgeList) {
+      indeg.set(e.to, (indeg.get(e.to) || 0) + 1);
+    }
+    const q = [];
+    indeg.forEach((deg, id) => { if (deg === 0) q.push(id); });
+    let seen = 0;
+    while (q.length > 0) {
+      const cur = q.shift();
+      seen++;
+      for (const e of edgeList) {
+        if (e.from === cur) {
+          const nextDeg = indeg.get(e.to) - 1;
+          indeg.set(e.to, nextDeg);
+          if (nextDeg === 0) q.push(e.to);
+        }
+      }
+    }
+    return seen !== nodeMap.size;
+  }
+
+  const API = {
+    addNode(id, type, params = {}, pos = { x: 0, y: 0 }) {
+      if (typeof id !== "string" || !id.trim()) {
+        throw new Error("Node id must be a non-empty string.");
+      }
+      if (nodes.has(id)) {
+        throw new Error(`Duplicate node id: ${id}`);
+      }
+      if (!NODE_DEFS[type]) {
+        throw new Error(`Unknown node type: ${type}`);
+      }
+      pushUndo();
+      const mergedParams = Object.assign({}, NODE_DEFS[type].defaults, params || {});
+      const p = pos && typeof pos.x === "number" && typeof pos.y === "number"
+        ? { x: pos.x, y: pos.y }
+        : { x: 0, y: 0 };
+      nodes.set(id, { id, type, params: mergedParams, pos: p, dirty: true, cache: null });
+      if (!(id in evalCounts)) evalCounts[id] = 0;
+      notify();
+      return API.getNode(id);
+    },
+
+    removeNode(id) {
+      if (!nodes.has(id)) return false;
+      pushUndo();
+      markDownstreamDirty(id, false);
+      nodes.delete(id);
+      edges = edges.filter((e) => e.from !== id && e.to !== id);
+      notify();
+      return true;
+    },
+
+    updateParams(id, patch) {
+      const node = nodes.get(id);
+      if (!node) throw new Error(`Unknown node id: ${id}`);
+      pushUndo();
+      Object.assign(node.params, patch || {});
+      markDownstreamDirty(id, true);
+      notify();
+      return API.getNode(id);
+    },
+
+    moveNode(id, x, y) {
+      const node = nodes.get(id);
+      if (!node) return;
+      node.pos.x = x;
+      node.pos.y = y;
+    },
+
+    connect(fromId, toId, toPort = "in") {
+      if (!nodes.has(fromId)) throw new Error(`Unknown source node: ${fromId}`);
+      if (!nodes.has(toId)) throw new Error(`Unknown target node: ${toId}`);
+      if (fromId === toId) throw new Error("Self-loop connections are not allowed.");
+      const toNode = nodes.get(toId);
+      const validPorts = NODE_DEFS[toNode.type].inputs;
+      if (!validPorts.includes(toPort)) {
+        throw new Error(`Invalid input port "${toPort}" for node type "${toNode.type}".`);
+      }
+      if (isReachable(toId, fromId, edges)) {
+        throw new Error(`Cycle detected: cannot connect ${fromId} -> ${toId}.`);
+      }
+      pushUndo();
+      edges = edges.filter((e) => !(e.to === toId && e.toPort === toPort));
+      edges.push({ from: fromId, to: toId, toPort });
+      markDownstreamDirty(toId, true);
+      notify();
+      return true;
+    },
+
+    disconnect(fromId, toId, toPort = "in") {
+      const idx = edges.findIndex((e) => e.from === fromId && e.to === toId && e.toPort === toPort);
+      if (idx === -1) return false;
+      pushUndo();
+      edges.splice(idx, 1);
+      markDownstreamDirty(toId, true);
+      notify();
+      return true;
+    },
+
+    evaluate(outputId, width, height) {
+      const node = nodes.get(outputId);
+      if (!node) throw new Error(`Unknown node id: ${outputId}`);
+      const w = Math.max(1, Math.floor(width));
+      const h = Math.max(1, Math.floor(height));
+
+      if (!node.dirty && node.cache && node.cache.width === w && node.cache.height === h) {
+        return node.cache;
+      }
+
+      const def = NODE_DEFS[node.type];
+      const inputs = Object.create(null);
+      for (let i = 0; i < def.inputs.length; i++) {
+        const port = def.inputs[i];
+        const edge = edges.find((e) => e.to === outputId && e.toPort === port);
+        if (edge) {
+          inputs[port] = API.evaluate(edge.from, w, h);
+        } else {
+          inputs[port] = makeBlackBuffer(w, h);
+        }
+      }
+
+      const result = def.eval(node.params, inputs, w, h);
+      evalCounts[outputId] = (evalCounts[outputId] || 0) + 1;
+      node.cache = result;
+      node.dirty = false;
+      return result;
+    },
+
+    getEvalCounts() {
+      return Object.assign({}, evalCounts);
+    },
+
+    resetEvalCounts() {
+      for (const k of Object.keys(evalCounts)) {
+        evalCounts[k] = 0;
+      }
+    },
+
+    getNode(id) {
+      const n = nodes.get(id);
+      if (!n) return null;
+      return {
+        id: n.id,
+        type: n.type,
+        params: Object.assign({}, n.params),
+        pos: { x: n.pos.x, y: n.pos.y }
+      };
+    },
+
+    listNodes() {
+      const out = [];
+      nodes.forEach((n) => {
+        out.push({
+          id: n.id,
+          type: n.type,
+          params: Object.assign({}, n.params),
+          pos: { x: n.pos.x, y: n.pos.y }
+        });
+      });
+      return out;
+    },
+
+    listEdges() {
+      return edges.map((e) => ({ from: e.from, to: e.to, toPort: e.toPort }));
+    },
+
+    undo() {
+      if (undoStack.length === 0) return false;
+      redoStack.push(snapshotState());
+      restoreSnapshot(undoStack.pop());
+      notify();
+      return true;
+    },
+
+    redo() {
+      if (redoStack.length === 0) return false;
+      undoStack.push(snapshotState());
+      restoreSnapshot(redoStack.pop());
+      notify();
+      return true;
+    },
+
+    serialize() {
+      return JSON.stringify({
+        nodes: API.listNodes(),
+        edges: API.listEdges()
+      }, null, 2);
+    },
+
+    deserialize(jsonStr) {
+      let parsed;
+      try {
+        parsed = JSON.parse(jsonStr);
+      } catch (err) {
+        throw new Error("Invalid JSON: " + err.message);
+      }
+      if (!parsed || !Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
+        throw new Error("Graph JSON must contain 'nodes' and 'edges' arrays.");
+      }
+      const nextNodes = new Map();
+      for (const n of parsed.nodes) {
+        if (!n || typeof n.id !== "string" || !n.id.trim()) {
+          throw new Error("Each node must have a valid string id.");
+        }
+        if (nextNodes.has(n.id)) {
+          throw new Error(`Duplicate node id in JSON: ${n.id}`);
+        }
+        if (!NODE_DEFS[n.type]) {
+          throw new Error(`Unknown node type in JSON: ${n.type}`);
+        }
+        nextNodes.set(n.id, {
+          id: n.id,
+          type: n.type,
+          params: Object.assign({}, NODE_DEFS[n.type].defaults, n.params || {}),
+          pos: n.pos && typeof n.pos.x === "number" && typeof n.pos.y === "number"
+            ? { x: n.pos.x, y: n.pos.y }
+            : { x: 0, y: 0 },
+          dirty: true,
+          cache: null
+        });
+      }
+      const nextEdges = [];
+      for (const e of parsed.edges) {
+        if (!e || !nextNodes.has(e.from) || !nextNodes.has(e.to)) {
+          throw new Error("Edge references unknown node.");
+        }
+        if (e.from === e.to) {
+          throw new Error("Self-loop detected in JSON.");
+        }
+        const toPort = e.toPort || "in";
+        const toNode = nextNodes.get(e.to);
+        if (!NODE_DEFS[toNode.type].inputs.includes(toPort)) {
+          throw new Error(`Invalid port "${toPort}" for node "${e.to}".`);
+        }
+        nextEdges.push({ from: e.from, to: e.to, toPort });
+      }
+      if (hasCycle(nextNodes, nextEdges)) {
+        throw new Error("Cycle detected in graph JSON.");
+      }
+
+      nodes.clear();
+      nextNodes.forEach((v, k) => nodes.set(k, v));
+      edges = nextEdges;
+      undoStack = [];
+      redoStack = [];
+      for (const k of Object.keys(evalCounts)) delete evalCounts[k];
+      nodes.forEach((_, k) => { evalCounts[k] = 0; });
+      notify();
+      return true;
+    },
+
+    onChange(fn) {
+      listeners.push(fn);
+    }
+  };
+
+  if (typeof window !== "undefined") {
+    window.__NODEGRAPH__ = API;
+  }
+
+  // =========================================================================
+  // 3. Presets & Interactive Studio UI (Browser Only)
+  // =========================================================================
+  const PRESETS = {
+    sobel_noise: {
+      nodes: [
+        { id: "noise1", type: "ValueNoise", params: { seed: 1337, scale: 12 }, pos: { x: 40, y: 90 } },
+        { id: "blur1", type: "Blur3x3", params: { kernel: "gaussian" }, pos: { x: 260, y: 90 } },
+        { id: "sobel1", type: "SobelEdge", params: { strength: 2.2 }, pos: { x: 480, y: 90 } },
+        { id: "out", type: "Output", params: {}, pos: { x: 700, y: 90 } }
+      ],
+      edges: [
+        { from: "noise1", to: "blur1", toPort: "in" },
+        { from: "blur1", to: "sobel1", toPort: "in" },
+        { from: "sobel1", to: "out", toPort: "in" }
+      ]
+    },
+    checker_radial: {
+      nodes: [
+        { id: "chk1", type: "Checkerboard", params: { scale: 12 }, pos: { x: 40, y: 40 } },
+        { id: "grad1", type: "Gradient", params: { direction: "radial" }, pos: { x: 40, y: 200 } },
+        { id: "blend1", type: "Blend", params: { mode: "overlay", factor: 0.75 }, pos: { x: 290, y: 110 } },
+        { id: "out", type: "Output", params: {}, pos: { x: 530, y: 110 } }
+      ],
+      edges: [
+        { from: "chk1", to: "blend1", toPort: "a" },
+        { from: "grad1", to: "blend1", toPort: "b" },
+        { from: "blend1", to: "out", toPort: "in" }
+      ]
+    },
+    threshold_mask: {
+      nodes: [
+        { id: "grad1", type: "Gradient", params: { direction: "x" }, pos: { x: 30, y: 50 } },
+        { id: "math1", type: "MathOp", params: { op: "threshold", param: 0.5 }, pos: { x: 230, y: 50 } },
+        { id: "col1", type: "ConstantColor", params: { r: 0.2, g: 0.75, b: 0.95, a: 1.0 }, pos: { x: 230, y: 210 } },
+        { id: "blend1", type: "Blend", params: { mode: "multiply", factor: 1.0 }, pos: { x: 450, y: 120 } },
+        { id: "out", type: "Output", params: {}, pos: { x: 660, y: 120 } }
+      ],
+      edges: [
+        { from: "grad1", to: "math1", toPort: "in" },
+        { from: "math1", to: "blend1", toPort: "a" },
+        { from: "col1", to: "blend1", toPort: "b" },
+        { from: "blend1", to: "out", toPort: "in" }
+      ]
+    }
+  };
+
+  if (typeof document === "undefined" || !document.getElementById("graph-wrap")) {
+    return;
+  }
+
+  const graphWrap = document.getElementById("graph-wrap");
+  const nodeLayer = document.getElementById("node-layer");
+  const wireLayer = document.getElementById("wire-layer");
+  const previewCanvas = document.getElementById("preview-canvas");
+  const previewCtx = previewCanvas.getContext("2d");
+  const inspectorBody = document.getElementById("inspector-body");
+  const inspIdEl = document.getElementById("insp-id");
+  const previewTargetEl = document.getElementById("preview-target");
+  const metaResEl = document.getElementById("meta-res");
+  const metaEvalsEl = document.getElementById("meta-evals");
+  const statusPill = document.getElementById("status-pill");
+  const resSelect = document.getElementById("res-select");
+
+  let selectedId = null;
+  let dragState = null; // { id, offsetX, offsetY }
+  let wireDraft = null; // { fromId, x, y }
+  let nodeCounter = 1;
+
+  function setStatus(msg) {
+    statusPill.textContent = msg;
+  }
+
+  function summarizeParams(node) {
+    const entries = Object.entries(node.params);
+    if (!entries.length) return "pass-through";
+    return entries.map(([k, v]) => `${k}:${typeof v === "number" ? Number(v.toFixed(2)) : v}`).join(" ");
+  }
+
+  function getPortCenter(nodeId, kind, portName) {
+    const sel = kind === "out"
+      ? `.port-dot.out[data-node="${nodeId}"]`
+      : `.port-dot.in[data-node="${nodeId}"][data-port="${portName}"]`;
+    const el = nodeLayer.querySelector(sel);
+    if (!el) return { x: 0, y: 0 };
+    const gr = graphWrap.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    return {
+      x: er.left - gr.left + er.width / 2,
+      y: er.top - gr.top + er.height / 2
+    };
+  }
+
+  function bezierPath(x1, y1, x2, y2) {
+    const dx = Math.max(40, Math.abs(x2 - x1) * 0.5);
+    return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+  }
+
+  function renderWires() {
+    wireLayer.innerHTML = "";
+    const edgeList = API.listEdges();
+    for (const e of edgeList) {
+      const p1 = getPortCenter(e.from, "out", "out");
+      const p2 = getPortCenter(e.to, "in", e.toPort);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("class", "wire");
+      path.setAttribute("d", bezierPath(p1.x, p1.y, p2.x, p2.y));
+      path.title = `${e.from} -> ${e.to}.${e.toPort} (click to disconnect)`;
+      path.addEventListener("click", () => {
+        API.disconnect(e.from, e.to, e.toPort);
+        setStatus(`Disconnected ${e.from} -> ${e.to}.${e.toPort}`);
+      });
+      wireLayer.appendChild(path);
+    }
+    if (wireDraft) {
+      const p1 = getPortCenter(wireDraft.fromId, "out", "out");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("class", "wire-draft");
+      path.setAttribute("d", bezierPath(p1.x, p1.y, wireDraft.x, wireDraft.y));
+      wireLayer.appendChild(path);
+    }
+  }
+
+  function renderNodes() {
+    nodeLayer.innerHTML = "";
+    const list = API.listNodes();
+    for (const n of list) {
+      const def = NODE_DEFS[n.type];
+      const el = document.createElement("div");
+      el.className = "node" + (n.id === selectedId ? " selected" : "");
+      el.style.left = n.pos.x + "px";
+      el.style.top = n.pos.y + "px";
+      el.dataset.id = n.id;
+
+      const header = document.createElement("div");
+      header.className = "node-header";
+      header.innerHTML = `<span class="node-title">${n.type}</span><span class="node-id">${n.id}</span>`;
+      header.addEventListener("mousedown", (ev) => {
+        ev.stopPropagation();
+        selectedId = n.id;
+        dragState = {
+          id: n.id,
+          offsetX: ev.clientX - n.pos.x,
+          offsetY: ev.clientY - n.pos.y
+        };
+        renderNodes();
+        renderInspector();
+        renderPreview();
+      });
+      el.appendChild(header);
+
+      const body = document.createElement("div");
+      body.className = "node-body";
+
+      const maxRows = Math.max(def.inputs.length, 1);
+      for (let i = 0; i < maxRows; i++) {
+        const row = document.createElement("div");
+        row.className = "port-row";
+
+        const left = document.createElement("div");
+        left.className = "port-left";
+        if (i < def.inputs.length) {
+          const pName = def.inputs[i];
+          const dot = document.createElement("div");
+          dot.className = "port-dot in";
+          dot.dataset.node = n.id;
+          dot.dataset.port = pName;
+          dot.title = `Input: ${pName}`;
+          dot.addEventListener("mouseup", (ev) => {
+            ev.stopPropagation();
+            if (wireDraft) {
+              try {
+                API.connect(wireDraft.fromId, n.id, pName);
+                setStatus(`Connected ${wireDraft.fromId} -> ${n.id}.${pName}`);
+              } catch (err) {
+                setStatus(err.message);
+              }
+              wireDraft = null;
+              renderWires();
+            }
+          });
+          left.appendChild(dot);
+          const lbl = document.createElement("span");
+          lbl.textContent = pName;
+          left.appendChild(lbl);
+        }
+        row.appendChild(left);
+
+        const right = document.createElement("div");
+        right.className = "port-right";
+        if (i === 0) {
+          const lbl = document.createElement("span");
+          lbl.textContent = "out";
+          right.appendChild(lbl);
+          const dot = document.createElement("div");
+          dot.className = "port-dot out";
+          dot.dataset.node = n.id;
+          dot.title = "Drag to an input port";
+          dot.addEventListener("mousedown", (ev) => {
+            ev.stopPropagation();
+            const gr = graphWrap.getBoundingClientRect();
+            wireDraft = {
+              fromId: n.id,
+              x: ev.clientX - gr.left,
+              y: ev.clientY - gr.top
+            };
+            renderWires();
+          });
+          right.appendChild(dot);
+        }
+        row.appendChild(right);
+        body.appendChild(row);
+      }
+
+      const hint = document.createElement("div");
+      hint.className = "node-hint";
+      hint.textContent = summarizeParams(n);
+      body.appendChild(hint);
+
+      el.appendChild(body);
+      el.addEventListener("mousedown", () => {
+        if (selectedId !== n.id) {
+          selectedId = n.id;
+          renderNodes();
+          renderInspector();
+          renderPreview();
+        }
+      });
+      nodeLayer.appendChild(el);
+    }
+    renderWires();
+  }
+
+  function renderInspector() {
+    inspectorBody.innerHTML = "";
+    const node = selectedId ? API.getNode(selectedId) : null;
+    if (!node) {
+      inspIdEl.textContent = "";
+      inspectorBody.innerHTML = `<div class="empty-state">Select a node to edit its parameters.</div>`;
+      return;
+    }
+    inspIdEl.textContent = `${node.type} (${node.id})`;
+
+    const addRange = (key, label, min, max, step) => {
+      const f = document.createElement("div");
+      f.className = "field";
+      const val = Number(node.params[key]);
+      const lbl = document.createElement("label");
+      lbl.innerHTML = `<span>${label}</span><span>${val}</span>`;
+      const inp = document.createElement("input");
+      inp.type = "range";
+      inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+      inp.addEventListener("input", () => {
+        const nv = Number(inp.value);
+        lbl.lastElementChild.textContent = nv;
+        API.updateParams(node.id, { [key]: nv });
+      });
+      f.appendChild(lbl);
+      f.appendChild(inp);
+      inspectorBody.appendChild(f);
+    };
+
+    const addSelect = (key, label, options) => {
+      const f = document.createElement("div");
+      f.className = "field";
+      const lbl = document.createElement("label");
+      lbl.textContent = label;
+      const sel = document.createElement("select");
+      for (const opt of options) {
+        const o = document.createElement("option");
+        o.value = opt; o.textContent = opt;
+        if (node.params[key] === opt) o.selected = true;
+        sel.appendChild(o);
+      }
+      sel.addEventListener("change", () => {
+        API.updateParams(node.id, { [key]: sel.value });
+      });
+      f.appendChild(lbl);
+      f.appendChild(sel);
+      inspectorBody.appendChild(f);
+    };
+
+    const addNumber = (key, label, step) => {
+      const f = document.createElement("div");
+      f.className = "field";
+      const lbl = document.createElement("label");
+      lbl.textContent = label;
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.step = step || 1; inp.value = node.params[key];
+      inp.addEventListener("change", () => {
+        API.updateParams(node.id, { [key]: Number(inp.value) });
+      });
+      f.appendChild(lbl);
+      f.appendChild(inp);
+      inspectorBody.appendChild(f);
+    };
+
+    switch (node.type) {
+      case "ConstantColor":
+        addRange("r", "Red", 0, 1, 0.01);
+        addRange("g", "Green", 0, 1, 0.01);
+        addRange("b", "Blue", 0, 1, 0.01);
+        addRange("a", "Alpha", 0, 1, 0.01);
+        break;
+      case "Checkerboard":
+        addRange("scale", "Scale (px)", 1, 64, 1);
+        break;
+      case "Gradient":
+        addSelect("direction", "Direction", ["x", "y", "radial"]);
+        break;
+      case "ValueNoise":
+        addNumber("seed", "Seed", 1);
+        addRange("scale", "Scale", 1, 64, 1);
+        break;
+      case "MathOp":
+        addSelect("op", "Operation", ["add", "mul", "invert", "threshold"]);
+        addRange("param", "Param", -1, 2, 0.01);
+        break;
+      case "Blend":
+        addSelect("mode", "Mode", ["mix", "multiply", "screen", "overlay"]);
+        addRange("factor", "Factor", 0, 1, 0.01);
+        break;
+      case "Blur3x3":
+        addSelect("kernel", "Kernel", ["gaussian", "box"]);
+        break;
+      case "SobelEdge":
+        addRange("strength", "Strength", 0, 5, 0.05);
+        break;
+      case "Output": {
+        const p = document.createElement("div");
+        p.className = "empty-state";
+        p.textContent = "Output node passes through its 'in' port.";
+        inspectorBody.appendChild(p);
+        break;
+      }
+    }
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "danger";
+    delBtn.style.marginTop = "10px";
+    delBtn.style.width = "100%";
+    delBtn.textContent = "Delete Node";
+    delBtn.addEventListener("click", () => {
+      const id = node.id;
+      selectedId = null;
+      API.removeNode(id);
+      setStatus(`Removed ${id}`);
+    });
+    inspectorBody.appendChild(delBtn);
+  }
+
+  function renderPreview() {
+    const res = Number(resSelect.value) || 128;
+    const all = API.listNodes();
+    const outNode = all.find((n) => n.type === "Output") || (selectedId ? API.getNode(selectedId) : all[0]);
+    if (!outNode) {
+      previewTargetEl.textContent = "none";
+      previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      return;
+    }
+    previewTargetEl.textContent = outNode.id;
+    previewCanvas.width = res;
+    previewCanvas.height = res;
+    const buf = API.evaluate(outNode.id, res, res);
+    const img = previewCtx.createImageData(res, res);
+    const dst = img.data;
+    const src = buf.data;
+    for (let i = 0; i < src.length; i++) {
+      dst[i] = Math.round(clamp01(src[i]) * 255);
+    }
+    previewCtx.putImageData(img, 0, 0);
+    metaResEl.textContent = `${res}x${res}`;
+    const counts = API.getEvalCounts();
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    metaEvalsEl.textContent = `evals: ${total}`;
+  }
+
+  function refreshAll() {
+    renderNodes();
+    renderInspector();
+    renderPreview();
+  }
+
+  API.onChange(refreshAll);
+
+  window.addEventListener("mousemove", (ev) => {
+    if (dragState) {
+      const nx = Math.max(0, ev.clientX - dragState.offsetX);
+      const ny = Math.max(0, ev.clientY - dragState.offsetY);
+      API.moveNode(dragState.id, nx, ny);
+      const el = nodeLayer.querySelector(`.node[data-id="${dragState.id}"]`);
+      if (el) {
+        el.style.left = nx + "px";
+        el.style.top = ny + "px";
+      }
+      renderWires();
+    } else if (wireDraft) {
+      const gr = graphWrap.getBoundingClientRect();
+      wireDraft.x = ev.clientX - gr.left;
+      wireDraft.y = ev.clientY - gr.top;
+      renderWires();
+    }
+  });
+
+  window.addEventListener("mouseup", () => {
+    dragState = null;
+    if (wireDraft) {
+      wireDraft = null;
+      renderWires();
+    }
+  });
+
+  document.getElementById("btn-add-node").addEventListener("click", () => {
+    const type = document.getElementById("add-node-type").value;
+    let id = `${type.toLowerCase()}_${nodeCounter++}`;
+    while (API.getNode(id)) id = `${type.toLowerCase()}_${nodeCounter++}`;
+    const pos = { x: 80 + ((nodeCounter * 37) % 360), y: 60 + ((nodeCounter * 29) % 220) };
+    API.addNode(id, type, {}, pos);
+    selectedId = id;
+    refreshAll();
+    setStatus(`Added ${id}`);
+  });
+
+  document.getElementById("btn-load-preset").addEventListener("click", () => {
+    const key = document.getElementById("preset-select").value;
+    const preset = PRESETS[key];
+    if (preset) {
+      API.deserialize(JSON.stringify(preset));
+      selectedId = preset.nodes[0].id;
+      refreshAll();
+      setStatus(`Loaded preset: ${key}`);
+    }
+  });
+
+  document.getElementById("btn-undo").addEventListener("click", () => {
+    if (API.undo()) setStatus("Undo");
+  });
+  document.getElementById("btn-redo").addEventListener("click", () => {
+    if (API.redo()) setStatus("Redo");
+  });
+  resSelect.addEventListener("change", renderPreview);
+
+  // JSON Modal
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  const jsonArea = document.getElementById("json-area");
+  const jsonError = document.getElementById("json-error");
+
+  document.getElementById("btn-json").addEventListener("click", () => {
+    jsonArea.value = API.serialize();
+    jsonError.textContent = "";
+    modalBackdrop.classList.add("open");
+  });
+  document.getElementById("btn-close-modal").addEventListener("click", () => {
+    modalBackdrop.classList.remove("open");
+  });
+  document.getElementById("btn-copy-json").addEventListener("click", () => {
+    jsonArea.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(jsonArea.value).catch(() => {});
+    }
+    setStatus("Copied JSON");
+  });
+  document.getElementById("btn-import-json").addEventListener("click", () => {
+    try {
+      API.deserialize(jsonArea.value);
+      selectedId = null;
+      modalBackdrop.classList.remove("open");
+      setStatus("Imported JSON");
+    } catch (err) {
+      jsonError.textContent = err.message;
+    }
+  });
+
+  // Load default preset on startup
+  API.deserialize(JSON.stringify(PRESETS.sobel_noise));
+  selectedId = "sobel1";
+  refreshAll();
+})();
+</script>
+</body>
+</html>

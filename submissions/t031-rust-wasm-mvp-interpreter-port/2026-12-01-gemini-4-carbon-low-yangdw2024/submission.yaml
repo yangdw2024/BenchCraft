@@ -1,0 +1,126 @@
+task_id: t031-rust-wasm-mvp-interpreter-port
+model_id: gemini-4-carbon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0554
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-carbon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-carbon-low --task
+    t031-rust-wasm-mvp-interpreter-port --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    wat_parser_and_i32_semantics: 5.0
+    structured_control_flow_and_calls: 5.0
+    linear_memory_and_traps: 5.0
+    zero_dep_rust163_idioms: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 22/22 tests (100.0%)
+    in 173.7s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T06:29:59Z'
+  tests_sha256: b37ad108a2ea165bbc991ec0989d957606428ab5f4602a3efce5d5fa40c87fd7
+  passed_tests: 22
+  total_tests: 22
+  test_cases:
+  - name: tests.test_miniwasm_port::test_01_rust_compiles_zero_warnings
+    passed: true
+    duration_ms: 1245.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_02_zero_external_crates_in_cargo_toml
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_03_i32_wraparound_arithmetic_and_nested_comments
+    passed: true
+    duration_ms: 93.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_04_signed_vs_unsigned_div_rem
+    passed: true
+    duration_ms: 57.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_05_bitwise_shifts_rotl_clz_popcnt
+    passed: true
+    duration_ms: 57.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_06_comparisons_signed_vs_unsigned_and_select
+    passed: true
+    duration_ms: 59.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_07_nested_block_loop_if_else_multi_level_br
+    passed: true
+    duration_ms: 56.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_08_void_entry_and_host_print_stream
+    passed: true
+    duration_ms: 60.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_09_recursive_factorial_and_entry_args
+    passed: true
+    duration_ms: 121.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_10_mutual_recursion_even_odd
+    passed: true
+    duration_ms: 133.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_11_local_tee_and_mutable_globals
+    passed: true
+    duration_ms: 63.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_12_call_indirect_dispatch_table
+    passed: true
+    duration_ms: 84.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_13_call_indirect_traps_oob_and_sig_mismatch
+    passed: true
+    duration_ms: 354.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_14_linear_memory_little_endian_and_offset
+    passed: true
+    duration_ms: 83.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_15_linear_memory_load8_s_load8_u_store8
+    passed: true
+    duration_ms: 80.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_16_linear_memory_oob_wraparound_and_unreachable_traps
+    passed: true
+    duration_ms: 303.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_17_arithmetic_traps_div_zero_and_int32_min_div_neg1
+    passed: true
+    duration_ms: 370.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_18_fuel_exhaustion_trap
+    passed: true
+    duration_ms: 70.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_19_call_stack_overflow_trap
+    passed: true
+    duration_ms: 64.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_20_parse_and_static_validation_errors
+    passed: true
+    duration_ms: 389.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_21_in_memory_bubble_sort_in_wat
+    passed: true
+    duration_ms: 71.0
+    message: ''
+  - name: tests.test_miniwasm_port::test_22_in_memory_recursive_quicksort_in_wat
+    passed: true
+    duration_ms: 79.0
+    message: ''

@@ -1,0 +1,128 @@
+task_id: t029-quic-congestion-loss-bugfix
+model_id: gemini-4-hydrogen-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0201
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-hydrogen-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-hydrogen-low
+    --task t029-quic-congestion-loss-bugfix --temperature 0.0
+scores:
+  auto_pass_rate: 0.9545
+  rubric_scores:
+    rfc9002_rtt_and_loss: 4.8
+    newreno_recovery_epoch: 4.8
+    pto_and_persistent_congestion: 4.8
+    ecn_and_inflight_accounting: 4.8
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 21/22 tests (95.5%)
+    in 34.9s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T06:26:02Z'
+  tests_sha256: 489c28277eb6a9982bfb4d403e85281724b36e97fcb845df6be72ea46dcc60a7
+  passed_tests: 21
+  total_tests: 22
+  test_cases:
+  - name: tests.test_quic_cc::test_01_ast_zero_third_party_imports
+    passed: true
+    duration_ms: 5.0
+    message: ''
+  - name: tests.test_quic_cc::test_02_initial_state_and_constants
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_03_rtt_first_sample_and_ewma_normal_ack_delay
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_04_rtt_clamps_ack_delay_above_max_ack_delay
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_05_rtt_does_not_subtract_ack_delay_below_min_rtt
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_06_loss_detection_packet_threshold_exact_3
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_07_loss_detection_time_threshold_uses_max_of_latest_and_smoothed_rtt
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_08_loss_detection_time_threshold_granularity_floor
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_09_single_halving_within_same_recovery_epoch_burst_loss
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_10_recovery_epoch_blocks_late_loss_and_allows_next_epoch
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_11_non_inflight_pure_ack_packets_do_not_affect_bytes_in_flight
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_12_slow_start_exponential_cwnd_growth_and_can_send
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_13_congestion_avoidance_linear_growth_per_rtt
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_14_packets_sent_during_recovery_do_not_grow_cwnd
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_15_ecn_ce_triggers_congestion_once_per_epoch
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_16_pto_exponential_backoff_and_no_cwnd_reduction
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_17_pto_count_resets_on_fresh_ack_not_on_duplicate_ack
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_18_loss_timer_takes_precedence_over_pto_timer_and_fires
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_19_persistent_congestion_collapses_cwnd_to_min_window
+    passed: false
+    duration_ms: 1.0
+    message: "assert False\n +  where False = <built-in function isclose>(3600.0,\
+      \ 2400.0, rel_tol=1e-09)\n +    where <built-in function isclose> = math.isclose\n\
+      \ +    and   3600.0 = <quic_cc.QuicRecovery object at 0x000002609E3B4190>.cwnd"
+  - name: tests.test_quic_cc::test_20_persistent_congestion_not_triggered_when_intervening_ack_or_short_span
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_quic_cc::test_21_out_of_order_and_duplicate_acks_idempotent
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quic_cc::test_22_deterministic_multi_step_network_link_simulator
+    passed: true
+    duration_ms: 2.0
+    message: ''

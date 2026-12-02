@@ -1,0 +1,126 @@
+task_id: t028-mvcc-ssi-serializable-bugfix
+model_id: gemini-4-neon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0622
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-neon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-neon-low --task
+    t028-mvcc-ssi-serializable-bugfix --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    dangerous_structure_detection: 5.0
+    predicate_siread_locks: 5.0
+    savepoint_and_visibility: 5.0
+    fuzz_serializability: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-neon-low, T=0.0): passed 22/22 tests (100.0%)
+    in 91.8s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T06:29:32Z'
+  tests_sha256: a70cfad6db123363bba5b38d7400216685d39876d686c2f83dbe76bf97a29804
+  passed_tests: 22
+  total_tests: 22
+  test_cases:
+  - name: tests.test_ssi_db::test_01_ast_zero_third_party_imports
+    passed: true
+    duration_ms: 6.0
+    message: ''
+  - name: tests.test_ssi_db::test_02_basic_crud_commit_abort
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_03_snapshot_isolation_repeatable_read
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_04_own_write_visibility_get_and_scan
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_05_scan_range_boundaries_and_empty
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_06_savepoint_rollback_removes_post_writes
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_07_nested_savepoints_and_reuse
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_ssi_db::test_08_fcw_concurrent_update_update
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_09_fcw_concurrent_delete_and_update
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_10_fcw_concurrent_delete_delete
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_11_classic_2tx_write_skew_oncall_doctors
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_12_siread_retained_after_commit
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_13_three_tx_write_skew_cycle
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_14_three_tx_readonly_anomaly_t2_commits_after_t3
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_15_three_tx_readonly_anomaly_ro_commits_before_t2
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_16_phantom_write_skew_empty_range
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_17_phantom_write_skew_partial_range
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_18_phantom_readonly_anomaly
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_19_non_conflicting_concurrent_commits_no_overabort
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_20_gc_preserves_active_snapshot_versions
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_21_gc_preserves_ssi_conflict_detection
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssi_db::test_22_randomized_serializability_fuzzer_150_schedules
+    passed: true
+    duration_ms: 19.0
+    message: ''

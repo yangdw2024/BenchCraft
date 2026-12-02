@@ -1,0 +1,6 @@
+[package]
+name = "t031_rust_wasm_mvp_interpreter_port"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]

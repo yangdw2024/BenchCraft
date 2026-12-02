@@ -1,0 +1,126 @@
+task_id: t025-incremental-merkle-patricia-trie
+model_id: gemini-4-hydrogen-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0119
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-hydrogen-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-hydrogen-low
+    --task t025-incremental-merkle-patricia-trie --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    nibble_prefix_compression: 5.0
+    delete_collapse_canonicality: 5.0
+    merkle_proof_verification: 5.0
+    fuzz_and_clarity: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 22/22 tests (100.0%)
+    in 31.3s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T06:25:51Z'
+  tests_sha256: 8935d075adc6803bb1faf18c525e3621e00088b06910051ece066cdaa8ea01e9
+  passed_tests: 22
+  total_tests: 22
+  test_cases:
+  - name: tests.test_mpt_trie::test_01_empty_trie_basics
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mpt_trie::test_02_single_key_put_get_overwrite_delete
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mpt_trie::test_03_empty_key_and_empty_value
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mpt_trie::test_04_nibble_prefix_sharing_extension_and_branch
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mpt_trie::test_05_prefix_is_another_key
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mpt_trie::test_06_insertion_order_independence
+    passed: true
+    duration_ms: 2.0
+    message: ''
+  - name: tests.test_mpt_trie::test_07_delete_collapse_branch_to_leaf
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mpt_trie::test_08_delete_collapse_branch_to_extension_and_merge
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mpt_trie::test_09_delete_collapse_branch_with_value_only
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mpt_trie::test_10_delete_collapse_50_keys_canonicality
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mpt_trie::test_11_inclusion_proofs_all_node_shapes
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mpt_trie::test_12_non_inclusion_proof_empty_trie
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mpt_trie::test_13_non_inclusion_proof_branch_empty_slot_and_null_value
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mpt_trie::test_14_non_inclusion_proof_leaf_mismatch
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mpt_trie::test_15_non_inclusion_proof_extension_prefix_mismatch
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mpt_trie::test_16_tampered_proof_rejected
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mpt_trie::test_17_wrong_root_truncated_and_extra_nodes_rejected
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mpt_trie::test_18_proof_immutability_and_isolation
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mpt_trie::test_19_type_validation_and_binary_keys
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mpt_trie::test_20_randomized_differential_fuzzer_300_ops
+    passed: true
+    duration_ms: 100.0
+    message: ''
+  - name: tests.test_mpt_trie::test_21_incremental_scaling_500_keys
+    passed: true
+    duration_ms: 29.0
+    message: ''
+  - name: tests.test_mpt_trie::test_22_zero_third_party_imports
+    passed: true
+    duration_ms: 7.0
+    message: ''
