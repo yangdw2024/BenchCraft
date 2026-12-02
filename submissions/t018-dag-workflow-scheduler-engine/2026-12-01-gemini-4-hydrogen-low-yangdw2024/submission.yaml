@@ -1,0 +1,118 @@
+task_id: t018-dag-workflow-scheduler-engine
+model_id: gemini-4-hydrogen-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0096
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-hydrogen-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-hydrogen-low
+    --task t018-dag-workflow-scheduler-engine --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    dag_and_resource_packing: 5.0
+    trigger_rules_and_cancel: 5.0
+    retry_and_checkpoint: 5.0
+    critical_path_analytics: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 20/20 tests (100.0%)
+    in 25.7s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T03:18:08Z'
+  tests_sha256: a01ec505e4ed60b67cd75e2d773ee3f2438bebf78b892a9218e965ccd901941f
+  passed_tests: 20
+  total_tests: 20
+  test_cases:
+  - name: tests.test_dag_engine::test_01_zero_third_party_imports
+    passed: true
+    duration_ms: 5.0
+    message: ''
+  - name: tests.test_dag_engine::test_02_cycle_detection_direct_and_indirect
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dag_engine::test_03_unknown_dep_and_duplicate_id_rejected
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dag_engine::test_04_oversubscribed_task_rejected
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dag_engine::test_05_linear_chain_passes_upstream_outputs
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dag_engine::test_06_diamond_dag_fanout_and_join
+    passed: true
+    duration_ms: 11.0
+    message: ''
+  - name: tests.test_dag_engine::test_07_max_parallelism_enforced_under_load
+    passed: true
+    duration_ms: 63.0
+    message: ''
+  - name: tests.test_dag_engine::test_08_multi_resource_bin_packing_never_oversubscribes
+    passed: true
+    duration_ms: 103.0
+    message: ''
+  - name: tests.test_dag_engine::test_09_all_success_failure_cascades_to_skipped
+    passed: true
+    duration_ms: 2.0
+    message: ''
+  - name: tests.test_dag_engine::test_10_one_failed_fallback_runs_on_upstream_failure
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dag_engine::test_11_all_done_cleanup_always_runs
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dag_engine::test_12_retry_recovery_and_backoff_schedule
+    passed: true
+    duration_ms: 17.0
+    message: ''
+  - name: tests.test_dag_engine::test_13_retry_exhaustion_marks_failed_and_records_error
+    passed: true
+    duration_ms: 8.0
+    message: ''
+  - name: tests.test_dag_engine::test_14_checkpoint_pause_and_json_roundtrip_resume
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dag_engine::test_15_checkpoint_resume_idempotent_on_completed_dag
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dag_engine::test_16_cancel_event_marks_pending_cancelled_and_runs_all_done
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dag_engine::test_17_critical_path_diamond_dag
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dag_engine::test_18_critical_path_disconnected_dag
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dag_engine::test_19_critical_path_lexicographical_tie_break
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dag_engine::test_20_empty_dag_and_invalid_taskspec_validation
+    passed: true
+    duration_ms: 0.0
+    message: ''

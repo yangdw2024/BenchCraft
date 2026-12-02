@@ -1,0 +1,126 @@
+task_id: t013-bplus-tree-mvcc-wal
+model_id: gemini-4-carbon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0171
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-carbon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-carbon-low --task
+    t013-bplus-tree-mvcc-wal --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    btree_invariants: 5.0
+    mvcc_isolation: 5.0
+    wal_recovery: 5.0
+    code_clarity: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 22/22 tests (100.0%)
+    in 97.7s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T03:16:52Z'
+  tests_sha256: feed86b389ad91f32f3ba09b210f16e876dd74d303054c0ed911e52cb2e5c80b
+  passed_tests: 22
+  total_tests: 22
+  test_cases:
+  - name: tests.test_mvcc_btree::test_01_empty_tree_and_order_validation
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_02_invalid_tx_and_key_type_errors
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_03_read_your_own_writes_and_delete
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_04_btree_order4_sequential_insert_250_keys
+    passed: true
+    duration_ms: 2.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_05_btree_order4_reverse_and_random_inserts
+    passed: true
+    duration_ms: 2.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_06_btree_order4_heavy_delete_borrow_and_merge
+    passed: true
+    duration_ms: 4.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_07_btree_delete_all_keys_and_reinsert
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_08_btree_varied_orders_3_and_5
+    passed: true
+    duration_ms: 3.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_09_range_scan_bounds_and_leaf_chain
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_10_range_scan_merges_uncommitted_writes_and_deletes
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_11_mvcc_repeatable_read
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_12_mvcc_uncommitted_writes_hidden
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_13_mvcc_phantom_prevention_in_range_scan
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_14_mvcc_deferred_tombstone_gc_with_active_reader
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_15_first_committer_wins_put_vs_put
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_16_first_committer_wins_delete_vs_put_and_put_vs_delete
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_17_first_committer_wins_atomic_multi_key_rollback
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_18_disjoint_concurrent_commits_succeed
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_19_abort_isolation_and_no_wal_pollution
+    passed: true
+    duration_ms: 8.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_20_wal_full_persistence_and_reopen_continuation
+    passed: true
+    duration_ms: 3.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_21_wal_truncated_tail_and_crc_bitflip_recovery
+    passed: true
+    duration_ms: 4.0
+    message: ''
+  - name: tests.test_mvcc_btree::test_22_zero_third_party_imports
+    passed: true
+    duration_ms: 8.0
+    message: ''

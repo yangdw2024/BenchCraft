@@ -1,0 +1,6 @@
+[package]
+name = "t019_rust_jq_filter_cli_port"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]

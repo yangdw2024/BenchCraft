@@ -1,0 +1,118 @@
+task_id: t015-raft-election-log-bugfix
+model_id: gemini-4-hydrogen-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0108
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-hydrogen-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-hydrogen-low
+    --task t015-raft-election-log-bugfix --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    election_safety: 5.0
+    figure8_commit_rule: 5.0
+    log_matching_and_truncation: 5.0
+    state_transitions: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 20/20 tests (100.0%)
+    in 17.7s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T03:16:35Z'
+  tests_sha256: 68dfbd3544db0e8984b2b04e4dc1973cb2d900054f3d792ac2b03ed26605afdd
+  passed_tests: 20
+  total_tests: 20
+  test_cases:
+  - name: tests.test_raft_node::test_01_single_node_election_and_propose
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_raft_node::test_02_propose_rejected_on_non_leader
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_03_vote_rejects_shorter_log_same_term_bug1
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_04_vote_accepts_equal_or_longer_log_same_term_bug1
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_05_vote_accepts_higher_term_even_if_shorter_log
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_06_vote_rejects_lower_last_log_term_even_if_longer
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_07_figure8_leader_must_not_commit_previous_term_entry_directly_bug2
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_08_figure8_commits_previous_term_indirectly_once_current_term_replicated
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_raft_node::test_09_stale_shorter_append_entries_preserves_matching_suffix_bug3
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_raft_node::test_10_empty_heartbeat_with_earlier_prev_index_does_not_truncate_log_bug3
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_11_conflicting_entry_truncates_only_from_conflict_point
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_12_step_down_resets_voted_for_in_new_term_bug4
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_13_leader_steps_down_on_higher_term_append_entries_resp_and_can_vote_bug4
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_14_stale_leader_append_entries_does_not_reset_election_timer_bug5
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_15_valid_leader_heartbeat_does_reset_election_timer
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_16_next_index_never_underflows_below_one_bug6
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_raft_node::test_17_five_node_election_replication_and_apply
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_raft_node::test_18_partition_heal_stale_leader_stepdown_and_log_convergence
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_raft_node::test_19_election_safety_and_reordered_delivery_invariants
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_raft_node::test_20_zero_third_party_imports_and_no_sleep
+    passed: true
+    duration_ms: 6.0
+    message: ''

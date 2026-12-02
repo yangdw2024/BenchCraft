@@ -1,0 +1,102 @@
+task_id: t008-cron-tz-scheduler
+model_id: gemini-4-neon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0244
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-neon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-neon-low --task
+    t008-cron-tz-scheduler --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    cron_syntax: 5.0
+    dom_dow_and_calendar: 5.0
+    dst_correctness: 5.0
+    code_clarity: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-neon-low, T=0.0): passed 16/16 tests (100.0%)
+    in 52.5s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T03:17:58Z'
+  tests_sha256: 2a32494d1a6c9d2549a3d9582809b9719bfda30e944b0ee0ddbdecc396da7b76
+  passed_tests: 16
+  total_tests: 16
+  test_cases:
+  - name: tests.test_cron_sched::test_01_every_minute_strictly_after_start
+    passed: true
+    duration_ms: 2.0
+    message: ''
+  - name: tests.test_cron_sched::test_02_count_zero_returns_empty
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cron_sched::test_03_step_and_list_syntax
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_cron_sched::test_04_range_with_step
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cron_sched::test_05_sunday_0_and_7_equivalent
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cron_sched::test_06_predefined_macros
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cron_sched::test_07_month_end_31st_skips_short_months
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cron_sched::test_08_dom_and_dow_vixie_or_semantics
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cron_sched::test_09_dst_spring_forward_skips_nonexistent_wall_time
+    passed: true
+    duration_ms: 2.0
+    message: ''
+  - name: tests.test_cron_sched::test_10_dst_fall_back_fires_once_at_fold_0
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cron_sched::test_11_tz_aware_input_converted_to_target_tz
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_cron_sched::test_12_leap_year_feb_29_fast
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_cron_sched::test_13_non_zero_seconds_in_start_moves_to_next_minute
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cron_sched::test_14_invalid_field_count_raises
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cron_sched::test_15_out_of_range_and_bad_step_raise
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_cron_sched::test_16_negative_count_raises
+    passed: true
+    duration_ms: 0.0
+    message: ''

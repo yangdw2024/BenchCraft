@@ -1,0 +1,118 @@
+task_id: t017-regex-nfa-backref-bugfix
+model_id: gemini-4-neon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0541
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-neon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-neon-low --task
+    t017-regex-nfa-backref-bugfix --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    epsilon_cycle_safety: 5.0
+    lazy_vs_greedy_priority: 5.0
+    capture_group_isolation: 5.0
+    anchors_and_charclasses: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-neon-low, T=0.0): passed 20/20 tests (100.0%)
+    in 74.3s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T03:21:18Z'
+  tests_sha256: 732540c4a1fbe27f95e28f0e174872ab35682361611d5c7dbd4b82938c9a2494
+  passed_tests: 20
+  total_tests: 20
+  test_cases:
+  - name: tests.test_pike_regex::test_01_ast_forbids_re_and_regex_imports
+    passed: true
+    duration_ms: 8.0
+    message: ''
+  - name: tests.test_pike_regex::test_02_basic_literal_and_dot_search
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_03_fullmatch_vs_search_semantics
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_04_nullable_repetition_star_of_star_no_hang
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_05_nullable_alternation_loop_no_hang
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_06_redos_linear_time_proof
+    passed: true
+    duration_ms: 69.0
+    message: ''
+  - name: tests.test_pike_regex::test_07_greedy_vs_lazy_plus_capture
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_08_lazy_star_and_question_quantifiers
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_09_lazy_brace_quantifier
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_10_competing_alternation_capture_isolation
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_11_parallel_capture_branches_no_corruption
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_12_unmatched_optional_capture_group
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_pike_regex::test_13_non_capturing_group_preserves_indices
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_14_char_class_ranges_and_shorthands
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_15_negated_char_class_matches_newline
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_16_char_class_escaped_bracket_and_leading_dash
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_17_multiline_caret_and_dollar_anchors
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_18_empty_string_anchors_and_word_boundary
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_19_word_boundary_extraction
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_pike_regex::test_20_match_index_error_and_structured_log_parse
+    passed: true
+    duration_ms: 0.0
+    message: ''

@@ -1,0 +1,111 @@
+task_id: t002-html-2d-rigid-physics
+model_id: gemini-4-neon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0518
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-neon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-neon-low --task
+    t002-html-2d-rigid-physics --temperature 0.0
+scores:
+  auto_pass_rate: 0.9444
+  rubric_scores:
+    physics_stability: 4.7
+    collision_accuracy: 4.7
+    ui_polish: 4.7
+    code_architecture: 4.7
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-neon-low, T=0.0): passed 17/18 tests (94.4%)
+    in 106.9s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T03:16:57Z'
+  tests_sha256: 235e8c4a694981f28059f6d761b2eb1df61ed33343e47baa01db552111c5e3e7
+  passed_tests: 17
+  total_tests: 18
+  test_cases:
+  - name: 01_single_file_html_non_empty
+    passed: true
+    duration_ms: 0.16
+    message: ''
+  - name: 02_has_canvas_and_inline_style_script
+    passed: true
+    duration_ms: 0.01
+    message: ''
+  - name: 03_zero_external_physics_or_cdn
+    passed: true
+    duration_ms: 0.13
+    message: ''
+  - name: 04_valid_js_syntax
+    passed: true
+    duration_ms: 0.17
+    message: ''
+  - name: 05_hidpi_device_pixel_ratio
+    passed: true
+    duration_ms: 0.03
+    message: ''
+  - name: 06_gravity_range_slider
+    passed: true
+    duration_ms: 0.02
+    message: ''
+  - name: 07_restitution_range_slider
+    passed: true
+    duration_ms: 0.01
+    message: ''
+  - name: 08_pause_resume_control
+    passed: true
+    duration_ms: 0.02
+    message: ''
+  - name: 09_reset_clear_control
+    passed: true
+    duration_ms: 0.02
+    message: ''
+  - name: 10_supports_circles
+    passed: true
+    duration_ms: 0.03
+    message: ''
+  - name: 11_supports_polygons_or_boxes
+    passed: true
+    duration_ms: 0.05
+    message: ''
+  - name: 12_rotational_inertia_dynamics
+    passed: true
+    duration_ms: 0.02
+    message: ''
+  - name: 13_collision_impulse_solver
+    passed: true
+    duration_ms: 0.03
+    message: ''
+  - name: 14_positional_penetration_correction
+    passed: true
+    duration_ms: 0.04
+    message: ''
+  - name: 15_pointer_spawn_and_drag
+    passed: true
+    duration_ms: 0.06
+    message: ''
+  - name: 16_static_slope_and_floor_colliders
+    passed: true
+    duration_ms: 0.04
+    message: ''
+  - name: 17_headless_vm_runs_60_frames_cleanly
+    passed: false
+    duration_ms: 0.01
+    message: 'Headless simulation failed: TypeError: Cannot set properties of undefined
+      (setting ''width'') (frames=0, draws=0)'
+  - name: 18_live_stats_or_fps_hud
+    passed: true
+    duration_ms: 0.01
+    message: ''

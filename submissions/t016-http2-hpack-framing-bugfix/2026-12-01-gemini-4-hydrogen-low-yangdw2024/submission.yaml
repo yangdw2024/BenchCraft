@@ -1,0 +1,118 @@
+task_id: t016-http2-hpack-framing-bugfix
+model_id: gemini-4-hydrogen-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0154
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-hydrogen-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-hydrogen-low
+    --task t016-http2-hpack-framing-bugfix --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    hpack_integer_and_table: 5.0
+    eviction_rfc7541: 5.0
+    frame_state_machine: 5.0
+    flow_control_and_errors: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 20/20 tests (100.0%)
+    in 26.8s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T03:17:14Z'
+  tests_sha256: 29a32012d4bcc540f946cbab272f0f6613676e0497fcc1d1e7b4038c1b0c246f
+  passed_tests: 20
+  total_tests: 20
+  test_cases:
+  - name: tests.test_h2_codec::test_01_hpack_small_prefix_integers
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_02_hpack_multibyte_rfc7541_example_1337_bug2
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_03_hpack_large_multibyte_integers_bug2
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_04_hpack_truncated_integer_raises_compression_error
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_05_entry_size_includes_rfc7541_32_byte_overhead_bug1
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_06_dynamic_table_eviction_boundary_with_32_byte_overhead_bug1
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_07_dynamic_table_eviction_is_fifo_oldest_first_bug3
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_08_dynamic_table_size_update_exceeding_max_raises_compression_error_bug3
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_09_dynamic_table_size_update_shrink_evicts_oldest_bug3
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_h2_codec::test_10_static_and_dynamic_table_roundtrip
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_11_never_indexed_literal_0x10_does_not_mutate_dynamic_table
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_12_long_string_header_value_roundtrip_bug2
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_13_frame_encode_decode_roundtrip_and_size_limit
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_14_headers_and_continuation_reassembly
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_15_interleaved_non_continuation_frame_raises_protocol_error_bug5
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_16_continuation_with_different_stream_id_raises_protocol_error_bug5
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_h2_codec::test_17_window_update_zero_increment_raises_protocol_error_bug4
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_h2_codec::test_18_window_update_connection_overflow_raises_flow_control_error_bug4
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_19_window_update_stream_overflow_and_exact_boundary_bug4
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_h2_codec::test_20_zero_third_party_imports
+    passed: true
+    duration_ms: 6.0
+    message: ''
