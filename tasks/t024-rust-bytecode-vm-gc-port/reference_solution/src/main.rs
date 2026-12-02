@@ -1004,10 +1004,13 @@ impl MiniVm {
                 }
                 Instr::Throw => {
                     let ex = self.pop()?;
-                    let Some(h) = self.handlers.pop() else {
-                        let mut vis = HashSet::new();
-                        let formatted = self.format_val(&ex, false, &mut vis);
-                        return Err(VmExit::new(7, format!("Uncaught exception: {formatted}")));
+                    let h = match self.handlers.pop() {
+                        Some(handler) => handler,
+                        None => {
+                            let mut vis = HashSet::new();
+                            let formatted = self.format_val(&ex, false, &mut vis);
+                            return Err(VmExit::new(7, format!("Uncaught exception: {formatted}")));
+                        }
                     };
                     self.frames.truncate(h.frame_depth);
                     self.stack.truncate(h.stack_depth);
