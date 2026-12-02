@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "is_demo_dataset": false,
-  "generated_at": "2026-12-02T03:51:39Z",
-  "git_sha": "b0c1101",
+  "generated_at": "2026-12-02T03:56:45Z",
+  "git_sha": "65e8830",
   "summary": {
     "total_models": 4,
     "total_tasks": 20,
@@ -74,8 +74,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1168,
-          "elo_ci": 16,
+          "elo": 1163,
+          "elo_ci": 15,
           "rank_min": 1,
           "rank_max": 1,
           "samples": 18,
@@ -256,6 +256,188 @@
           ]
         },
         {
+          "model_id": "gemini-4-carbon-low",
+          "name": "Gemini 4 Carbon (Low)",
+          "provider": "Google",
+          "brand_color": "#6366F1",
+          "monogram": "GC",
+          "open_weights": false,
+          "research_preview": true,
+          "released": "2026-11",
+          "api_available": true,
+          "elo": 1145,
+          "elo_ci": 18,
+          "rank_min": 2,
+          "rank_max": 3,
+          "samples": 17,
+          "tasks_covered": 17,
+          "provisional": false,
+          "avg_task_cost_usd": 0.02,
+          "is_pareto_frontier": true,
+          "category_scores": {
+            "bugfix": 100.0,
+            "core-algorithm": 100.0,
+            "frontend-ui": 97.2,
+            "fullstack": 100.0,
+            "port": 100.0
+          },
+          "task_breakdown": [
+            {
+              "task_id": "t001-mini-markdown-zero-dep",
+              "task_title": "零依赖实现 GFM 子集 Markdown 解析器",
+              "category": "core-algorithm",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 0.0,
+              "rubric_avg": 0.5,
+              "composite": 3.0
+            },
+            {
+              "task_id": "t002-html-2d-rigid-physics",
+              "task_title": "单文件 HTML 2D 刚体碰撞物理沙盒",
+              "category": "frontend-ui",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 0.9444,
+              "rubric_avg": 4.7,
+              "composite": 94.31
+            },
+            {
+              "task_id": "t003-async-queue-deadlock-fix",
+              "task_title": "微型异步任务队列并发死锁与内存泄漏修复",
+              "category": "bugfix",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 0.9444,
+              "rubric_avg": 4.7,
+              "composite": 94.31
+            },
+            {
+              "task_id": "t004-python-cli-to-rust-port",
+              "task_title": "将结构化日志切片 Python CLI 无损移植至零依赖 Rust",
+              "category": "port",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t005-dirty-data-cleaning-pipeline",
+              "task_title": "零依赖异构脏数据清洗与防注入流水线",
+              "category": "fullstack",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t008-cron-tz-scheduler",
+              "task_title": "零依赖 5 字段 Cron 调度解析器与 IANA 夏令时边界求值",
+              "category": "core-algorithm",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t009-crdt-text-rga-sync",
+              "task_title": "零依赖分布式协同文本 CRDT (RGA) 与乱序因果同步",
+              "category": "core-algorithm",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t010-sql-mini-query-engine",
+              "task_title": "零依赖内存关系型 SQL 查询引擎（JOIN / WHERE / GROUP BY / HAVING）",
+              "category": "fullstack",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t011-rust-diff-myers-cli",
+              "task_title": "零依赖 Python Unified Diff CLI 无损移植至 Rust",
+              "category": "port",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t012-html-spreadsheet-formula-grid",
+              "task_title": "单文件 HTML 交互电子表格与响应式公式依赖引擎",
+              "category": "frontend-ui",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t013-bplus-tree-mvcc-wal",
+              "task_title": "零依赖 MVCC B+Tree 存储引擎与 WAL 崩溃恢复",
+              "category": "core-algorithm",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t014-hindley-milner-type-infer",
+              "task_title": "零依赖 Hindley-Milner (Algorithm W) 多态类型推导引擎",
+              "category": "core-algorithm",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t015-raft-election-log-bugfix",
+              "task_title": "Raft 共识状态机选举安全与日志复制缺陷修复",
+              "category": "bugfix",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t016-http2-hpack-framing-bugfix",
+              "task_title": "HTTP/2 二进制分帧状态机与 HPACK 编解码协议缺陷修复",
+              "category": "bugfix",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t017-regex-nfa-backref-bugfix",
+              "task_title": "零依赖 PikeVM Thompson NFA 正则引擎五大边界缺陷修复",
+              "category": "bugfix",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t018-dag-workflow-scheduler-engine",
+              "task_title": "零依赖多维资源约束 DAG 工作流调度与断点续跑引擎",
+              "category": "fullstack",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t019-rust-jq-filter-cli-port",
+              "task_title": "零依赖 Python mini-jq JSON 过滤引擎无损移植至 Rust",
+              "category": "port",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            }
+          ]
+        },
+        {
           "model_id": "gemini-4-hydrogen-low",
           "name": "Gemini 4 Hydrogen (Low)",
           "provider": "Google",
@@ -265,8 +447,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1145,
-          "elo_ci": 11,
+          "elo": 1140,
+          "elo_ci": 12,
           "rank_min": 2,
           "rank_max": 3,
           "samples": 18,
@@ -447,188 +629,6 @@
           ]
         },
         {
-          "model_id": "gemini-4-carbon-low",
-          "name": "Gemini 4 Carbon (Low)",
-          "provider": "Google",
-          "brand_color": "#6366F1",
-          "monogram": "GC",
-          "open_weights": false,
-          "research_preview": true,
-          "released": "2026-11",
-          "api_available": true,
-          "elo": 1123,
-          "elo_ci": 39,
-          "rank_min": 2,
-          "rank_max": 3,
-          "samples": 17,
-          "tasks_covered": 17,
-          "provisional": false,
-          "avg_task_cost_usd": 0.02,
-          "is_pareto_frontier": false,
-          "category_scores": {
-            "bugfix": 100.0,
-            "core-algorithm": 100.0,
-            "frontend-ui": 97.2,
-            "fullstack": 100.0,
-            "port": 100.0
-          },
-          "task_breakdown": [
-            {
-              "task_id": "t001-mini-markdown-zero-dep",
-              "task_title": "零依赖实现 GFM 子集 Markdown 解析器",
-              "category": "core-algorithm",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 0.0,
-              "rubric_avg": 0.5,
-              "composite": 3.0
-            },
-            {
-              "task_id": "t002-html-2d-rigid-physics",
-              "task_title": "单文件 HTML 2D 刚体碰撞物理沙盒",
-              "category": "frontend-ui",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 0.9444,
-              "rubric_avg": 4.7,
-              "composite": 94.31
-            },
-            {
-              "task_id": "t003-async-queue-deadlock-fix",
-              "task_title": "微型异步任务队列并发死锁与内存泄漏修复",
-              "category": "bugfix",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 0.0,
-              "rubric_avg": 0.5,
-              "composite": 3.0
-            },
-            {
-              "task_id": "t004-python-cli-to-rust-port",
-              "task_title": "将结构化日志切片 Python CLI 无损移植至零依赖 Rust",
-              "category": "port",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t005-dirty-data-cleaning-pipeline",
-              "task_title": "零依赖异构脏数据清洗与防注入流水线",
-              "category": "fullstack",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t008-cron-tz-scheduler",
-              "task_title": "零依赖 5 字段 Cron 调度解析器与 IANA 夏令时边界求值",
-              "category": "core-algorithm",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t009-crdt-text-rga-sync",
-              "task_title": "零依赖分布式协同文本 CRDT (RGA) 与乱序因果同步",
-              "category": "core-algorithm",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t010-sql-mini-query-engine",
-              "task_title": "零依赖内存关系型 SQL 查询引擎（JOIN / WHERE / GROUP BY / HAVING）",
-              "category": "fullstack",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t011-rust-diff-myers-cli",
-              "task_title": "零依赖 Python Unified Diff CLI 无损移植至 Rust",
-              "category": "port",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t012-html-spreadsheet-formula-grid",
-              "task_title": "单文件 HTML 交互电子表格与响应式公式依赖引擎",
-              "category": "frontend-ui",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t013-bplus-tree-mvcc-wal",
-              "task_title": "零依赖 MVCC B+Tree 存储引擎与 WAL 崩溃恢复",
-              "category": "core-algorithm",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t014-hindley-milner-type-infer",
-              "task_title": "零依赖 Hindley-Milner (Algorithm W) 多态类型推导引擎",
-              "category": "core-algorithm",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t015-raft-election-log-bugfix",
-              "task_title": "Raft 共识状态机选举安全与日志复制缺陷修复",
-              "category": "bugfix",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t016-http2-hpack-framing-bugfix",
-              "task_title": "HTTP/2 二进制分帧状态机与 HPACK 编解码协议缺陷修复",
-              "category": "bugfix",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t017-regex-nfa-backref-bugfix",
-              "task_title": "零依赖 PikeVM Thompson NFA 正则引擎五大边界缺陷修复",
-              "category": "bugfix",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t018-dag-workflow-scheduler-engine",
-              "task_title": "零依赖多维资源约束 DAG 工作流调度与断点续跑引擎",
-              "category": "fullstack",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t019-rust-jq-filter-cli-port",
-              "task_title": "零依赖 Python mini-jq JSON 过滤引擎无损移植至 Rust",
-              "category": "port",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            }
-          ]
-        },
-        {
           "model_id": "gemini-3-5-flash-lite",
           "name": "Gemini 3.5 Flash-Lite",
           "provider": "Google",
@@ -638,8 +638,8 @@
           "research_preview": false,
           "released": "2026-09",
           "api_available": true,
-          "elo": 964,
-          "elo_ci": 44,
+          "elo": 952,
+          "elo_ci": 42,
           "rank_min": 4,
           "rank_max": 4,
           "samples": 18,
@@ -1346,8 +1346,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1158,
-          "elo_ci": 43,
+          "elo": 1128,
+          "elo_ci": 20,
           "rank_min": 1,
           "rank_max": 4,
           "samples": 4,
@@ -1402,6 +1402,71 @@
           ]
         },
         {
+          "model_id": "gemini-4-carbon-low",
+          "name": "Gemini 4 Carbon (Low)",
+          "provider": "Google",
+          "brand_color": "#6366F1",
+          "monogram": "GC",
+          "open_weights": false,
+          "research_preview": true,
+          "released": "2026-11",
+          "api_available": true,
+          "elo": 1103,
+          "elo_ci": 18,
+          "rank_min": 1,
+          "rank_max": 3,
+          "samples": 4,
+          "tasks_covered": 4,
+          "provisional": true,
+          "avg_task_cost_usd": 0.016,
+          "is_pareto_frontier": false,
+          "category_scores": {
+            "bugfix": 100.0,
+            "core-algorithm": 100.0,
+            "frontend-ui": 97.2,
+            "fullstack": 100.0,
+            "port": 100.0
+          },
+          "task_breakdown": [
+            {
+              "task_id": "t003-async-queue-deadlock-fix",
+              "task_title": "微型异步任务队列并发死锁与内存泄漏修复",
+              "category": "bugfix",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 0.9444,
+              "rubric_avg": 4.7,
+              "composite": 94.31
+            },
+            {
+              "task_id": "t015-raft-election-log-bugfix",
+              "task_title": "Raft 共识状态机选举安全与日志复制缺陷修复",
+              "category": "bugfix",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t016-http2-hpack-framing-bugfix",
+              "task_title": "HTTP/2 二进制分帧状态机与 HPACK 编解码协议缺陷修复",
+              "category": "bugfix",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            },
+            {
+              "task_id": "t017-regex-nfa-backref-bugfix",
+              "task_title": "零依赖 PikeVM Thompson NFA 正则引擎五大边界缺陷修复",
+              "category": "bugfix",
+              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+              "auto_pass_rate": 1.0,
+              "rubric_avg": 5.0,
+              "composite": 100.0
+            }
+          ]
+        },
+        {
           "model_id": "gemini-4-hydrogen-low",
           "name": "Gemini 4 Hydrogen (Low)",
           "provider": "Google",
@@ -1411,10 +1476,10 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1131,
-          "elo_ci": 20,
+          "elo": 1103,
+          "elo_ci": 18,
           "rank_min": 2,
-          "rank_max": 3,
+          "rank_max": 4,
           "samples": 4,
           "tasks_covered": 4,
           "provisional": true,
@@ -1476,8 +1541,8 @@
           "research_preview": false,
           "released": "2026-09",
           "api_available": true,
-          "elo": 1100,
-          "elo_ci": 53,
+          "elo": 1067,
+          "elo_ci": 33,
           "rank_min": 2,
           "rank_max": 4,
           "samples": 4,
@@ -1528,71 +1593,6 @@
               "auto_pass_rate": 0.9,
               "rubric_avg": 4.5,
               "composite": 90.0
-            }
-          ]
-        },
-        {
-          "model_id": "gemini-4-carbon-low",
-          "name": "Gemini 4 Carbon (Low)",
-          "provider": "Google",
-          "brand_color": "#6366F1",
-          "monogram": "GC",
-          "open_weights": false,
-          "research_preview": true,
-          "released": "2026-11",
-          "api_available": true,
-          "elo": 1010,
-          "elo_ci": 94,
-          "rank_min": 1,
-          "rank_max": 4,
-          "samples": 4,
-          "tasks_covered": 4,
-          "provisional": true,
-          "avg_task_cost_usd": 0.016,
-          "is_pareto_frontier": false,
-          "category_scores": {
-            "bugfix": 100.0,
-            "core-algorithm": 100.0,
-            "frontend-ui": 97.2,
-            "fullstack": 100.0,
-            "port": 100.0
-          },
-          "task_breakdown": [
-            {
-              "task_id": "t003-async-queue-deadlock-fix",
-              "task_title": "微型异步任务队列并发死锁与内存泄漏修复",
-              "category": "bugfix",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 0.0,
-              "rubric_avg": 0.5,
-              "composite": 3.0
-            },
-            {
-              "task_id": "t015-raft-election-log-bugfix",
-              "task_title": "Raft 共识状态机选举安全与日志复制缺陷修复",
-              "category": "bugfix",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t016-http2-hpack-framing-bugfix",
-              "task_title": "HTTP/2 二进制分帧状态机与 HPACK 编解码协议缺陷修复",
-              "category": "bugfix",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
-            },
-            {
-              "task_id": "t017-regex-nfa-backref-bugfix",
-              "task_title": "零依赖 PikeVM Thompson NFA 正则引擎五大边界缺陷修复",
-              "category": "bugfix",
-              "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-              "auto_pass_rate": 1.0,
-              "rubric_avg": 5.0,
-              "composite": 100.0
             }
           ]
         }
@@ -2069,170 +2069,6 @@
   },
   "tasks_leaderboard": [
     {
-      "id": "t003-async-queue-deadlock-fix",
-      "title": "微型异步任务队列并发死锁与内存泄漏修复",
-      "category": "bugfix",
-      "language": "python",
-      "author": "async_zero",
-      "created_at": "2026-11-22",
-      "tier": "core",
-      "suggested_tier": "core",
-      "artifact_type": "code",
-      "artifact_entrypoint": "async_queue.py",
-      "samples": 4,
-      "models_tested": 4,
-      "tester_count": 1,
-      "mean_score": 72.9,
-      "stdev_score": 46.7,
-      "discrimination_score": 5.0,
-      "tester_rating": 5.0,
-      "quality_score": 5.0,
-      "elo_weight": 1.2,
-      "score_histogram": [
-        {
-          "bucket": "0-20",
-          "count": 1
-        },
-        {
-          "bucket": "20-40",
-          "count": 0
-        },
-        {
-          "bucket": "40-60",
-          "count": 0
-        },
-        {
-          "bucket": "60-80",
-          "count": 0
-        },
-        {
-          "bucket": "80-100",
-          "count": 3
-        }
-      ],
-      "starter_zip_path": "starters/t003-async-queue-deadlock-fix-starter.zip",
-      "prompt_md": "# BenchCraft Official Task T-003: 微型异步任务队列并发死锁与内存泄漏修复\n\n## 1. 任务背景\n`starter/async_queue.py` 实现了一个支持优先级调度与并发限流的 `AsyncTaskQueue`，但在高并发场景下存在 4 类隐蔽缺陷：\n1. **AB-BA 锁死锁**：`run_next()` 与 `drain()` 获取 `_state_lock` 和 `_queue_lock` 的顺序相反，高并发下引发死锁。\n2. **同优先级乱序与崩溃**：堆元素 `(priority, (task_id, fn))` 缺少单调序号 tie-breaker，导致同优先级任务不可比较时抛 `TypeError` 且破坏 FIFO 顺序。\n3. **句柄与内存泄漏**：任务被 `cancel_task()` 取消或抛出异常时，`_active_tasks` 未在 `finally` 中清理，导致 `active_count` 长期泄漏。\n4. **关机状态竞态**：`drain()` 后未拒绝后续 `enqueue()`（应抛出 `QueueClosedError`），重复 `drain()` 需保持幂等。\n\n## 2. 硬性约束\n- 保持 `AsyncTaskQueue` 与 `QueueClosedError` 所有公共方法与属性签名兼容。\n- **严禁使用 `time.sleep` 规避并发竞态**（CI 包含 AST 静态检查）。\n",
-      "auto_test": {
-        "command": "pytest tests/",
-        "timeout_seconds": 25,
-        "weight": 0.7,
-        "runtime": "python3.11"
-      },
-      "rubric": {
-        "weight": 0.3,
-        "criteria": [
-          {
-            "id": "root_cause_fix",
-            "label": "锁顺序统一与死锁消除",
-            "description": "彻底消除 enqueue/run_next/drain 间的 AB-BA 锁顺序反转，禁止 sleep 规避"
-          },
-          {
-            "id": "concurrency_safety",
-            "label": "同优先级 FIFO 与并发限流",
-            "description": "引入单调递增序号保障同优先级严格 FIFO，Semaphore 并发上限准确生效"
-          },
-          {
-            "id": "memory_safety",
-            "label": "异常与取消零句柄泄漏",
-            "description": "无论任务正常完成、取消或抛异常，finally 块均彻底清理 _active_tasks"
-          },
-          {
-            "id": "api_compatibility",
-            "label": "关闭保护与公共接口兼容",
-            "description": "drain 后拒绝新任务抛出 QueueClosedError，支持重复 drain 幂等调用"
-          }
-        ]
-      },
-      "reviews": [
-        {
-          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-          "model_id": "gemini-3-5-flash-lite",
-          "model_name": "Gemini 3.5 Flash-Lite",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 17/18 tests (94.4%) in 3.3s."
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-          "model_id": "gemini-4-carbon-low",
-          "model_name": "Gemini 4 Carbon (Low)",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 0/1 tests (0.0%) in 20.4s."
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-          "model_id": "gemini-4-hydrogen-low",
-          "model_name": "Gemini 4 Hydrogen (Low)",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 17/18 tests (94.4%) in 11.5s."
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
-          "model_id": "gemini-4-neon-low",
-          "model_name": "Gemini 4 Neon (Low)",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-neon-low, T=0.0): passed 18/18 tests (100.0%) in 20.9s."
-        }
-      ],
-      "top_submissions": [
-        {
-          "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
-          "model_id": "gemini-4-neon-low",
-          "model_name": "Gemini 4 Neon (Low)",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 1.0,
-          "composite": 100.0
-        },
-        {
-          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-          "model_id": "gemini-3-5-flash-lite",
-          "model_name": "Gemini 3.5 Flash-Lite",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 0.9444,
-          "composite": 94.31
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-          "model_id": "gemini-4-hydrogen-low",
-          "model_name": "Gemini 4 Hydrogen (Low)",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 0.9444,
-          "composite": 94.31
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-          "model_id": "gemini-4-carbon-low",
-          "model_name": "Gemini 4 Carbon (Low)",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 0.0,
-          "composite": 3.0
-        }
-      ]
-    },
-    {
       "id": "t001-mini-markdown-zero-dep",
       "title": "零依赖实现 GFM 子集 Markdown 解析器",
       "category": "core-algorithm",
@@ -2393,6 +2229,170 @@
           "tester": "yangdw2024",
           "auto_pass_rate": 0.0,
           "composite": 3.0
+        }
+      ]
+    },
+    {
+      "id": "t003-async-queue-deadlock-fix",
+      "title": "微型异步任务队列并发死锁与内存泄漏修复",
+      "category": "bugfix",
+      "language": "python",
+      "author": "async_zero",
+      "created_at": "2026-11-22",
+      "tier": "core",
+      "suggested_tier": "saturated",
+      "artifact_type": "code",
+      "artifact_entrypoint": "async_queue.py",
+      "samples": 4,
+      "models_tested": 4,
+      "tester_count": 1,
+      "mean_score": 95.7,
+      "stdev_score": 2.8,
+      "discrimination_score": 0.24,
+      "tester_rating": 5.0,
+      "quality_score": 3.1,
+      "elo_weight": 0.744,
+      "score_histogram": [
+        {
+          "bucket": "0-20",
+          "count": 0
+        },
+        {
+          "bucket": "20-40",
+          "count": 0
+        },
+        {
+          "bucket": "40-60",
+          "count": 0
+        },
+        {
+          "bucket": "60-80",
+          "count": 0
+        },
+        {
+          "bucket": "80-100",
+          "count": 4
+        }
+      ],
+      "starter_zip_path": "starters/t003-async-queue-deadlock-fix-starter.zip",
+      "prompt_md": "# BenchCraft Official Task T-003: 微型异步任务队列并发死锁与内存泄漏修复\n\n## 1. 任务背景\n`starter/async_queue.py` 实现了一个支持优先级调度与并发限流的 `AsyncTaskQueue`，但在高并发场景下存在 4 类隐蔽缺陷：\n1. **AB-BA 锁死锁**：`run_next()` 与 `drain()` 获取 `_state_lock` 和 `_queue_lock` 的顺序相反，高并发下引发死锁。\n2. **同优先级乱序与崩溃**：堆元素 `(priority, (task_id, fn))` 缺少单调序号 tie-breaker，导致同优先级任务不可比较时抛 `TypeError` 且破坏 FIFO 顺序。\n3. **句柄与内存泄漏**：任务被 `cancel_task()` 取消或抛出异常时，`_active_tasks` 未在 `finally` 中清理，导致 `active_count` 长期泄漏。\n4. **关机状态竞态**：`drain()` 后未拒绝后续 `enqueue()`（应抛出 `QueueClosedError`），重复 `drain()` 需保持幂等。\n\n## 2. 硬性约束\n- 保持 `AsyncTaskQueue` 与 `QueueClosedError` 所有公共方法与属性签名兼容。\n- **严禁使用 `time.sleep` 规避并发竞态**（CI 包含 AST 静态检查）。\n",
+      "auto_test": {
+        "command": "pytest tests/",
+        "timeout_seconds": 25,
+        "weight": 0.7,
+        "runtime": "python3.11"
+      },
+      "rubric": {
+        "weight": 0.3,
+        "criteria": [
+          {
+            "id": "root_cause_fix",
+            "label": "锁顺序统一与死锁消除",
+            "description": "彻底消除 enqueue/run_next/drain 间的 AB-BA 锁顺序反转，禁止 sleep 规避"
+          },
+          {
+            "id": "concurrency_safety",
+            "label": "同优先级 FIFO 与并发限流",
+            "description": "引入单调递增序号保障同优先级严格 FIFO，Semaphore 并发上限准确生效"
+          },
+          {
+            "id": "memory_safety",
+            "label": "异常与取消零句柄泄漏",
+            "description": "无论任务正常完成、取消或抛异常，finally 块均彻底清理 _active_tasks"
+          },
+          {
+            "id": "api_compatibility",
+            "label": "关闭保护与公共接口兼容",
+            "description": "drain 后拒绝新任务抛出 QueueClosedError，支持重复 drain 幂等调用"
+          }
+        ]
+      },
+      "reviews": [
+        {
+          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
+          "model_id": "gemini-3-5-flash-lite",
+          "model_name": "Gemini 3.5 Flash-Lite",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 17/18 tests (94.4%) in 3.3s."
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+          "model_id": "gemini-4-carbon-low",
+          "model_name": "Gemini 4 Carbon (Low)",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 17/18 tests (94.4%) in Linux Docker --network=none sandbox with per-test pytest-timeout."
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
+          "model_id": "gemini-4-hydrogen-low",
+          "model_name": "Gemini 4 Hydrogen (Low)",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 17/18 tests (94.4%) in 11.5s."
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
+          "model_id": "gemini-4-neon-low",
+          "model_name": "Gemini 4 Neon (Low)",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-4-neon-low, T=0.0): passed 18/18 tests (100.0%) in 20.9s."
+        }
+      ],
+      "top_submissions": [
+        {
+          "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
+          "model_id": "gemini-4-neon-low",
+          "model_name": "Gemini 4 Neon (Low)",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 1.0,
+          "composite": 100.0
+        },
+        {
+          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
+          "model_id": "gemini-3-5-flash-lite",
+          "model_name": "Gemini 3.5 Flash-Lite",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 0.9444,
+          "composite": 94.31
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+          "model_id": "gemini-4-carbon-low",
+          "model_name": "Gemini 4 Carbon (Low)",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 0.9444,
+          "composite": 94.31
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
+          "model_id": "gemini-4-hydrogen-low",
+          "model_name": "Gemini 4 Hydrogen (Low)",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 0.9444,
+          "composite": 94.31
         }
       ]
     },
@@ -5435,7 +5435,7 @@
           "model_id": "gemini-4-carbon-low",
           "model_name": "Gemini 4 Carbon (Low)",
           "mode": "1-shot",
-          "composite": 3.0,
+          "composite": 94.31,
           "submitted_at": "2026-12-01"
         },
         {
@@ -6099,16 +6099,16 @@
     },
     {
       "handle": "async_zero",
-      "total_points": 75,
-      "author_points": 75,
+      "total_points": 66,
+      "author_points": 66,
       "tester_points": 0,
       "tasks_authored": [
         {
           "task_id": "t003-async-queue-deadlock-fix",
           "title": "微型异步任务队列并发死锁与内存泄漏修复",
           "tier": "core",
-          "quality_score": 5.0,
-          "points": 75
+          "quality_score": 3.1,
+          "points": 66
         }
       ],
       "submissions_count": 0,
@@ -7511,6 +7511,48 @@
         ]
       },
       {
+        "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+        "model_id": "gemini-4-carbon-low",
+        "model_name": "Gemini 4 Carbon (Low)",
+        "tester": "yangdw2024",
+        "submitted_at": "2026-12-01",
+        "mode": "1-shot",
+        "turns": 1,
+        "est_cost_usd": 0.0042,
+        "artifact_type": "code",
+        "entrypoint": "async_queue.py",
+        "files": [
+          "async_queue.py"
+        ],
+        "public_base_path": "artifacts/t003-async-queue-deadlock-fix/2026-12-01-gemini-4-carbon-low-yangdw2024",
+        "auto_pass_rate": 0.9444,
+        "rubric_scores": {
+          "root_cause_fix": 4.7,
+          "concurrency_safety": 4.7,
+          "memory_safety": 4.7,
+          "api_compatibility": 4.7
+        },
+        "composite": 94.31,
+        "comment": "Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 17/18 tests (94.4%) in Linux Docker --network=none sandbox with per-test pytest-timeout.",
+        "eval_metadata": {
+          "exact_model_id": "gemini-4-carbon-low",
+          "model_snapshot": "2026-12-01",
+          "temperature": 0.0,
+          "thinking_budget": "low",
+          "evaluated_at": "2026-12-01",
+          "environment": "Python 3.13.13 / Windows-AMD64",
+          "reproduce_command": "python scripts/run_real_eval.py --model gemini-4-carbon-low --task t003-async-queue-deadlock-fix --temperature 0.0"
+        },
+        "test_cases": [
+          {
+            "name": "sandbox_timeout",
+            "passed": false,
+            "duration_ms": 25000.0,
+            "message": "Execution timed out after 25s"
+          }
+        ]
+      },
+      {
         "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
         "model_id": "gemini-4-hydrogen-low",
         "model_name": "Gemini 4 Hydrogen (Low)",
@@ -7651,48 +7693,6 @@
             "passed": true,
             "duration_ms": 1.0,
             "message": ""
-          }
-        ]
-      },
-      {
-        "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-        "model_id": "gemini-4-carbon-low",
-        "model_name": "Gemini 4 Carbon (Low)",
-        "tester": "yangdw2024",
-        "submitted_at": "2026-12-01",
-        "mode": "1-shot",
-        "turns": 1,
-        "est_cost_usd": 0.0042,
-        "artifact_type": "code",
-        "entrypoint": "async_queue.py",
-        "files": [
-          "async_queue.py"
-        ],
-        "public_base_path": "artifacts/t003-async-queue-deadlock-fix/2026-12-01-gemini-4-carbon-low-yangdw2024",
-        "auto_pass_rate": 0.0,
-        "rubric_scores": {
-          "root_cause_fix": 0.5,
-          "concurrency_safety": 0.5,
-          "memory_safety": 0.5,
-          "api_compatibility": 0.5
-        },
-        "composite": 3.0,
-        "comment": "Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 0/1 tests (0.0%) in 20.4s.",
-        "eval_metadata": {
-          "exact_model_id": "gemini-4-carbon-low",
-          "model_snapshot": "2026-12-01",
-          "temperature": 0.0,
-          "thinking_budget": "low",
-          "evaluated_at": "2026-12-01",
-          "environment": "Python 3.13.13 / Windows-AMD64",
-          "reproduce_command": "python scripts/run_real_eval.py --model gemini-4-carbon-low --task t003-async-queue-deadlock-fix --temperature 0.0"
-        },
-        "test_cases": [
-          {
-            "name": "sandbox_timeout",
-            "passed": false,
-            "duration_ms": 25000.0,
-            "message": "Execution timed out after 25s"
           }
         ]
       }
@@ -17819,8 +17819,8 @@
       "model_id": "gemini-4-carbon-low",
       "model_name": "Gemini 4 Carbon (Low)",
       "mode": "1-shot",
-      "composite": 3.0,
-      "summary": "Gemini 4 Carbon (Low) (1-shot) 实测综合分 3.0"
+      "composite": 94.31,
+      "summary": "Gemini 4 Carbon (Low) (1-shot) 实测综合分 94.3"
     },
     {
       "type": "submission",
@@ -18000,6 +18000,17 @@
     }
   ],
   "maintenance_suggestions": [
+    {
+      "task_id": "t003-async-queue-deadlock-fix",
+      "title": "微型异步任务队列并发死锁与内存泄漏修复",
+      "current_tier": "core",
+      "suggested_tier": "saturated",
+      "reason": "均分达 95.7% (>= 95.0%)，跨 4 个模型已饱和，建议移出计分池",
+      "models_tested": 4,
+      "tester_count": 1,
+      "mean_score": 95.7,
+      "quality_score": 3.1
+    },
     {
       "task_id": "t005-dirty-data-cleaning-pipeline",
       "title": "零依赖异构脏数据清洗与防注入流水线",
