@@ -1,0 +1,31 @@
+id: t016-http2-hpack-framing-bugfix
+title: "HTTP/2 二进制分帧状态机与 HPACK 编解码协议缺陷修复"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "bugfix"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "h2_codec.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: hpack_integer_and_table
+      label: "HPACK 多字节整数编解码与索引表"
+      description: "正确实现 RFC 7541 §5.1 多字节前缀整数编解码（含 m += 7 位移递增）以及静态/动态表索引查找"
+    - id: eviction_rfc7541
+      label: "动态表 32 字节开销与 FIFO 淘汰 (RFC 7541 §4)"
+      description: "条目大小计入 +32 字节固定开销，淘汰遵循最旧条目优先（FIFO），动态表扩容超限时抛出 COMPRESSION_ERROR"
+    - id: frame_state_machine
+      label: "HEADERS/CONTINUATION 分帧状态机 (RFC 7540 §6.2/6.10)"
+      description: "严格禁止在未收到 END_HEADERS 期间穿插非 CONTINUATION 帧或不同 stream_id 的 CONTINUATION 帧"
+    - id: flow_control_and_errors
+      label: "流量控制窗口校验与协议错误码"
+      description: "WINDOW_UPDATE 增量为 0 抛 PROTOCOL_ERROR、窗口超过 2^31-1 抛 FLOW_CONTROL_ERROR，帧超限抛 FRAME_SIZE_ERROR"

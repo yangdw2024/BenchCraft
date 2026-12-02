@@ -1,0 +1,31 @@
+id: t013-bplus-tree-mvcc-wal
+title: "零依赖 MVCC B+Tree 存储引擎与 WAL 崩溃恢复"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "core-algorithm"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "mvcc_btree.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: btree_invariants
+      label: "B+Tree 分裂、借用/合并与叶链表不变量"
+      description: "支持任意 order >= 3 的分裂与删除下溢借用/合并平衡，叶节点单向链表有序且树高完全平衡"
+    - id: mvcc_isolation
+      label: "快照隔离 (MVCC) 与先提交者胜冲突检测"
+      description: "保证可重复读、读己之写、范围扫描防幻读，写写冲突严格按 First-Committer-Wins 回滚"
+    - id: wal_recovery
+      label: "二进制 CRC32 WAL 持久化与尾部截断容错恢复"
+      description: "每次提交写入长度前缀 + CRC32 帧，重启重放时在截断或位翻转损坏帧处安全停止"
+    - id: code_clarity
+      label: "零依赖代码结构与性能"
+      description: "仅使用 Python 3.11+ 标准库，结构清晰且数百键高频读写与删除重平衡高效稳定"

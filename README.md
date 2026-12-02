@@ -8,9 +8,9 @@
 
 ## 核心特性
 
-1. **12 道跨领域硬核题库（含完整自动化单测与参考答案 100% 校验）**
-   - 覆盖零依赖解析器（Markdown / SQL / Cron+夏令时）、分布式协同文本 CRDT (RGA)、异步并发死锁修复、Python→Rust 系统 CLI 移植（LogSlice / Unified Diff）、异构脏数据清洗与公式注入防御、令牌桶限流器，以及单文件 HTML5 Canvas 2D 物理引擎与响应式公式电子表格。
-   - 每道题均附带独立 `tests/`（15–20 项真实自动化测试）与经 CI 断网沙箱验证 100% 通过的 `reference_solution/`。
+1. **20 道跨领域硬核题库（18 道认证题 + 1 沙盒 + 1 饱和归档，全部参考答案 100% 校验）**
+   - 覆盖五大工程赛道：核心算法（Markdown+ReDoS、Cron+夏令时、RGA CRDT、B+Tree+MVCC+CRC32 WAL、Hindley-Milner 类型推导）、工程修 Bug（异步队列死锁、Raft 共识 6 处协议缺陷、HTTP/2+HPACK 帧编解码、PikeVM Thompson NFA 正则引擎）、跨语言 Rust 移植（LogSlice / Unified Diff / mini-`jq` CLI）、全栈工程（异构脏数据清洗、内存 SQL 引擎、多维资源 DAG 调度与断点续跑）、以及前端单文件交互（2D 物理引擎、公式电子表格、2D 矢量 CAD 多边形布尔内核）。
+   - 每道题均附带独立 `tests/`（15–22 项真实自动化测试 + `pytest-timeout` 单用例超时隔离）与经 CI 断网沙箱验证 100% 通过的 `reference_solution/`。
 2. **强制可复现评测元数据（`eval_metadata`）与隐私防泄漏校验**
    - 每份 `submission.yaml` 强制记录 `exact_model_id`、`model_snapshot`、`temperature`、`thinking_budget`、`evaluated_at`、`environment` 与脱敏 `reproduce_command`。
    - `scripts/schema.py` 在本地与 CI 双端自动拦截 API Key、Token、内网地址及本机绝对路径，确保仓库零敏感信息泄漏。
@@ -56,7 +56,7 @@ BenchCraft/
 │   ├── ISSUE_TEMPLATE/        # 免 Git 网页交卷 / 出题 / 评题表单
 │   └── workflows/             # ci / pr-verify / issue-to-pr / weekly-maintenance / build-deploy
 ├── models/registry.yaml       # 真实评测模型注册表 (is_demo_dataset: false)
-├── tasks/<task_id>/           # 12 道考题（task.yaml, prompt.md, starter/, tests/, reference_solution/）
+├── tasks/<task_id>/           # 20 道考题（task.yaml, prompt.md, starter/, tests/, reference_solution/）
 ├── submissions/<task_id>/     # 真实模型交卷记录（submission.yaml + eval_metadata + artifact/）
 ├── scripts/                   # 零重型依赖 Python 引擎、沙箱校验、实测执行器与 E2E 巡检
 ├── tests/                     # 平台引擎、Schema、安全与工作流 pytest 测试

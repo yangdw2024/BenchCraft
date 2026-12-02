@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VectorCAD — 2D Polygon Geometry Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --danger: #f43f5e;
+      --grid-minor: rgba(148, 163, 184, 0.08);
+      --grid-major: rgba(148, 163, 184, 0.22);
+      --axis: rgba(56, 189, 248, 0.45);
+    }
+    body.light {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --danger: #e11d48;
+      --grid-minor: rgba(15, 23, 42, 0.06);
+      --grid-major: rgba(15, 23, 42, 0.16);
+      --axis: rgba(2, 132, 199, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      margin-right: 8px;
+    }
+    .sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+    button {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    button.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+    main { flex: 1; display: flex; min-height: 0; }
+    .viewport { flex: 1; position: relative; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+    .hud {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .hud strong { color: var(--text); }
+    aside {
+      width: 270px;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+    .shape-list { display: flex; flex-direction: column; gap: 6px; }
+    .shape-item {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .shape-item.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .shape-row { display: flex; justify-content: space-between; align-items: center; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+    .meta { font-size: 11px; color: var(--muted); }
+    .status { font-size: 11px; color: var(--accent-2); min-height: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">VectorCAD 2D</span>
+    <button id="btnAddRect">+ Rect</button>
+    <button id="btnAddPoly">+ Hexagon</button>
+    <span class="sep"></span>
+    <button id="btnUnion" title="Select 2 shapes">Union</button>
+    <button id="btnIntersect" title="Select 2 shapes">Intersect</button>
+    <button id="btnDiff" title="Select 2 shapes (A \ B)">Diff</button>
+    <button id="btnHull">Convex Hull</button>
+    <span class="sep"></span>
+    <button id="btnRotate">Rotate 15°</button>
+    <button id="btnScale">Scale 1.2×</button>
+    <button id="btnSnap" class="active">Snap: ON</button>
+    <span class="sep"></span>
+    <button id="btnUndo">Undo</button>
+    <button id="btnRedo">Redo</button>
+    <button id="btnExportSvg">Export SVG</button>
+    <button id="btnTheme">Theme</button>
+  </header>
+  <main>
+    <div class="viewport">
+      <canvas id="cadCanvas"></canvas>
+      <div class="hud">Cursor: <strong id="coordReadout">0.0, 0.0</strong> | Shift+Click to multi-select</div>
+    </div>
+    <aside>
+      <h2>Shapes Inspector</h2>
+      <div id="statusMsg" class="status">Ready</div>
+      <div id="shapeList" class="shape-list"></div>
+    </aside>
+  </main>
+
+  <script>
+  (() => {
+    const EPS = 1e-9;
+
+    function clonePts(pts) {
+      return (pts || []).map((p) => ({ x: Number(p.x), y: Number(p.y) }));
+    }
+
+    function cross(o, a, b) {
+      return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    }
+
+    function distSq(a, b) {
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      return dx * dx + dy * dy;
+    }
+
+    function polygonArea(pts) {
+      if (!pts || pts.length < 3) return 0;
+      let sum = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % pts.length];
+        sum += a.x * b.y - b.x * a.y;
+      }
+      return 0.5 * sum;
+    }
+
+    function normalizeCCW(pts) {
+      const copy = clonePts(pts);
+      if (copy.length >= 3 && polygonArea(copy) < 0) {
+        copy.reverse();
+      }
+      return copy;
+    }
+
+    function centroid(pts) {
+      if (!pts || pts.length === 0) return { x: 0, y: 0 };
+      const area = polygonArea(pts);
+      if (Math.abs(area) < 1e-12) {
+        let sx = 0, sy = 0;
+        for (const p of pts) { sx += p.x; sy += p.y; }
+        return { x: sx / pts.length, y: sy / pts.length };
+      }
+      let cx = 0, cy = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % pts.length];
+        const f = a.x * b.y - b.x * a.y;
+        cx += (a.x + b.x) * f;
+        cy += (a.y + b.y) * f;
+      }
+      return { x: cx / (6 * area), y: cy / (6 * area) };
+    }
+
+    function pointOnSegment(pt, a, b, eps = 1e-7) {
+      const abx = b.x - a.x;
+      const aby = b.y - a.y;
+      const len = Math.hypot(abx, aby);
+      if (len < EPS) return Math.hypot(pt.x - a.x, pt.y - a.y) <= eps;
+      const perp = Math.abs(abx * (pt.y - a.y) - aby * (pt.x - a.x)) / len;
+      if (perp > eps) return false;
+      const dot = (pt.x - a.x) * abx + (pt.y - a.y) * aby;
+      return dot >= -eps * len && dot <= len * len + eps * len;
+    }
+
+    function pointOnBoundary(pt, pts, eps = 1e-7) {
+      if (!pts || pts.length < 2) return false;
+      for (let i = 0; i < pts.length; i++) {
+        if (pointOnSegment(pt, pts[i], pts[(i + 1) % pts.length], eps)) return true;
+      }
+      return false;
+    }
+
+    function pointInPolygon(pt, pts) {
+      if (!pts || pts.length < 3) return false;
+      if (pointOnBoundary(pt, pts, 1e-7)) return true;
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i].x, yi = pts[i].y;
+        const xj = pts[j].x, yj = pts[j].y;
+        const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+          (pt.x < ((xj - xi) * (pt.y - yi)) / (yj - yi) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function convexHull(pts) {
+      if (!pts || pts.length === 0) return [];
+      const sorted = clonePts(pts).sort((a, b) => (a.x !== b.x ? a.x - b.x : a.y - b.y));
+      const unique = [];
+      for (const p of sorted) {
+        if (unique.length === 0 || distSq(unique[unique.length - 1], p) > 1e-14) {
+          unique.push(p);
+        }
+      }
+      if (unique.length <= 2) return unique;
+      const lower = [];
+      for (const p of unique) {
+        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 1e-12) {
+          lower.pop();
+        }
+        lower.push(p);
+      }
+      const upper = [];
+      for (let i = unique.length - 1; i >= 0; i--) {
+        const p = unique[i];
+        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 1e-12) {
+          upper.pop();
+        }
+        upper.push(p);
+      }
+      lower.pop();
+      upper.pop();
+      return lower.concat(upper);
+    }
+
+    function cleanPolygon(pts) {
+      if (!pts || pts.length < 3) return [];
+      const dedup = [];
+      for (const p of pts) {
+        if (dedup.length === 0 || distSq(dedup[dedup.length - 1], p) > 1e-12) {
+          dedup.push({ x: p.x, y: p.y });
+        }
+      }
+      if (dedup.length > 1 && distSq(dedup[0], dedup[dedup.length - 1]) <= 1e-12) {
+        dedup.pop();
+      }
+      if (dedup.length < 3) return [];
+      const out = [];
+      for (let i = 0; i < dedup.length; i++) {
+        const prev = dedup[(i + dedup.length - 1) % dedup.length];
+        const curr = dedup[i];
+        const next = dedup[(i + 1) % dedup.length];
+        const d1 = Math.hypot(curr.x - prev.x, curr.y - prev.y);
+        const d2 = Math.hypot(next.x - curr.x, next.y - curr.y);
+        if (d1 < 1e-7 || d2 < 1e-7) continue;
+        const c = Math.abs(cross(prev, curr, next)) / (d1 * d2);
+        if (c > 1e-7) out.push(curr);
+      }
+      return out.length >= 3 && Math.abs(polygonArea(out)) > 1e-9 ? out : [];
+    }
+
+    function lineIntersect(p1, p2, p3, p4) {
+      const x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
+      const x3 = p3.x, y3 = p3.y, x4 = p4.x, y4 = p4.y;
+      const denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+      if (Math.abs(denom) < 1e-12) return null;
+      const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denom;
+      return { x: x1 + t * (x2 - x1), y: y1 + t * (y2 - y1) };
+    }
+
+    function clipHalfPlane(poly, a, b) {
+      if (!poly || poly.length === 0) return [];
+      const out = [];
+      const inside = (p) => cross(a, b, p) >= -1e-9;
+      for (let i = 0; i < poly.length; i++) {
+        const curr = poly[i];
+        const prev = poly[(i + poly.length - 1) % poly.length];
+        const currIn = inside(curr);
+        const prevIn = inside(prev);
+        if (currIn) {
+          if (!prevIn) {
+            const inter = lineIntersect(prev, curr, a, b);
+            if (inter) out.push(inter);
+          }
+          out.push(curr);
+        } else if (prevIn) {
+          const inter = lineIntersect(prev, curr, a, b);
+          if (inter) out.push(inter);
+        }
+      }
+      return out;
+    }
+
+    function clipConvex(subjectPts, clipPts) {
+      if (!subjectPts || subjectPts.length < 3 || !clipPts || clipPts.length < 3) return [];
+      const clip = normalizeCCW(clipPts);
+      let output = clonePts(subjectPts);
+      for (let i = 0; i < clip.length; i++) {
+        const a = clip[i];
+        const b = clip[(i + 1) % clip.length];
+        output = clipHalfPlane(output, a, b);
+        if (output.length === 0) return [];
+      }
+      const cleaned = cleanPolygon(output);
+      return cleaned.length >= 3 ? normalizeCCW(cleaned) : [];
+    }
+
+    function transform(pts, opts = {}) {
+      const tx = Number(opts.tx || 0);
+      const ty = Number(opts.ty || 0);
+      const angleDeg = Number(opts.angleDeg || 0);
+      const sx = opts.sx === undefined ? 1 : Number(opts.sx);
+      const sy = opts.sy === undefined ? 1 : Number(opts.sy);
+      const px = Number(opts.px || 0);
+      const py = Number(opts.py || 0);
+      const rad = (angleDeg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      return (pts || []).map((p) => {
+        const lx = (p.x - px) * sx;
+        const ly = (p.y - py) * sy;
+        const rx = lx * cos - ly * sin;
+        const ry = lx * sin + ly * cos;
+        return { x: rx + px + tx, y: ry + py + ty };
+      });
+    }
+
+    // ---------- Exact 2D Planar Boolean Engine ----------
+
+    function segParam(p, a, b) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq < 1e-14) return 0;
+      return ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq;
+    }
+
+    function splitPolygonEdges(poly, other) {
+      const segs = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        const ts = [0, 1];
+        for (let j = 0; j < other.length; j++) {
+          const c = other[j];
+          const d = other[(j + 1) % other.length];
+          const denom = (a.x - b.x) * (c.y - d.y) - (a.y - b.y) * (c.x - d.x);
+          if (Math.abs(denom) > 1e-11) {
+            const t = ((a.x - c.x) * (c.y - d.y) - (a.y - c.y) * (c.x - d.x)) / denom;
+            const u = -((a.x - b.x) * (a.y - c.y) - (a.y - b.y) * (a.x - c.x)) / denom;
+            if (t >= -1e-7 && t <= 1 + 1e-7 && u >= -1e-7 && u <= 1 + 1e-7) {
+              ts.push(Math.max(0, Math.min(1, t)));
+            }
+          } else {
+            if (pointOnSegment(c, a, b, 1e-6)) ts.push(Math.max(0, Math.min(1, segParam(c, a, b))));
+            if (pointOnSegment(d, a, b, 1e-6)) ts.push(Math.max(0, Math.min(1, segParam(d, a, b))));
+          }
+        }
+        ts.sort((x, y) => x - y);
+        const uniq = [ts[0]];
+        for (let k = 1; k < ts.length; k++) {
+          if (ts[k] - uniq[uniq.length - 1] > 1e-7) uniq.push(ts[k]);
+        }
+        for (let k = 0; k < uniq.length - 1; k++) {
+          const t0 = uniq[k], t1 = uniq[k + 1];
+          const u = { x: a.x + t0 * (b.x - a.x), y: a.y + t0 * (b.y - a.y) };
+          const v = { x: a.x + t1 * (b.x - a.x), y: a.y + t1 * (b.y - a.y) };
+          if (distSq(u, v) > 1e-12) segs.push({ u, v });
+        }
+      }
+      return segs;
+    }
+
+    function boundaryEdgeDir(mid, poly) {
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        if (pointOnSegment(mid, a, b, 1e-6)) {
+          return { x: b.x - a.x, y: b.y - a.y };
+        }
+      }
+      return null;
+    }
+
+    function stitchSegments(segs) {
+      const used = new Array(segs.length).fill(false);
+      const loops = [];
+      for (let i = 0; i < segs.length; i++) {
+        if (used[i]) continue;
+        used[i] = true;
+        const pts = [segs[i].u, segs[i].v];
+        let cur = segs[i].v;
+        let guard = 0;
+        while (distSq(cur, pts[0]) > 1e-9 && guard++ < segs.length + 2) {
+          let bestIdx = -1;
+          let bestDist = 1e-4;
+          for (let j = 0; j < segs.length; j++) {
+            if (used[j]) continue;
+            const d = Math.hypot(segs[j].u.x - cur.x, segs[j].u.y - cur.y);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = j;
+            }
+          }
+          if (bestIdx === -1) break;
+          used[bestIdx] = true;
+          cur = segs[bestIdx].v;
+          pts.push(cur);
+        }
+        if (pts.length >= 4 && distSq(pts[pts.length - 1], pts[0]) <= 1e-7) {
+          pts.pop();
+          const cleaned = cleanPolygon(pts);
+          if (cleaned.length >= 3) loops.push(normalizeCCW(cleaned));
+        }
+      }
+      return loops;
+    }
+
+    function diffConvexDecompose(A, B) {
+      let rem = clonePts(A);
+      const pieces = [];
+      for (let i = 0; i < B.length; i++) {
+        const p1 = B[i];
+        const p2 = B[(i + 1) % B.length];
+        const outside = cleanPolygon(clipHalfPlane(rem, p2, p1));
+        if (outside.length >= 3) pieces.push(normalizeCCW(outside));
+        rem = clipHalfPlane(rem, p1, p2);
+        if (rem.length < 3) break;
+      }
+      return pieces;
+    }
+
+    function computeBooleanPolygons(ptsA, ptsB, op) {
+      const A = normalizeCCW(ptsA);
+      const B = normalizeCCW(ptsB);
+      const areaA = polygonArea(A);
+      const areaB = polygonArea(B);
+      const inter = clipConvex(A, B);
+      const areaI = polygonArea(inter);
+
+      if (op === "intersect") {
+        return areaI > 1e-7 ? [inter] : [];
+      }
+      if (areaI <= 1e-7) {
+        return op === "union" ? [A, B] : [A];
+      }
+      if (Math.abs(areaI - areaA) <= 1e-6) {
+        return op === "union" ? [B] : [];
+      }
+      if (Math.abs(areaI - areaB) <= 1e-6) {
+        return op === "union" ? [A] : diffConvexDecompose(A, B);
+      }
+
+      const segsA = splitPolygonEdges(A, B);
+      const segsB = splitPolygonEdges(B, A);
+      const kept = [];
+
+      for (const s of segsA) {
+        const mid = { x: 0.5 * (s.u.x + s.v.x), y: 0.5 * (s.u.y + s.v.y) };
+        const dirB = boundaryEdgeDir(mid, B);
+        if (dirB) {
+          const dot = (s.v.x - s.u.x) * dirB.x + (s.v.y - s.u.y) * dirB.y;
+          if (op === "union" && dot > 0) kept.push(s);
+          if (op === "diff" && dot < 0) kept.push(s);
+        } else if (!pointInPolygon(mid, B)) {
+          kept.push(s);
+        }
+      }
+
+      for (const s of segsB) {
+        const mid = { x: 0.5 * (s.u.x + s.v.x), y: 0.5 * (s.u.y + s.v.y) };
+        const dirA = boundaryEdgeDir(mid, A);
+        if (dirA) continue;
+        const inA = pointInPolygon(mid, A);
+        if (op === "union" && !inA) {
+          kept.push(s);
+        } else if (op === "diff" && inA) {
+          kept.push({ u: s.v, v: s.u });
+        }
+      }
+
+      return stitchSegments(kept);
+    }
+
+    // ---------- Scene State & Undo/Redo ----------
+
+    const PALETTE = [
+      { fill: "rgba(56, 189, 248, 0.28)", stroke: "#38bdf8" },
+      { fill: "rgba(16, 185, 129, 0.28)", stroke: "#10b981" },
+      { fill: "rgba(245, 158, 11, 0.28)", stroke: "#f59e0b" },
+      { fill: "rgba(168, 85, 247, 0.28)", stroke: "#a855f7" },
+      { fill: "rgba(244, 63, 94, 0.28)", stroke: "#f43f5e" },
+    ];
+
+    let shapes = [];
+    let undoStack = [];
+    let redoStack = [];
+    let selectedIds = [];
+    let snapEnabled = true;
+    let idCounter = 1;
+
+    function cloneShape(s) {
+      return {
+        id: s.id,
+        pts: clonePts(s.pts),
+        polygons: (s.polygons || [s.pts]).map(clonePts),
+        style: { ...(s.style || {}) },
+      };
+    }
+
+    function snapshot() {
+      return JSON.stringify(shapes);
+    }
+
+    function pushUndo() {
+      undoStack.push(snapshot());
+      redoStack = [];
+    }
+
+    function addShape(id, pts, style) {
+      pushUndo();
+      const norm = normalizeCCW(pts);
+      const col = PALETTE[shapes.length % PALETTE.length];
+      const st = { fill: col.fill, stroke: col.stroke, ...(style || {}) };
+      const shape = { id: String(id), pts: norm, polygons: [norm], style: st };
+      const idx = shapes.findIndex((s) => s.id === shape.id);
+      if (idx >= 0) shapes[idx] = shape;
+      else shapes.push(shape);
+      renderAll();
+      return cloneShape(shape);
+    }
+
+    function getShape(id) {
+      const found = shapes.find((s) => s.id === id);
+      return found ? cloneShape(found) : null;
+    }
+
+    function listShapes() {
+      return shapes.map(cloneShape);
+    }
+
+    function applyBoolean(idA, idB, op, outId) {
+      const a = shapes.find((s) => s.id === idA);
+      const b = shapes.find((s) => s.id === idB);
+      if (!a || !b) throw new Error(`Missing shape for boolean: ${idA}, ${idB}`);
+      if (op !== "intersect" && op !== "union" && op !== "diff") {
+        throw new Error(`Unsupported boolean op: ${op}`);
+      }
+      pushUndo();
+      const polygons = computeBooleanPolygons(a.pts, b.pts, op);
+      const area = polygons.reduce((acc, poly) => acc + Math.abs(polygonArea(poly)), 0);
+      let stored = null;
+      if (polygons.length > 0) {
+        const st = {
+          fill: op === "intersect" ? "rgba(245, 158, 11, 0.35)" : op === "union" ? "rgba(16, 185, 129, 0.32)" : "rgba(244, 63, 94, 0.32)",
+          stroke: op === "intersect" ? "#f59e0b" : op === "union" ? "#10b981" : "#f43f5e",
+        };
+        const shape = { id: String(outId), pts: polygons[0], polygons, style: st };
+        const idx = shapes.findIndex((s) => s.id === shape.id);
+        if (idx >= 0) shapes[idx] = shape;
+        else shapes.push(shape);
+        stored = cloneShape(shape);
+      } else {
+        shapes = shapes.filter((s) => s.id !== outId);
+      }
+      renderAll();
+      return { id: String(outId), op, area, polygons: polygons.map(clonePts), shape: stored };
+    }
+
+    function undo() {
+      if (undoStack.length === 0) return false;
+      redoStack.push(snapshot());
+      shapes = JSON.parse(undoStack.pop());
+      selectedIds = selectedIds.filter((id) => shapes.some((s) => s.id === id));
+      renderAll();
+      return true;
+    }
+
+    function redo() {
+      if (redoStack.length === 0) return false;
+      undoStack.push(snapshot());
+      shapes = JSON.parse(redoStack.pop());
+      renderAll();
+      return true;
+    }
+
+    function exportSVG() {
+      let minX = -100, minY = -100, maxX = 100, maxY = 100;
+      const allPts = [];
+      for (const s of shapes) {
+        for (const poly of (s.polygons || [s.pts])) {
+          for (const p of poly) allPts.push(p);
+        }
+      }
+      if (allPts.length > 0) {
+        minX = Math.min(...allPts.map((p) => p.x)) - 10;
+        minY = Math.min(...allPts.map((p) => p.y)) - 10;
+        maxX = Math.max(...allPts.map((p) => p.x)) + 10;
+        maxY = Math.max(...allPts.map((p) => p.y)) + 10;
+      }
+      const w = Math.max(20, +(maxX - minX).toFixed(2));
+      const h = Math.max(20, +(maxY - minY).toFixed(2));
+      const elems = [];
+      for (const s of shapes) {
+        const fill = (s.style && s.style.fill) || "rgba(56,189,248,0.28)";
+        const stroke = (s.style && s.style.stroke) || "#38bdf8";
+        for (const poly of (s.polygons || [s.pts])) {
+          const ptsAttr = poly.map((p) => `${+p.x.toFixed(4)},${+p.y.toFixed(4)}`).join(" ");
+          elems.push(`  <polygon id="${s.id}" points="${ptsAttr}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />`);
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${+minX.toFixed(2)} ${+minY.toFixed(2)} ${w} ${h}">\n${elems.join("\n")}\n</svg>`;
+    }
+
+    function serialize() {
+      return JSON.stringify({ version: 1, shapes: shapes.map(cloneShape) });
+    }
+
+    function deserialize(jsonStr) {
+      const parsed = typeof jsonStr === "string" ? JSON.parse(jsonStr) : jsonStr;
+      const incoming = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.shapes) ? parsed.shapes : []);
+      shapes = incoming.map((s) => ({
+        id: String(s.id),
+        pts: normalizeCCW(s.pts || []),
+        polygons: (s.polygons && s.polygons.length ? s.polygons : [s.pts || []]).map(normalizeCCW),
+        style: { ...(s.style || {}) },
+      }));
+      undoStack = [];
+      redoStack = [];
+      selectedIds = [];
+      renderAll();
+      return listShapes();
+    }
+
+    // ---------- Interactive Canvas Renderer & UI Wiring ----------
+
+    const canvas = document.getElementById("cadCanvas");
+    const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+    const coordEl = document.getElementById("coordReadout");
+    const listEl = document.getElementById("shapeList");
+    const statusEl = document.getElementById("statusMsg");
+
+    function setStatus(msg) {
+      if (statusEl) statusEl.textContent = msg;
+    }
+
+    function worldToScreen(pt) {
+      const w = (canvas && canvas.width) || 800;
+      const h = (canvas && canvas.height) || 600;
+      return { x: w / 2 + pt.x * 2, y: h / 2 - pt.y * 2 };
+    }
+
+    function screenToWorld(sx, sy) {
+      const w = (canvas && canvas.width) || 800;
+      const h = (canvas && canvas.height) || 600;
+      let wx = (sx - w / 2) / 2;
+      let wy = (h / 2 - sy) / 2;
+      if (snapEnabled) {
+        wx = Math.round(wx / 10) * 10;
+        wy = Math.round(wy / 10) * 10;
+      }
+      return { x: wx, y: wy };
+    }
+
+    function renderCanvas() {
+      if (!ctx || !canvas) return;
+      const w = canvas.clientWidth || 800;
+      const h = canvas.clientHeight || 600;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      const step = 20;
+      ctx.lineWidth = 1;
+      for (let x = (w / 2) % step; x < w; x += step) {
+        ctx.strokeStyle = Math.abs(x - w / 2) < 1 ? "rgba(56,189,248,0.45)" : "rgba(148,163,184,0.12)";
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = (h / 2) % step; y < h; y += step) {
+        ctx.strokeStyle = Math.abs(y - h / 2) < 1 ? "rgba(56,189,248,0.45)" : "rgba(148,163,184,0.12)";
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Shapes
+      for (const s of shapes) {
+        const isSel = selectedIds.includes(s.id);
+        for (const poly of (s.polygons || [s.pts])) {
+          if (poly.length < 3) continue;
+          ctx.beginPath();
+          const p0 = worldToScreen(poly[0]);
+          ctx.moveTo(p0.x, p0.y);
+          for (let i = 1; i < poly.length; i++) {
+            const p = worldToScreen(poly[i]);
+            ctx.lineTo(p.x, p.y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = (s.style && s.style.fill) || "rgba(56,189,248,0.28)";
+          ctx.fill();
+          ctx.strokeStyle = isSel ? "#ffffff" : ((s.style && s.style.stroke) || "#38bdf8");
+          ctx.lineWidth = isSel ? 2.5 : 1.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    function renderInspector() {
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      for (const s of shapes) {
+        const item = document.createElement("div");
+        item.className = "shape-item" + (selectedIds.includes(s.id) ? " selected" : "");
+        const area = (s.polygons || [s.pts]).reduce((a, p) => a + Math.abs(polygonArea(p)), 0);
+        const c = centroid(s.pts);
+        item.innerHTML = `<div class="shape-row"><span><span class="swatch" style="background:${(s.style && s.style.stroke) || "#38bdf8"}"></span><strong>${s.id}</strong></span><span>${s.pts.length}v</span></div><div class="meta">Area: ${area.toFixed(1)} | C: (${c.x.toFixed(1)}, ${c.y.toFixed(1)})</div>`;
+        item.addEventListener("click", (ev) => {
+          if (ev && ev.shiftKey) {
+            if (selectedIds.includes(s.id)) selectedIds = selectedIds.filter((x) => x !== s.id);
+            else selectedIds = [...selectedIds.slice(-1), s.id];
+          } else {
+            selectedIds = [s.id];
+          }
+          renderAll();
+        });
+        listEl.appendChild(item);
+      }
+    }
+
+    function renderAll() {
+      renderCanvas();
+      renderInspector();
+    }
+
+    function bindBtn(id, fn) {
+      const el = document.getElementById(id);
+      if (el && el.addEventListener) el.addEventListener("click", fn);
+    }
+
+    bindBtn("btnAddRect", () => {
+      const off = ((idCounter - 1) % 5) * 15 - 30;
+      const sid = `rect_${idCounter++}`;
+      addShape(sid, [{ x: off, y: off }, { x: off + 60, y: off }, { x: off + 60, y: off + 40 }, { x: off, y: off + 40 }]);
+      selectedIds = [sid];
+      setStatus(`Added ${sid}`);
+      renderAll();
+    });
+
+    bindBtn("btnAddPoly", () => {
+      const sid = `hex_${idCounter++}`;
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        pts.push({ x: Math.cos(a) * 35, y: Math.sin(a) * 35 });
+      }
+      addShape(sid, pts);
+      selectedIds = [sid];
+      setStatus(`Added ${sid}`);
+      renderAll();
+    });
+
+    for (const [btnId, op] of [["btnUnion", "union"], ["btnIntersect", "intersect"], ["btnDiff", "diff"]]) {
+      bindBtn(btnId, () => {
+        const pair = selectedIds.length >= 2 ? selectedIds.slice(0, 2) : shapes.slice(-2).map((s) => s.id);
+        if (pair.length < 2) { setStatus("Need at least 2 shapes"); return; }
+        const outId = `${op}_${idCounter++}`;
+        const res = applyBoolean(pair[0], pair[1], op, outId);
+        selectedIds = res.shape ? [outId] : [];
+        setStatus(`${op}(${pair[0]}, ${pair[1]}) -> area ${res.area.toFixed(2)}`);
+      });
+    }
+
+    bindBtn("btnHull", () => {
+      const src = selectedIds.length ? shapes.filter((s) => selectedIds.includes(s.id)) : shapes;
+      const pts = src.flatMap((s) => s.pts);
+      if (pts.length < 3) { setStatus("Need >= 3 points for hull"); return; }
+      const sid = `hull_${idCounter++}`;
+      addShape(sid, convexHull(pts), { fill: "rgba(168, 85, 247, 0.22)", stroke: "#a855f7" });
+      setStatus(`Computed convex hull ${sid}`);
+    });
+
+    bindBtn("btnRotate", () => {
+      if (!selectedIds.length) { setStatus("Select a shape to rotate"); return; }
+      const s = getShape(selectedIds[0]);
+      if (!s) return;
+      const c = centroid(s.pts);
+      addShape(s.id, transform(s.pts, { angleDeg: 15, px: c.x, py: c.y }), s.style);
+      setStatus(`Rotated ${s.id} +15°`);
+    });
+
+    bindBtn("btnScale", () => {
+      if (!selectedIds.length) { setStatus("Select a shape to scale"); return; }
+      const s = getShape(selectedIds[0]);
+      if (!s) return;
+      const c = centroid(s.pts);
+      addShape(s.id, transform(s.pts, { sx: 1.2, sy: 1.2, px: c.x, py: c.y }), s.style);
+      setStatus(`Scaled ${s.id} 1.2×`);
+    });
+
+    bindBtn("btnSnap", () => {
+      snapEnabled = !snapEnabled;
+      const el = document.getElementById("btnSnap");
+      if (el) {
+        el.textContent = `Snap: ${snapEnabled ? "ON" : "OFF"}`;
+        el.classList.toggle("active", snapEnabled);
+      }
+    });
+
+    bindBtn("btnUndo", () => { setStatus(undo() ? "Undone" : "Nothing to undo"); });
+    bindBtn("btnRedo", () => { setStatus(redo() ? "Redone" : "Nothing to redo"); });
+
+    bindBtn("btnExportSvg", () => {
+      const svg = exportSVG();
+      try {
+        const blob = new Blob([svg], { type: "image/svg+xml" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.setAttribute("href", url);
+        a.setAttribute("download", "vectorcad_export.svg");
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (_err) {}
+      setStatus(`Exported SVG (${svg.length} bytes)`);
+    });
+
+    bindBtn("btnTheme", () => {
+      if (document.body && document.body.classList) document.body.classList.toggle("light");
+      renderCanvas();
+    });
+
+    if (canvas && canvas.addEventListener) {
+      canvas.addEventListener("mousemove", (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const w = screenToWorld(ev.clientX - rect.left, ev.clientY - rect.top);
+        if (coordEl) coordEl.textContent = `${w.x.toFixed(1)}, ${w.y.toFixed(1)}`;
+      });
+      canvas.addEventListener("click", (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = screenToWorld(ev.clientX - rect.left, ev.clientY - rect.top);
+        for (let i = shapes.length - 1; i >= 0; i--) {
+          if (pointInPolygon(pt, shapes[i].pts)) {
+            if (ev.shiftKey) selectedIds = [...selectedIds.slice(-1), shapes[i].id];
+            else selectedIds = [shapes[i].id];
+            renderAll();
+            return;
+          }
+        }
+        selectedIds = [];
+        renderAll();
+      });
+    }
+
+    // Seed initial demo scene
+    addShape("plate_A", [{ x: -50, y: -30 }, { x: 20, y: -30 }, { x: 20, y: 40 }, { x: -50, y: 40 }]);
+    addShape("plate_B", [{ x: -10, y: -10 }, { x: 60, y: -10 }, { x: 60, y: 60 }, { x: -10, y: 60 }]);
+    undoStack = [];
+    redoStack = [];
+    selectedIds = ["plate_A", "plate_B"];
+    renderAll();
+
+    window.__CAD__ = {
+      polygonArea,
+      normalizeCCW,
+      centroid,
+      pointInPolygon,
+      convexHull,
+      clipConvex,
+      transform,
+      addShape,
+      getShape,
+      listShapes,
+      applyBoolean,
+      undo,
+      redo,
+      exportSVG,
+      serialize,
+      deserialize,
+    };
+  })();
+  </script>
+</body>
+</html>

@@ -12,5 +12,5 @@ RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     libc6-dev \
     tzdata \
   && rm -rf /var/lib/apt/lists/* \
-  && pip install --no-cache-dir pytest PyYAML \
+  && pip install --no-cache-dir pytest pytest-timeout PyYAML \
   && node --version && rustc --version && pytest --version

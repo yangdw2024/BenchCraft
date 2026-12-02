@@ -1,0 +1,31 @@
+id: t015-raft-election-log-bugfix
+title: "Raft 共识状态机选举安全与日志复制缺陷修复"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "bugfix"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "raft_node.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: election_safety
+      label: "选举安全与日志新鲜度校验 (§5.4.1)"
+      description: "正确实现 RequestVote 日志新鲜度双条件比较（term 更高，或 term 相等时 index 不更短），并防止过期 Leader 抑制选举"
+    - id: figure8_commit_rule
+      label: "Figure 8 提交规则 (§5.4.2)"
+      description: "Leader 仅通过统计副本数提交当前任期（current_term）的日志条目，严禁直接按多数派提交历史任期条目"
+    - id: log_matching_and_truncation
+      label: "日志匹配与防乱序截断"
+      description: "AppendEntries 仅在同索引任期冲突时截断，乱序到达的旧 AppendEntries 不得抹除已匹配的后续有效日志，且 next_index 不得下溢小于 1"
+    - id: state_transitions
+      label: "任期递增与状态转换一致性"
+      description: "发现更高任期降级为 Follower 时必须重置 voted_for 与选举状态，保持单调任期与对外 API 完全兼容"

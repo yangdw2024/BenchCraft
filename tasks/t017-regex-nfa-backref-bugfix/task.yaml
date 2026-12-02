@@ -1,0 +1,31 @@
+id: t017-regex-nfa-backref-bugfix
+title: "零依赖 PikeVM Thompson NFA 正则引擎五大边界缺陷修复"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "bugfix"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "pike_regex.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: epsilon_cycle_safety
+      label: "空转移防死循环与线性时间 ReDoS 防护"
+      description: "在 epsilon 闭包中维护 visited 状态去重集合，彻底消除 (a*)* / (|a)+ 无限递归并保证 (a?){25}a{25} 线性时间完成"
+    - id: lazy_vs_greedy_priority
+      label: "贪婪与懒惰量词分支优先级"
+      description: "正确区分 */+/?/{m,n} 与 *?/+?/??/{m,n}? 的 SPLIT 分支顺序，满足最左优先与懒惰最短匹配语义"
+    - id: capture_group_isolation
+      label: "并行线程捕获组隔离"
+      description: "每个 NFA 线程独立持有不可变或浅拷贝的捕获槽位，避免竞争分支互相污染捕获起止位置"
+    - id: anchors_and_charclasses
+      label: "多行锚点、词边界与字符类边界"
+      description: "准确实现 multiline 模式 ^/$、空串边界 \\b、否定字符类 [^a-z] 含换行符匹配及 \\] 与首部 - 转义"

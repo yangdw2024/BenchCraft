@@ -1,0 +1,31 @@
+id: t014-hindley-milner-type-infer
+title: "零依赖 Hindley-Milner (Algorithm W) 多态类型推导引擎"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "core-algorithm"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "hm_infer.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: unification_occurs
+      label: "合一算法与 Occurs-Check 无限类型拦截"
+      description: "正确执行替换组合与合一，准确检测自应用等无限类型并抛出 OCCURS_CHECK"
+    - id: let_polymorphism
+      label: "Let 多态泛化与 Letrec 递归推导"
+      description: "精确计算环境自由类型变量 ftv(env)，区分 let 泛化与 lambda 参数单态绑定，支持 letrec 递归函数"
+    - id: adt_pattern_match
+      label: "ADT 模式匹配与穷尽性检查"
+      description: "完整支持 Option/List 构造子解构与类型约束，缺失分支抛出 NON_EXHAUSTIVE_MATCH"
+    - id: canonical_formatting
+      label: "规范 α-归一化与类型格式化"
+      description: "按首次出现顺序归一化类型变量为 a/b/c，箭头右结合且仅在左侧箭头加括号，按需输出 forall 前缀"

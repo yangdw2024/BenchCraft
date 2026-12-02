@@ -1,5 +1,16 @@
 is_demo_dataset: false
 models:
+  - id: gemini-4-neon-low
+    name: "Gemini 4 Neon (Low)"
+    provider: "Google"
+    open_weights: false
+    research_preview: true
+    released: "2026-11"
+    est_cost_per_1m_tokens_usd: 3.5
+    api_available: true
+    brand_color: "#8B5CF6"
+    monogram: "GN"
+
   - id: gemini-4-carbon-low
     name: "Gemini 4 Carbon (Low)"
     provider: "Google"

@@ -227,8 +227,15 @@ def run_sandbox_tests(
         elif exec_parts[0] in ("python", "python3"):
             exec_parts = [sys.executable, *exec_parts[1:]]
 
+        per_test_timeout = 20 if task.get("language") == "rust" else 5
         if is_pytest:
             exec_parts.extend([f"--junitxml={junit_path}", "-q"])
+            if os.name != "nt":
+                try:
+                    import pytest_timeout  # noqa: F401
+                    exec_parts.extend([f"--timeout={per_test_timeout}", "--timeout-method=signal"])
+                except ImportError:
+                    pass
 
         if use_docker:
             image = docker_image
@@ -281,6 +288,8 @@ def run_sandbox_tests(
                     "-m",
                     "pytest",
                     *pytest_args,
+                    f"--timeout={per_test_timeout}",
+                    "--timeout-method=signal",
                     "--junitxml=/out/junit.xml",
                     "-o",
                     "cache_dir=/tmp/pytest_cache",

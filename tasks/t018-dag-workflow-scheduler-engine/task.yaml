@@ -1,0 +1,31 @@
+id: t018-dag-workflow-scheduler-engine
+title: "零依赖多维资源约束 DAG 工作流调度与断点续跑引擎"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "fullstack"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "dag_engine.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: dag_and_resource_packing
+      label: "DAG 合法性校验与多维资源装箱调度"
+      description: "准确拒绝环、未知依赖、重名及超配任务，并发执行时严格满足 max_parallelism 与 cpu/mem_mb/gpu 不超卖"
+    - id: trigger_rules_and_cancel
+      label: "触发规则传播与取消收尾语义"
+      description: "完整支持 all_success 失败级联 SKIPPED、one_failed 兜底分支、all_done 清理节点及 cancel_event 取消状态"
+    - id: retry_and_checkpoint
+      label: "指数退避重试与幂等断点续跑"
+      description: "支持 max_retries、确定性退避记录 backoff_base * 2^(attempt-1) 及 JSON 可序列化 checkpoint 无重复执行续跑"
+    - id: critical_path_analytics
+      label: "关键路径精确分析与零第三方依赖"
+      description: "正确计算菱形图与多连通分量 DAG 的最长加权关键路径（字典序平局裁决），仅使用 Python 3.11+ 标准库"

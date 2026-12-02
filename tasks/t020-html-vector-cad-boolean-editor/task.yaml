@@ -1,0 +1,31 @@
+id: t020-html-vector-cad-boolean-editor
+title: "单文件 HTML 2D 矢量 CAD 几何内核与多边形布尔运算工作台"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "frontend-ui"
+language: "html-single"
+tier: "verified"
+artifact_type: "html-single"
+artifact_entrypoint: "index.html"
+
+auto_test:
+  command: "node tests/verify_cad.mjs"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "node20"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: geometry_kernel_accuracy
+      label: "基础计算几何内核精度"
+      description: "准确实现鞋带公式有向面积、质心、CCW 归一化、含边界点在多边形内判定与任意支点仿射变换"
+    - id: boolean_and_hull_ops
+      label: "凸包、Sutherland-Hodgman 裁剪与布尔运算"
+      description: "准确实现 Andrew 单调链凸包、凸裁剪及 intersect/union/diff 布尔运算面积与顶点不变量"
+    - id: undo_redo_and_svg_export
+      label: "撤销重做栈、SVG 导出与序列化"
+      description: "支持完整 undo/redo（新变更清空 redo 栈）、有效 SVG 导出与 JSON 往返序列化"
+    - id: interactive_canvas_ux
+      label: "交互式 CAD 画布与零外链单文件体验"
+      description: "包含网格吸附、图元创建、布尔工具栏、实时坐标读数与零外部 CDN 单文件打包"
