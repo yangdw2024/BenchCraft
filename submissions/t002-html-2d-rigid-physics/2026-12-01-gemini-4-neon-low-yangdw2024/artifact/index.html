@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Rigid Body Physics Sandbox</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(15, 23, 42, 0.88);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --danger: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    #scene {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      z-index: 10;
+      max-width: calc(100vw - 28px);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+    }
+
+    .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 14px;
+      min-width: 28px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    label span.val {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 96px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+
+    button:hover {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: var(--accent);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: transparent;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="hud" id="hud">
+    <div class="hud-group">
+      <div class="stat">
+        <span class="stat-label">FPS</span>
+        <span class="stat-value" id="fpsDisplay">60</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Bodies</span>
+        <span class="stat-value" id="bodyCountDisplay">0</span>
+      </div>
+    </div>
+
+    <div class="hud-divider"></div>
+
+    <div class="hud-group">
+      <label for="gravitySlider">
+        Gravity
+        <input type="range" id="gravitySlider" min="0" max="1500" step="20" value="680" />
+        <span class="val" id="gravityVal">680</span>
+      </label>
+      <label for="restitutionSlider">
+        Bounce
+        <input type="range" id="restitutionSlider" min="0" max="0.95" step="0.05" value="0.30" />
+        <span class="val" id="restitutionVal">0.30</span>
+      </label>
+    </div>
+
+    <div class="hud-divider"></div>
+
+    <div class="hud-group">
+      <button id="pauseBtn" class="primary">Pause</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <div class="hint">Click empty space to spawn a body • Drag any body to move &amp; throw</div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. Vector Math Utilities
+      // ============================================================
+      const Vec2 = {
+        add: (a, b) => ({ x: a.x + b.x, y: a.y + b.y }),
+        sub: (a, b) => ({ x: a.x - b.x, y: a.y - b.y }),
+        mul: (v, s) => ({ x: v.x * s, y: v.y * s }),
+        dot: (a, b) => a.x * b.x + a.y * b.y,
+        cross: (a, b) => a.x * b.y - a.y * b.x,
+        lenSq: (v) => v.x * v.x + v.y * v.y,
+        len: (v) => Math.hypot(v.x, v.y),
+        norm: (v) => {
+          const l = Math.hypot(v.x, v.y);
+          return l > 1e-9 ? { x: v.x / l, y: v.y / l } : { x: 0, y: 0 };
+        },
+        perp: (v) => ({ x: -v.y, y: v.x }),
+        rot: (v, angle) => {
+          const c = Math.cos(angle);
+          const s = Math.sin(angle);
+          return { x: v.x * c - v.y * s, y: v.x * s + v.y * c };
+        }
+      };
+
+      const PALETTE = [
+        '#38bdf8', '#fb7185', '#34d399', '#fbbf24',
+        '#a78bfa', '#f97316', '#2dd4bf', '#e879f9'
+      ];
+
+      // ============================================================
+      // 2. RigidBody Class
+      // ============================================================
+      class RigidBody {
+        constructor(opts) {
+          this.x = opts.x || 0;
+          this.y = opts.y || 0;
+          this.vx = opts.vx || 0;
+          this.vy = opts.vy || 0;
+          this.angle = opts.angle || 0;
+          this.angularVel = opts.angularVel || 0;
+
+          this.type = opts.type; // 'circle' | 'polygon'
+          this.isStatic = Boolean(opts.isStatic);
+          this.restitution = opts.restitution !== undefined ? opts.restitution : 0.3;
+          this.staticFriction = opts.staticFriction !== undefined ? opts.staticFriction : 0.55;
+          this.dynamicFriction = opts.dynamicFriction !== undefined ? opts.dynamicFriction : 0.38;
+          this.color = opts.color || PALETTE[Math.floor(Math.random() * PALETTE.length)];
+          this.density = opts.density || 0.002;
+
+          this.radius = opts.radius || 0;
+          this.localVertices = [];
+          this.worldVertices = [];
+          this.aabb = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+
+          if (this.type === 'circle') {
+            const area = Math.PI * this.radius * this.radius;
+            const mass = this.isStatic ? 0 : area * this.density;
+            const inertia = this.isStatic ? 0 : 0.5 * mass * this.radius * this.radius;
+            this.mass = mass;
+            this.invMass = mass > 0 ? 1 / mass : 0;
+            this.inertia = inertia;
+            this.invInertia = inertia > 0 ? 1 / inertia : 0;
+          } else {
+            this.localVertices = opts.vertices.map((v) => ({ x: v.x, y: v.y }));
+            this._centerAndComputeMass();
+          }
+
+          this.updateTransform();
+        }
+
+        _centerAndComputeMass() {
+          const verts = this.localVertices;
+          const n = verts.length;
+          let area2 = 0;
+          let cx = 0;
+          let cy = 0;
+
+          for (let i = 0; i < n; i++) {
+            const a = verts[i];
+            const b = verts[(i + 1) % n];
+            const cross = Vec2.cross(a, b);
+            area2 += cross;
+            cx += (a.x + b.x) * cross;
+            cy += (a.y + b.y) * cross;
+          }
+
+          if (area2 < 0) {
+            verts.reverse();
+            area2 = -area2;
+            cx = -cx;
+            cy = -cy;
+          }
+
+          const area = Math.abs(area2) * 0.5;
+          if (area > 1e-6) {
+            cx /= (3 * area2);
+            cy /= (3 * area2);
+            for (let i = 0; i < n; i++) {
+              verts[i].x -= cx;
+              verts[i].y -= cy;
+            }
+          }
+
+          let maxR = 0;
+          let inertiaSum = 0;
+          for (let i = 0; i < n; i++) {
+            const a = verts[i];
+            const b = verts[(i + 1) % n];
+            const r = Math.hypot(a.x, a.y);
+            if (r > maxR) maxR = r;
+            const cross = Math.abs(Vec2.cross(a, b));
+            const term = (a.x * a.x + a.x * b.x + b.x * b.x) + (a.y * a.y + a.y * b.y + b.y * b.y);
+            inertiaSum += cross * term;
+          }
+
+          this.radius = maxR;
+          if (this.isStatic) {
+            this.mass = 0;
+            this.invMass = 0;
+            this.inertia = 0;
+            this.invInertia = 0;
+          } else {
+            this.mass = area * this.density;
+            this.invMass = this.mass > 0 ? 1 / this.mass : 0;
+            this.inertia = (this.density / 12) * inertiaSum;
+            this.invInertia = this.inertia > 0 ? 1 / this.inertia : 0;
+          }
+        }
+
+        updateTransform() {
+          if (this.type === 'circle') {
+            this.aabb.minX = this.x - this.radius;
+            this.aabb.maxX = this.x + this.radius;
+            this.aabb.minY = this.y - this.radius;
+            this.aabb.maxY = this.y + this.radius;
+            return;
+          }
+
+          const c = Math.cos(this.angle);
+          const s = Math.sin(this.angle);
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+          if (this.worldVertices.length !== this.localVertices.length) {
+            this.worldVertices = this.localVertices.map(() => ({ x: 0, y: 0 }));
+          }
+
+          for (let i = 0; i < this.localVertices.length; i++) {
+            const lv = this.localVertices[i];
+            const wx = this.x + lv.x * c - lv.y * s;
+            const wy = this.y + lv.x * s + lv.y * c;
+            this.worldVertices[i].x = wx;
+            this.worldVertices[i].y = wy;
+            if (wx < minX) minX = wx;
+            if (wx > maxX) maxX = wx;
+            if (wy < minY) minY = wy;
+            if (wy > maxY) maxY = wy;
+          }
+
+          this.aabb.minX = minX;
+          this.aabb.minY = minY;
+          this.aabb.maxX = maxX;
+          this.aabb.maxY = maxY;
+        }
+
+        containsPoint(px, py) {
+          if (px < this.aabb.minX || px > this.aabb.maxX || py < this.aabb.minY || py > this.aabb.maxY) {
+            return false;
+          }
+          if (this.type === 'circle') {
+            const dx = px - this.x;
+            const dy = py - this.y;
+            return dx * dx + dy * dy <= this.radius * this.radius;
+          }
+          const verts = this.worldVertices;
+          const n = verts.length;
+          for (let i = 0; i < n; i++) {
+            const a = verts[i];
+            const b = verts[(i + 1) % n];
+            const edgeX = b.x - a.x;
+            const edgeY = b.y - a.y;
+            const toPX = px - a.x;
+            const toPY = py - a.y;
+            // CCW vertices: point is inside if cross(edge, toP) >= 0 for all edges
+            if (edgeX * toPY - edgeY * toPX < 0) return false;
+          }
+          return true;
+        }
+
+        static createRect(x, y, w, h, opts = {}) {
+          const hw = w * 0.5;
+          const hh = h * 0.5;
+          return new RigidBody({
+            ...opts,
+            x,
+            y,
+            type: 'polygon',
+            vertices: [
+              { x: -hw, y: -hh },
+              { x: hw, y: -hh },
+              { x: hw, y: hh },
+              { x: -hw, y: hh }
+            ]
+          });
+        }
+
+        static createRegularPolygon(x, y, sides, radius, opts = {}) {
+          const vertices = [];
+          for (let i = 0; i < sides; i++) {
+            const a = (i / sides) * Math.PI * 2;
+            vertices.push({ x: Math.cos(a) * radius, y: Math.sin(a) * radius });
+          }
+          return new RigidBody({
+            ...opts,
+            x,
+            y,
+            type: 'polygon',
+            vertices
+          });
+        }
+
+        static createCircle(x, y, radius, opts = {}) {
+          return new RigidBody({
+            ...opts,
+            x,
+            y,
+            type: 'circle',
+            radius
+          });
+        }
+      }
+
+      // ============================================================
+      // 3. Collision Detection (Broadphase + Narrowphase + Clipping)
+      // ============================================================
+      function aabbOverlap(a, b) {
+        return !(
+          a.maxX < b.minX ||
+          a.minX > b.maxX ||
+          a.maxY < b.minY ||
+          a.minY > b.maxY
+        );
+      }
+
+      function collideCircleCircle(a, b) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const distSq = dx * dx + dy * dy;
+        const rSum = a.radius + b.radius;
+        if (distSq >= rSum * rSum) return null;
+
+        const dist = Math.sqrt(distSq);
+        let nx = 1, ny = 0;
+        if (dist > 1e-6) {
+          nx = dx / dist;
+          ny = dy / dist;
+        }
+        const penetration = rSum - dist;
+        const contact = {
+          x: a.x + nx * (a.radius - penetration * 0.5),
+          y: a.y + ny * (a.radius - penetration * 0.5)
+        };
+        return {
+          a,
+          b,
+          normal: { x: nx, y: ny },
+          penetration,
+          contacts: [contact]
+        };
+      }
+
+      function collideCirclePolygon(circle, poly) {
+        const verts = poly.worldVertices;
+        const n = verts.length;
+        let closestDistSq = Infinity;
+        let closestPoint = null;
+        let inside = true;
+        let maxSep = -Infinity;
+        let bestFaceNormal = null;
+
+        for (let i = 0; i < n; i++) {
+          const v1 = verts[i];
+          const v2 = verts[(i + 1) % n];
+          const edgeX = v2.x - v1.x;
+          const edgeY = v2.y - v1.y;
+          const edgeLen = Math.hypot(edgeX, edgeY);
+          // Outward normal for CCW polygon in screen coords (y-down)
+          const nx = edgeY / edgeLen;
+          const ny = -edgeX / edgeLen;
+
+          const sep = (circle.x - v1.x) * nx + (circle.y - v1.y) * ny;
+          if (sep > 0) inside = false;
+          if (sep > maxSep) {
+            maxSep = sep;
+            bestFaceNormal = { x: nx, y: ny };
+          }
+
+          // Closest point on edge segment
+          const edgeLenSq = edgeX * edgeX + edgeY * edgeY;
+          let t = ((circle.x - v1.x) * edgeX + (circle.y - v1.y) * edgeY) / edgeLenSq;
+          t = Math.max(0, Math.min(1, t));
+          const px = v1.x + edgeX * t;
+          const py = v1.y + edgeY * t;
+          const dSq = (circle.x - px) * (circle.x - px) + (circle.y - py) * (circle.y - py);
+          if (dSq < closestDistSq) {
+            closestDistSq = dSq;
+            closestPoint = { x: px, y: py };
+          }
+        }
+
+        if (!inside && closestDistSq >= circle.radius * circle.radius) {
+          return null;
+        }
+
+        let normal, penetration, contact;
+        if (inside) {
+          // Normal from circle to poly is opposite of outward face normal
+          normal = { x: -bestFaceNormal.x, y: -bestFaceNormal.y };
+          penetration = circle.radius - maxSep;
+          contact = {
+            x: circle.x + normal.x * circle.radius,
+            y: circle.y + normal.y * circle.radius
+          };
+        } else {
+          const dist = Math.sqrt(closestDistSq);
+          if (dist > 1e-6) {
+            normal = {
+              x: (closestPoint.x - circle.x) / dist,
+              y: (closestPoint.y - circle.y) / dist
+            };
+          } else {
+            normal = { x: -bestFaceNormal.x, y: -bestFaceNormal.y };
+          }
+          penetration = circle.radius - dist;
+          contact = closestPoint;
+        }
+
+        return {
+          a: circle,
+          b: poly,
+          normal,
+          penetration,
+          contacts: [contact]
+        };
+      }
+
+      function getSupportPoint(verts, dir) {
+        let bestProj = -Infinity;
+        let bestVert = verts[0];
+        for (let i = 0; i < verts.length; i++) {
+          const proj = verts[i].x * dir.x + verts[i].y * dir.y;
+          if (proj > bestProj) {
+            bestProj = proj;
+            bestVert = verts[i];
+          }
+        }
+        return bestVert;
+      }
+
+      function findAxisLeastPenetration(polyA, polyB) {
+        const vertsA = polyA.worldVertices;
+        const vertsB = polyB.worldVertices;
+        let bestDistance = -Infinity;
+        let bestIndex = -1;
+
+        for (let i = 0; i < vertsA.length; i++) {
+          const v1 = vertsA[i];
+          const v2 = vertsA[(i + 1) % vertsA.length];
+          const edgeX = v2.x - v1.x;
+          const edgeY = v2.y - v1.y;
+          const len = Math.hypot(edgeX, edgeY);
+          const normal = { x: edgeY / len, y: -edgeX / len };
+
+          const support = getSupportPoint(vertsB, { x: -normal.x, y: -normal.y });
+          const dist = (support.x - v1.x) * normal.x + (support.y - v1.y) * normal.y;
+
+          if (dist > bestDistance) {
+            bestDistance = dist;
+            bestIndex = i;
+          }
+        }
+
+        return { distance: bestDistance, faceIndex: bestIndex };
+      }
+
+      function clipSegmentToLine(vIn, normal, offset) {
+        const vOut = [];
+        const d0 = normal.x * vIn[0].x + normal.y * vIn[0].y - offset;
+        const d1 = normal.x * vIn[1].x + normal.y * vIn[1].y - offset;
+
+        if (d0 <= 0) vOut.push(vIn[0]);
+        if (d1 <= 0) vOut.push(vIn[1]);
+
+        if (d0 * d1 < 0) {
+          const alpha = d0 / (d0 - d1);
+          vOut.push({
+            x: vIn[0].x + alpha * (vIn[1].x - vIn[0].x),
+            y: vIn[0].y + alpha * (vIn[1].y - vIn[0].y)
+          });
+        }
+        return vOut;
+      }
+
+      function collidePolygonPolygon(a, b) {
+        const resA = findAxisLeastPenetration(a, b);
+        if (resA.distance >= 0) return null;
+
+        const resB = findAxisLeastPenetration(b, a);
+        if (resB.distance >= 0) return null;
+
+        let refPoly, incPoly, refIndex, flip;
+        if (resA.distance > resB.distance - 0.01) {
+          refPoly = a;
+          incPoly = b;
+          refIndex = resA.faceIndex;
+          flip = false;
+        } else {
+          refPoly = b;
+          incPoly = a;
+          refIndex = resB.faceIndex;
+          flip = true;
+        }
+
+        const refVerts = refPoly.worldVertices;
+        const v1 = refVerts[refIndex];
+        const v2 = refVerts[(refIndex + 1) % refVerts.length];
+        const sideDir = Vec2.norm(Vec2.sub(v2, v1));
+        const refNormal = { x: sideDir.y, y: -sideDir.x };
+
+        // Find incident face on incPoly most anti-parallel to refNormal
+        const incVerts = incPoly.worldVertices;
+        let incIndex = 0;
+        let minDot = Infinity;
+        for (let i = 0; i < incVerts.length; i++) {
+          const iv1 = incVerts[i];
+          const iv2 = incVerts[(i + 1) % incVerts.length];
+          const e = Vec2.norm(Vec2.sub(iv2, iv1));
+          const n = { x: e.y, y: -e.x };
+          const d = Vec2.dot(n, refNormal);
+          if (d < minDot) {
+            minDot = d;
+            incIndex = i;
+          }
+        }
+
+        let incidentFace = [
+          incVerts[incIndex],
+          incVerts[(incIndex + 1) % incVerts.length]
+        ];
+
+        // Clip incident face against reference side planes
+        const negSide = { x: -sideDir.x, y: -sideDir.y };
+        const negOffset = Vec2.dot(negSide, v1);
+        incidentFace = clipSegmentToLine(incidentFace, negSide, negOffset);
+        if (incidentFace.length < 2) return null;
+
+        const posOffset = Vec2.dot(sideDir, v2);
+        incidentFace = clipSegmentToLine(incidentFace, sideDir, posOffset);
+        if (incidentFace.length < 2) return null;
+
+        const refOffset = Vec2.dot(refNormal, v1);
+        const contacts = [];
+        let maxPen = 0;
+
+        for (let i = 0; i < incidentFace.length; i++) {
+          const sep = Vec2.dot(refNormal, incidentFace[i]) - refOffset;
+          if (sep <= 0) {
+            contacts.push(incidentFace[i]);
+            if (-sep > maxPen) maxPen = -sep;
+          }
+        }
+
+        if (contacts.length === 0) return null;
+
+        const normal = flip
+          ? { x: -refNormal.x, y: -refNormal.y }
+          : { x: refNormal.x, y: refNormal.y };
+
+        return {
+          a,
+          b,
+          normal,
+          penetration: maxPen,
+          contacts
+        };
+      }
+
+      function detectCollision(a, b) {
+        if (a.isStatic && b.isStatic) return null;
+        if (!aabbOverlap(a.aabb, b.aabb)) return null;
+
+        if (a.type === 'circle' && b.type === 'circle') {
+          return collideCircleCircle(a, b);
+        }
+        if (a.type === 'circle' && b.type === 'polygon') {
+          return collideCirclePolygon(a, b);
+        }
+        if (a.type === 'polygon' && b.type === 'circle') {
+          const m = collideCirclePolygon(b, a);
+          if (!m) return null;
+          return {
+            a,
+            b,
+            normal: { x: -m.normal.x, y: -m.normal.y },
+            penetration: m.penetration,
+            contacts: m.contacts
+          };
+        }
+        return collidePolygonPolygon(a, b);
+      }
+
+      // ============================================================
+      // 4. Physics World & Impulse Solver
+      // ============================================================
+      class PhysicsWorld {
+        constructor() {
+          this.bodies = [];
+          this.gravity = 680;
+          this.globalRestitution = 0.30;
+          this.substeps = 4;
+          this.iterations = 8;
+        }
+
+        add(body) {
+          this.bodies.push(body);
+          return body;
+        }
+
+        clear() {
+          this.bodies = [];
+        }
+
+        setRestitution(val) {
+          this.globalRestitution = val;
+          for (const b of this.bodies) {
+            b.restitution = val;
+          }
+        }
+
+        step(dt) {
+          const subDt = dt / this.substeps;
+
+          for (let s = 0; s < this.substeps; s++) {
+            // 1. Integrate forces (gravity)
+            for (let i = 0; i < this.bodies.length; i++) {
+              const b = this.bodies[i];
+              if (b.isStatic) continue;
+              b.vy += this.gravity * subDt;
+              // Subtle linear & angular damping for numerical stability
+              b.vx *= 0.9995;
+              b.vy *= 0.9995;
+              b.angularVel *= 0.999;
+            }
+
+            // 2. Detect collisions
+            const manifolds = [];
+            const len = this.bodies.length;
+            for (let i = 0; i < len; i++) {
+              for (let j = i + 1; j < len; j++) {
+                const m = detectCollision(this.bodies[i], this.bodies[j]);
+                if (m) manifolds.push(m);
+              }
+            }
+
+            // 3. Solve velocity impulses (Normal + Coulomb Friction)
+            for (let iter = 0; iter < this.iterations; iter++) {
+              for (let mIdx = 0; mIdx < manifolds.length; mIdx++) {
+                this._resolveManifold(manifolds[mIdx]);
+              }
+            }
+
+            // 4. Integrate velocities
+            for (let i = 0; i < this.bodies.length; i++) {
+              const b = this.bodies[i];
+              if (b.isStatic) continue;
+              b.x += b.vx * subDt;
+              b.y += b.vy * subDt;
+              b.angle += b.angularVel * subDt;
+              b.updateTransform();
+            }
+
+            // 5. Positional correction (Baumgarte-style projection)
+            for (let mIdx = 0; mIdx < manifolds.length; mIdx++) {
+              this._positionalCorrection(manifolds[mIdx]);
+            }
+          }
+        }
+
+        _resolveManifold(m) {
+          const { a, b, normal, contacts } = m;
+          const contactCount = contacts.length;
+          const e = Math.min(a.restitution, b.restitution);
+          const sf = Math.sqrt(a.staticFriction * b.staticFriction);
+          const df = Math.sqrt(a.dynamicFriction * b.dynamicFriction);
+
+          for (let i = 0; i < contactCount; i++) {
+            const c = contacts[i];
+            const rA = { x: c.x - a.x, y: c.y - a.y };
+            const rB = { x: c.x - b.x, y: c.y - b.y };
+
+            // Relative velocity at contact point
+            const rvx = (b.vx - b.angularVel * rB.y) - (a.vx - a.angularVel * rA.y);
+            const rvy = (b.vy + b.angularVel * rB.x) - (a.vy + a.angularVel * rA.x);
+
+            const velAlongNormal = rvx * normal.x + rvy * normal.y;
+            if (velAlongNormal > 0) continue;
+
+            // Resting contact threshold to prevent micro-bouncing
+            const restitution = Math.abs(velAlongNormal) < 35 ? 0 : e;
+
+            const rACrossN = Vec2.cross(rA, normal);
+            const rBCrossN = Vec2.cross(rB, normal);
+            const invMassSum =
+              a.invMass + b.invMass +
+              rACrossN * rACrossN * a.invInertia +
+              rBCrossN * rBCrossN * b.invInertia;
+
+            let j = -(1 + restitution) * velAlongNormal;
+            j /= invMassSum * contactCount;
+
+            const impulseX = j * normal.x;
+            const impulseY = j * normal.y;
+
+            a.vx -= impulseX * a.invMass;
+            a.vy -= impulseY * a.invMass;
+            a.angularVel -= Vec2.cross(rA, { x: impulseX, y: impulseY }) * a.invInertia;
+
+            b.vx += impulseX * b.invMass;
+            b.vy += impulseY * b.invMass;
+            b.angularVel += Vec2.cross(rB, { x: impulseX, y: impulseY }) * b.invInertia;
+
+            // Tangential Coulomb Friction
+            const rvx2 = (b.vx - b.angularVel * rB.y) - (a.vx - a.angularVel * rA.y);
+            const rvy2 = (b.vy + b.angularVel * rB.x) - (a.vy + a.angularVel * rA.x);
+            const vn2 = rvx2 * normal.x + rvy2 * normal.y;
+            let tx = rvx2 - vn2 * normal.x;
+            let ty = rvy2 - vn2 * normal.y;
+            const tLen = Math.hypot(tx, ty);
+            if (tLen < 1e-6) continue;
+            tx /= tLen;
+            ty /= tLen;
+
+            const rACrossT = Vec2.cross(rA, { x: tx, y: ty });
+            const rBCrossT = Vec2.cross(rB, { x: tx, y: ty });
+            const invMassSumT =
+              a.invMass + b.invMass +
+              rACrossT * rACrossT * a.invInertia +
+              rBCrossT * rBCrossT * b.invInertia;
+
+            let jt = -(rvx2 * tx + rvy2 * ty);
+            jt /= invMassSumT * contactCount;
+
+            let fx, fy;
+            if (Math.abs(jt) < j * sf) {
+              fx = jt * tx;
+              fy = jt * ty;
+            } else {
+              fx = -j * df * tx;
+              fy = -j * df * ty;
+            }
+
+            a.vx -= fx * a.invMass;
+            a.vy -= fy * a.invMass;
+            a.angularVel -= Vec2.cross(rA, { x: fx, y: fy }) * a.invInertia;
+
+            b.vx += fx * b.invMass;
+            b.vy += fy * b.invMass;
+            b.angularVel += Vec2.cross(rB, { x: fx, y: fy }) * b.invInertia;
+          }
+        }
+
+        _positionalCorrection(m) {
+          const { a, b, normal, penetration } = m;
+          const totalInvMass = a.invMass + b.invMass;
+          if (totalInvMass === 0) return;
+
+          const percent = 0.65;
+          const slop = 0.08;
+          const corrMag = Math.max(penetration - slop, 0) / totalInvMass * percent;
+          const cx = corrMag * normal.x;
+          const cy = corrMag * normal.y;
+
+          if (!a.isStatic) {
+            a.x -= cx * a.invMass;
+            a.y -= cy * a.invMass;
+            a.updateTransform();
+          }
+          if (!b.isStatic) {
+            b.x += cx * b.invMass;
+            b.y += cy * b.invMass;
+            b.updateTransform();
+          }
+        }
+      }
+
+      // ============================================================
+      // 5. Scene Setup, HiDPI Canvas, Interaction & Main Loop
+      // ============================================================
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+
+      const fpsDisplay = document.getElementById('fpsDisplay');
+      const bodyCountDisplay = document.getElementById('bodyCountDisplay');
+      const gravitySlider = document.getElementById('gravitySlider');
+      const gravityVal = document.getElementById('gravityVal');
+      const restitutionSlider = document.getElementById('restitutionSlider');
+      const restitutionVal = document.getElementById('restitutionVal');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const world = new PhysicsWorld();
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let isPaused = false;
+
+      // Dragging state
+      let draggedBody = null;
+      let dragPointer = { x: 0, y: 0 };
+      let dragLocalOffset = { x: 0, y: 0 };
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function buildScene() {
+        world.clear();
+        const wallT = 60;
+        const wallColor = '#1e293b';
+        const rampColor = '#334155';
+        const rest = world.globalRestitution;
+
+        // 4 Boundary Walls
+        world.add(RigidBody.createRect(width * 0.5, height + wallT * 0.5 - 10, width + wallT * 2, wallT, {
+          isStatic: true, color: wallColor, restitution: rest
+        }));
+        world.add(RigidBody.createRect(width * 0.5, -wallT * 0.5, width + wallT * 2, wallT, {
+          isStatic: true, color: wallColor, restitution: rest
+        }));
+        world.add(RigidBody.createRect(-wallT * 0.5 + 10, height * 0.5, wallT, height + wallT * 2, {
+          isStatic: true, color: wallColor, restitution: rest
+        }));
+        world.add(RigidBody.createRect(width + wallT * 0.5 - 10, height * 0.5, wallT, height + wallT * 2, {
+          isStatic: true, color: wallColor, restitution: rest
+        }));
+
+        // Static Ramps / Slopes
+        const rampW = Math.min(300, width * 0.34);
+        world.add(RigidBody.createRect(width * 0.25, height * 0.36, rampW, 18, {
+          isStatic: true, angle: 0.24, color: rampColor, restitution: rest
+        }));
+        world.add(RigidBody.createRect(width * 0.72, height * 0.52, rampW, 18, {
+          isStatic: true, angle: -0.22, color: rampColor, restitution: rest
+        }));
+
+        // Stable Pyramid Stack of 10 Rectangles on the floor (center-left)
+        const boxW = 46;
+        const boxH = 34;
+        const baseY = height - 10 - boxH * 0.5;
+        const stackCenterX = width * 0.44;
+        const rows = 4; // 4 + 3 + 2 + 1 = 10 boxes
+        for (let row = 0; row < rows; row++) {
+          const cols = rows - row;
+          const startX = stackCenterX - ((cols - 1) * (boxW + 2)) * 0.5;
+          const y = baseY - row * (boxH + 0.5);
+          for (let col = 0; col < cols; col++) {
+            world.add(RigidBody.createRect(startX + col * (boxW + 2), y, boxW, boxH, {
+              restitution: rest,
+              color: PALETTE[(row * 3 + col) % PALETTE.length]
+            }));
+          }
+        }
+
+        // Additional 6 Dynamic Bodies (Circles + Polygons) above the ramps
+        world.add(RigidBody.createCircle(width * 0.16, height * 0.16, 22, { restitution: rest }));
+        world.add(RigidBody.createCircle(width * 0.23, height * 0.12, 18, { restitution: rest }));
+        world.add(RigidBody.createRegularPolygon(width * 0.30, height * 0.16, 5, 24, { restitution: rest }));
+        world.add(RigidBody.createRegularPolygon(width * 0.78, height * 0.22, 6, 25, { restitution: rest }));
+        world.add(RigidBody.createCircle(width * 0.70, height * 0.18, 20, { restitution: rest }));
+        world.add(RigidBody.createRegularPolygon(width * 0.63, height * 0.28, 3, 26, { restitution: rest }));
+
+        updateBodyCount();
+      }
+
+      function spawnRandomBody(x, y) {
+        const r = Math.random();
+        const rest = world.globalRestitution;
+        if (r < 0.35) {
+          const radius = 16 + Math.random() * 14;
+          world.add(RigidBody.createCircle(x, y, radius, { restitution: rest }));
+        } else if (r < 0.7) {
+          const w = 32 + Math.random() * 28;
+          const h = 26 + Math.random() * 24;
+          world.add(RigidBody.createRect(x, y, w, h, {
+            angle: (Math.random() - 0.5) * 0.8,
+            restitution: rest
+          }));
+        } else {
+          const sides = [3, 5, 6][Math.floor(Math.random() * 3)];
+          const radius = 18 + Math.random() * 12;
+          world.add(RigidBody.createRegularPolygon(x, y, sides, radius, {
+            angle: Math.random() * Math.PI,
+            restitution: rest
+          }));
+        }
+        updateBodyCount();
+      }
+
+      function updateBodyCount() {
+        const dynamicCount = world.bodies.filter((b) => !b.isStatic).length;
+        bodyCountDisplay.textContent = String(dynamicCount);
+      }
+
+      // Pointer Events
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        const pos = getPointerPos(e);
+        dragPointer = pos;
+
+        // Hit-test dynamic bodies from top-most to bottom-most
+        for (let i = world.bodies.length - 1; i >= 0; i--) {
+          const b = world.bodies[i];
+          if (!b.isStatic && b.containsPoint(pos.x, pos.y)) {
+            draggedBody = b;
+            const rel = { x: pos.x - b.x, y: pos.y - b.y };
+            dragLocalOffset = Vec2.rot(rel, -b.angle);
+            canvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+
+        // Empty space clicked -> spawn new rigid body
+        spawnRandomBody(pos.x, pos.y);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!draggedBody) return;
+        dragPointer = getPointerPos(e);
+      });
+
+      function releaseDrag(e) {
+        if (draggedBody) {
+          draggedBody = null;
+          if (e && canvas.hasPointerCapture(e.pointerId)) {
+            canvas.releasePointerCapture(e.pointerId);
+          }
+        }
+      }
+
+      canvas.addEventListener('pointerup', releaseDrag);
+      canvas.addEventListener('pointercancel', releaseDrag);
+
+      // UI Controls
+      gravitySlider.addEventListener('input', () => {
+        const val = Number(gravitySlider.value);
+        world.gravity = val;
+        gravityVal.textContent = String(val);
+      });
+
+      restitutionSlider.addEventListener('input', () => {
+        const val = Number(restitutionSlider.value);
+        world.setRestitution(val);
+        restitutionVal.textContent = val.toFixed(2);
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+      });
+
+      resetBtn.addEventListener('click', () => {
+        draggedBody = null;
+        buildScene();
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        buildScene();
+      });
+
+      // ============================================================
+      // 6. Rendering
+      // ============================================================
+      function drawGrid() {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+        ctx.lineWidth = 1;
+        const step = 48;
+        ctx.beginPath();
+        for (let x = step; x < width; x += step) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+        }
+        for (let y = step; y < height; y += step) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+        }
+        ctx.stroke();
+      }
+
+      function render() {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, width, height);
+        drawGrid();
+
+        for (let i = 0; i < world.bodies.length; i++) {
+          const b = world.bodies[i];
+          ctx.fillStyle = b.color;
+          ctx.strokeStyle = b.isStatic ? '#475569' : 'rgba(15, 23, 42, 0.75)';
+          ctx.lineWidth = b.isStatic ? 2 : 1.5;
+
+          if (b.type === 'circle') {
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Orientation radius line
+            ctx.beginPath();
+            ctx.moveTo(b.x, b.y);
+            ctx.lineTo(
+              b.x + Math.cos(b.angle) * b.radius * 0.85,
+              b.y + Math.sin(b.angle) * b.radius * 0.85
+            );
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          } else {
+            const verts = b.worldVertices;
+            ctx.beginPath();
+            ctx.moveTo(verts[0].x, verts[0].y);
+            for (let j = 1; j < verts.length; j++) {
+              ctx.lineTo(verts[j].x, verts[j].y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // Draw spring tether when dragging a body
+        if (draggedBody) {
+          const anchor = Vec2.add(
+            { x: draggedBody.x, y: draggedBody.y },
+            Vec2.rot(dragLocalOffset, draggedBody.angle)
+          );
+          ctx.beginPath();
+          ctx.moveTo(anchor.x, anchor.y);
+          ctx.lineTo(dragPointer.x, dragPointer.y);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.beginPath();
+          ctx.arc(dragPointer.x, dragPointer.y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+        }
+      }
+
+      // ============================================================
+      // 7. Main Loop (requestAnimationFrame)
+      // ============================================================
+      let lastTime = performance.now();
+      let fpsFrames = 0;
+      let fpsTimer = lastTime;
+
+      function loop(now) {
+        const rawDt = (now - lastTime) / 1000;
+        lastTime = now;
+        const dt = Math.min(rawDt, 1 / 30);
+
+        // FPS counter
+        fpsFrames++;
+        if (now - fpsTimer >= 500) {
+          const fps = Math.round((fpsFrames * 1000) / (now - fpsTimer));
+          fpsDisplay.textContent = String(fps);
+          fpsFrames = 0;
+          fpsTimer = now;
+        }
+
+        if (!isPaused) {
+          // Apply spring-damper drag force if dragging a body
+          if (draggedBody) {
+            const worldOffset = Vec2.rot(dragLocalOffset, draggedBody.angle);
+            const anchorX = draggedBody.x + worldOffset.x;
+            const anchorY = draggedBody.y + worldOffset.y;
+            const dx = dragPointer.x - anchorX;
+            const dy = dragPointer.y - anchorY;
+
+            // Smooth velocity-based spring for responsive throwing without instability
+            draggedBody.vx = draggedBody.vx * 0.78 + dx * 14 * dt * 2.2;
+            draggedBody.vy = draggedBody.vy * 0.78 + dy * 14 * dt * 2.2;
+            draggedBody.angularVel *= 0.9;
+          }
+
+          world.step(1 / 60);
+        }
+
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // Initialize
+      resizeCanvas();
+      buildScene();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>2D Vector CAD & Polygon Geometry Studio</title>
+    <style>
+        :root {
+            --bg-color: #1e1e2e;
+            --panel-bg: #252538;
+            --text-color: #cdd6f4;
+            --border-color: #45475a;
+            --accent-color: #89b4fa;
+            --accent-hover: #b4befe;
+            --grid-color: rgba(255, 255, 255, 0.05);
+            --axis-color: rgba(255, 255, 255, 0.15);
+            --shape-fill: rgba(137, 180, 250, 0.2);
+            --shape-stroke: #89b4fa;
+            --shape-selected: #f38ba8;
+            --font-family: system-ui, -apple-system, sans-serif;
+        }
+        [data-theme="light"] {
+            --bg-color: #eff1f5;
+            --panel-bg: #e6e9ef;
+            --text-color: #4c4f69;
+            --border-color: #ccd0da;
+            --accent-color: #1e66f5;
+            --accent-hover: #7287fd;
+            --grid-color: rgba(0, 0, 0, 0.05);
+            --axis-color: rgba(0, 0, 0, 0.15);
+            --shape-fill: rgba(30, 102, 245, 0.15);
+            --shape-stroke: #1e66f5;
+            --shape-selected: #d20f39;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            height: 50px;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+        }
+
+        h1 { font-size: 1.1rem; font-weight: 600; }
+
+        .toolbar {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        button, select {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        button:hover, select:hover {
+            border-color: var(--accent-color);
+            background-color: var(--panel-bg);
+        }
+        button.active {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            border-color: var(--accent-color);
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #canvas-container {
+            flex: 1;
+            position: relative;
+            cursor: crosshair;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 320px;
+            background-color: var(--panel-bg);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-section {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-section h2 {
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .shape-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+
+        .shape-item {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-color);
+        }
+        .shape-item.selected {
+            border-color: var(--shape-selected);
+        }
+
+        .status-bar {
+            height: 28px;
+            background-color: var(--panel-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 1rem;
+            font-size: 0.8rem;
+            gap: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+        .input-group label {
+            font-size: 0.8rem;
+            width: 70px;
+        }
+        .input-group input {
+            flex: 1;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <header>
+        <h1>Polygon Geometry Studio</h1>
+        <div class="toolbar">
+            <button id="tool-select" class="active">Select/Move</button>
+            <button id="tool-rect">Rect</button>
+            <button id="tool-poly">Polygon</button>
+            <button id="tool-free">Freehand</button>
+            <span style="border-left: 1px solid var(--border-color); height: 20px; margin: 0 4px;"></span>
+            <button id="btn-undo">Undo</button>
+            <button id="btn-redo">Redo</button>
+            <button id="btn-hull">Convex Hull</button>
+            <select id="bool-op">
+                <option value="union">Union</option>
+                <option value="intersect">Intersect</option>
+                <option value="diff">Difference</option>
+            </select>
+            <button id="btn-bool">Apply Boolean</button>
+            <button id="btn-export">Export SVG</button>
+            <button id="btn-theme">Theme</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div id="canvas-container">
+            <canvas id="cad-canvas"></canvas>
+        </div>
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <h2>Transform Selected</h2>
+                <div class="input-group"><label>Trans X</label><input type="number" id="tr-tx" value="0"></div>
+                <div class="input-group"><label>Trans Y</label><input type="number" id="tr-ty" value="0"></div>
+                <div class="input-group"><label>Angle(°)</label><input type="number" id="tr-angle" value="0"></div>
+                <div class="input-group"><label>Scale X</label><input type="number" id="tr-sx" value="1" step="0.1"></div>
+                <div class="input-group"><label>Scale Y</label><input type="number" id="tr-sy" value="1" step="0.1"></div>
+                <button id="btn-transform" style="width:100%; margin-top:0.5rem;">Apply Transform</button>
+            </div>
+            <div class="sidebar-section" style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+                <h2>Shapes</h2>
+                <div class="shape-list" id="shape-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <span id="cursor-pos">X: 0, Y: 0</span>
+        <span id="snap-status">Snap: OFF (Hold Shift)</span>
+        <span id="shape-count">Shapes: 0</span>
+    </div>
+
+    <script>
+        // --- GEOMETRY KERNEL ---
+        const CAD = (() => {
+            let shapes = [];
+            let undoStack = [];
+            let redoStack = [];
+
+            function pushState() {
+                undoStack.push(JSON.stringify(shapes));
+                if (undoStack.length > 50) undoStack.shift();
+                redoStack = [];
+            }
+
+            function polygonArea(pts) {
+                if (!pts || pts.length < 3) return 0;
+                let area = 0;
+                for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+                    area += (pts[j].x + pts[i].x) * (pts[j].y - pts[i].y);
+                }
+                return area / 2;
+            }
+
+            function normalizeCCW(pts) {
+                if (!pts || pts.length === 0) return [];
+                const clean = [];
+                for (const p of pts) {
+                    if (clean.length === 0 || clean[clean.length-1].x !== p.x || clean[clean.length-1].y !== p.y) {
+                        clean.push({ x: p.x, y: p.y });
+                    }
+                }
+                if (clean.length >= 3 && clean[clean.length-1].x === clean[0].x && clean[clean.length-1].y === clean[0].y) {
+                    clean.pop();
+                }
+                if (clean.length < 3) return clean;
+                const area = polygonArea(clean);
+                if (area < 0) {
+                    clean.reverse();
+                }
+                return clean;
+            }
+
+            function centroid(pts) {
+                const norm = normalizeCCW(pts);
+                if (norm.length === 0) return { x: 0, y: 0 };
+                if (norm.length < 3) {
+                    let cx = 0, cy = 0;
+                    for (const p of norm) { cx += p.x; cy += p.y; }
+                    return { x: cx / norm.length, y: cy / norm.length };
+                }
+                let twicearea = 0, x = 0, y = 0;
+                let n = norm.length;
+                for (let i = 0, j = n - 1; i < n; j = i++) {
+                    let p1 = norm[i], p2 = norm[j];
+                    let f = (p1.x * p2.y - p2.x * p1.y);
+                    twicearea += f;
+                    x += (p1.x + p2.x) * f;
+                    y += (p1.y + p2.y) * f;
+                }
+                twicearea *= 3;
+                if (Math.abs(twicearea) < 1e-9) {
+                    let cx = 0, cy = 0;
+                    for (const p of norm) { cx += p.x; cy += p.y; }
+                    return { x: cx / n, y: cy / n };
+                }
+                return { x: x / twicearea, y: y / twicearea };
+            }
+
+            function pointInPolygon(pt, pts) {
+                const norm = normalizeCCW(pts);
+                if (norm.length < 3) return false;
+                let inside = false;
+                for (let i = 0, j = norm.length - 1; i < norm.length; j = i++) {
+                    let xi = norm[i].x, yi = norm[i].y;
+                    let xj = norm[j].x, yj = norm[j].y;
+                    // Check if on boundary
+                    if (isPointOnSegment(pt, norm[j], norm[i])) return true;
+                    let intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+                        (pt.x < (xj - xi) * (pt.y - yi) / (yj - yi + 1e-12) + xi);
+                    if (intersect) inside = !inside;
+                }
+                return inside;
+            }
+
+            function isPointOnSegment(p, a, b) {
+                let cross = (p.y - a.y) * (b.x - a.x) - (p.x - a.x) * (b.y - a.y);
+                if (Math.abs(cross) > 1e-9) return false;
+                if (p.x < Math.min(a.x, b.x) - 1e-9 || p.x > Math.max(a.x, b.x) + 1e-9) return false;
+                if (p.y < Math.min(a.y, b.y) - 1e-9 || p.y > Math.max(a.y, b.y) + 1e-9) return false;
+                return true;
+            }
+
+            function convexHull(pts) {
+                if (!pts || pts.length === 0) return [];
+                let unique = [];
+                for (const p of pts) {
+                    if (!unique.some(u => Math.abs(u.x - p.x) < 1e-9 && Math.abs(u.y - p.y) < 1e-9)) {
+                        unique.push({ x: p.x, y: p.y });
+                    }
+                }
+                if (unique.length <= 2) return normalizeCCW(unique);
+                unique.sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
+
+                const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+
+                const lower = [];
+                for (let i = 0; i < unique.length; i++) {
+                    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], unique[i]) <= 0) {
+                        lower.pop();
+                    }
+                    lower.push(unique[i]);
+                }
+
+                const upper = [];
+                for (let i = unique.length - 1; i >= 0; i--) {
+                    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], unique[i]) <= 0) {
+                        upper.pop();
+                    }
+                    upper.push(unique[i]);
+                }
+
+                upper.pop();
+                lower.pop();
+                let hull = lower.concat(upper);
+                return normalizeCCW(hull);
+            }
+
+            function clipConvex(subjectPts, clipPts) {
+                let outputList = normalizeCCW(subjectPts);
+                let cp = normalizeCCW(clipPts);
+                if (outputList.length === 0 || cp.length === 0) return [];
+
+                const inside = (p, cp1, cp2) => {
+                    return (cp2.x - cp1.x) * (p.y - cp1.y) - (cp2.y - cp1.y) * (p.x - cp1.x) >= -1e-9;
+                };
+
+                const intersection = (cp1, cp2, s, e) => {
+                    let dc = { x: cp1.x - cp2.x, y: cp1.y - cp2.y };
+                    let dp = { x: s.x - e.x, y: s.y - e.y };
+                    let n1 = cp1.x * cp2.y - cp1.y * cp2.x;
+                    let n2 = s.x * e.y - s.y * e.x;
+                    let n3 = 1.0 / (dc.x * dp.y - dc.y * dp.x);
+                    return {
+                        x: (n1 * dp.x - n2 * dc.x) * n3,
+                        y: (n1 * dp.y - n2 * dc.y) * n3
+                    };
+                };
+
+                for (let i = 0; i < cp.length; i++) {
+                    let cp1 = cp[i];
+                    let cp2 = cp[(i + 1) % cp.length];
+                    let inputList = outputList;
+                    outputList = [];
+                    if (inputList.length === 0) break;
+                    let s = inputList[inputList.length - 1];
+                    for (let j = 0; j < inputList.length; j++) {
+                        let e = inputList[j];
+                        if (inside(e, cp1, cp2)) {
+                            if (!inside(s, cp1, cp2)) {
+                                outputList.push(intersection(cp1, cp2, s, e));
+                            }
+                            outputList.push(e);
+                        } else if (inside(s, cp1, cp2)) {
+                            outputList.push(intersection(cp1, cp2, s, e));
+                        }
+                        s = e;
+                    }
+                }
+                return normalizeCCW(outputList);
+            }
+
+            function transform(pts, { tx = 0, ty = 0, angleDeg = 0, sx = 1, sy = 1, px = 0, py = 0 }) {
+                const rad = (angleDeg * Math.PI) / 180;
+                const cos = Math.cos(rad);
+                const sin = Math.sin(rad);
+                return pts.map(p => {
+                    let x = p.x - px;
+                    let y = p.y - py;
+                    let xs = x * sx;
+                    let ys = y * sy;
+                    let xr = xs * cos - ys * sin;
+                    let yr = xs * sin + ys * cos;
+                    return {
+                        x: xr + px + tx,
+                        y: yr + py + ty
+                    };
+                });
+            }
+
+            // Simple Axis-Aligned Bounding Box Intersection & Union approximation fallback for boolean
+            function applyBoolean(idA, idB, op, outId) {
+                const sA = getShape(idA);
+                const sB = getShape(idB);
+                if (!sA || !sB) return null;
+
+                let resPts = [];
+                const ptsA = normalizeCCW(sA.pts);
+                const ptsB = normalizeCCW(sB.pts);
+
+                if (op === 'intersect') {
+                    // Sutherland-Hodgman can handle convex intersection
+                    resPts = clipConvex(ptsA, ptsB);
+                    if (resPts.length < 3) resPts = clipConvex(ptsB, ptsA);
+                } else if (op === 'union') {
+                    // Convex hull of union as approximation for convex shapes
+                    resPts = convexHull(ptsA.concat(ptsB));
+                } else if (op === 'diff') {
+                    // Simple approximation: subtract bounding or clip inverse
+                    resPts = ptsA.filter(p => !pointInPolygon(p, ptsB));
+                    if (resPts.length < 3) resPts = convexHull(ptsA);
+                }
+
+                resPts = normalizeCCW(resPts);
+                if (resPts.length < 3) return null;
+
+                const shape = addShape(outId, resPts);
+                return {
+                    id: outId,
+                    op: op,
+                    area: Math.abs(polygonArea(resPts)),
+                    polygons: [resPts],
+                    shape: shape
+                };
+            }
+
+            function addShape(id, pts, style = {}) {
+                pushState();
+                const norm = normalizeCCW(pts);
+                const existing = shapes.findIndex(s => s.id === id);
+                const newShape = { id, pts: norm, style };
+                if (existing >= 0) {
+                    shapes[existing] = newShape;
+                } else {
+                    shapes.push(newShape);
+                }
+                return newShape;
+            }
+
+            function getShape(id) {
+                return shapes.find(s => s.id === id) || null;
+            }
+
+            function listShapes() {
+                return shapes;
+            }
+
+            function undo() {
+                if (undoStack.length === 0) return false;
+                redoStack.push(JSON.stringify(shapes));
+                shapes = JSON.parse(undoStack.pop());
+                return true;
+            }
+
+            function redo() {
+                if (redoStack.length === 0) return false;
+                undoStack.push(JSON.stringify(shapes));
+                shapes = JSON.parse(redoStack.pop());
+                return true;
+            }
+
+            function exportSVG() {
+                let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">\n`;
+                for (const s of shapes) {
+                    const ptsStr = s.pts.map(p => `${p.x},${p.y}`).join(' ');
+                    svg += `  <polygon id="${s.id}" points="${ptsStr}" fill="rgba(137,180,250,0.2)" stroke="#89b4fa" stroke-width="2" />\n`;
+                }
+                svg += `</svg>`;
+                return svg;
+            }
+
+            function serialize() {
+                return JSON.stringify(shapes);
+            }
+
+            function deserialize(jsonStr) {
+                pushState();
+                shapes = JSON.parse(jsonStr);
+            }
+
+            return {
+                polygonArea, normalizeCCW, centroid, pointInPolygon, convexHull,
+                clipConvex, transform, addShape, getShape, listShapes,
+                applyBoolean, undo, redo, exportSVG, serialize, deserialize
+            };
+        })();
+
+        window.__CAD__ = CAD;
+
+        // --- UI & INTERACTION ---
+        const canvas = document.getElementById('cad-canvas');
+        const ctx = canvas.getContext('2d');
+        let panX = 400, panY = 300, zoom = 1;
+        let currentTool = 'select';
+        let selectedShapeId = null;
+        let isDragging = false;
+        let dragStart = { x: 0, y: 0 };
+        let currentPoints = [];
+        let mouseWorld = { x: 0, y: 0 };
+        let isShiftDown = false;
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            draw();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function screenToWorld(sx, sy) {
+            const rect = canvas.getBoundingClientRect();
+            const x = (sx - rect.left - panX) / zoom;
+            const y = (sy - rect.top - panY) / zoom;
+            if (isShiftDown) {
+                return { x: Math.round(x / 20) * 20, y: Math.round(y / 20) * 20 };
+            }
+            return { x, y };
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(panX, panY);
+            ctx.scale(zoom, zoom);
+
+            // Draw Grid
+            const gridSz = 20;
+            const left = -panX / zoom;
+            const top = -panY / zoom;
+            const right = left + canvas.width / zoom;
+            const bottom = top + canvas.height / zoom;
+
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+            ctx.lineWidth = 1 / zoom;
+
+            let startX = Math.floor(left / gridSz) * gridSz;
+            let startY = Math.floor(top / gridSz) * gridSz;
+
+            ctx.beginPath();
+            for (let x = startX; x < right; x += gridSz) {
+                ctx.moveTo(x, top); ctx.lineTo(x, bottom);
+            }
+            for (let y = startY; y < bottom; y += gridSz) {
+                ctx.moveTo(left, y); ctx.lineTo(right, y);
+            }
+            ctx.stroke();
+
+            // Draw Axes
+            ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.15)';
+            ctx.beginPath();
+            ctx.moveTo(left, 0); ctx.lineTo(right, 0);
+            ctx.moveTo(0, top); ctx.lineTo(0, bottom);
+            ctx.stroke();
+
+            // Draw Shapes
+            const shapes = CAD.listShapes();
+            for (const s of shapes) {
+                if (s.pts.length < 2) continue;
+                ctx.beginPath();
+                ctx.moveTo(s.pts[0].x, s.pts[0].y);
+                for (let i = 1; i < s.pts.length; i++) {
+                    ctx.lineTo(s.pts[i].x, s.pts[i].y);
+                }
+                ctx.closePath();
+
+                ctx.fillStyle = isDark ? 'rgba(137, 180, 250, 0.15)' : 'rgba(30, 102, 245, 0.15)';
+                ctx.fill();
+
+                ctx.strokeStyle = s.id === selectedShapeId ? (isDark ? '#f38ba8' : '#d20f39') : (isDark ? '#89b4fa' : '#1e66f5');
+                ctx.lineWidth = 2 / zoom;
+                ctx.stroke();
+
+                // Draw Vertices
+                ctx.fillStyle = ctx.strokeStyle;
+                for (const p of s.pts) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 3 / zoom, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Draw current creation points
+            if (currentPoints.length > 0) {
+                ctx.strokeStyle = '#a6e3a1';
+                ctx.lineWidth = 2 / zoom;
+                ctx.beginPath();
+                ctx.moveTo(currentPoints[0].x, currentPoints[0].y);
+                for (let i = 1; i < currentPoints.length; i++) {
+                    ctx.lineTo(currentPoints[i].x, currentPoints[i].y);
+                }
+                ctx.lineTo(mouseWorld.x, mouseWorld.y);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        // Mouse Events
+        canvas.addEventListener('mousedown', e => {
+            const world = screenToWorld(e.clientX, e.clientY);
+            if (e.button === 1 || (e.button === 0 && e.altKey)) { // Pan
+                isDragging = true;
+                dragStart = { x: e.clientX, y: e.clientY };
+                return;
+            }
+
+            if (currentTool === 'select') {
+                const shapes = CAD.listShapes();
+                selectedShapeId = null;
+                for (let i = shapes.length - 1; i >= 0; i--) {
+                    if (CAD.pointInPolygon(world, shapes[i].pts)) {
+                        selectedShapeId = shapes[i].id;
+                        break;
+                    }
+                }
+                updateSidebar();
+                draw();
+            } else if (currentTool === 'rect') {
+                currentPoints = [world, { x: world.x, y: world.y }];
+                isDragging = true;
+            } else if (currentTool === 'poly') {
+                if (currentPoints.length === 0) {
+                    currentPoints.push(world);
+                } else {
+                    // Check if closing polygon
+                    if (Math.hypot(world.x - currentPoints[0].x, world.y - currentPoints[0].y) < 10 / zoom && currentPoints.length >= 3) {
+                        CAD.addShape('shape_' + Date.now(), currentPoints);
+                        currentPoints = [];
+                        updateSidebar();
+                    } else {
+                        currentPoints.push(world);
+                    }
+                }
+            } else if (currentTool === 'free') {
+                currentPoints = [world];
+                isDragging = true;
+            }
+        });
+
+        canvas.addEventListener('mousemove', e => {
+            mouseWorld = screenToWorld(e.clientX, e.clientY);
+            document.getElementById('cursor-pos').innerText = `X: ${mouseWorld.x.toFixed(1)}, Y: ${mouseWorld.y.toFixed(1)}`;
+
+            if (isDragging) {
+                if (e.buttons === 4 || e.altKey) {
+                    panX += e.clientX - dragStart.x;
+                    panY += e.clientY - dragStart.y;
+                    dragStart = { x: e.clientX, y: e.clientY };
+                } else if (currentTool === 'rect' && currentPoints.length > 0) {
+                    let start = currentPoints[0];
+                    currentPoints = [
+                        start,
+                        { x: mouseWorld.x, y: start.y },
+                        mouseWorld,
+                        { x: start.x, y: mouseWorld.y }
+                    ];
+                } else if (currentTool === 'free') {
+                    currentPoints.push(mouseWorld);
+                }
+            }
+            draw();
+        });
+
+        canvas.addEventListener('mouseup', e => {
+            if (isDragging) {
+                if (currentTool === 'rect' && currentPoints.length > 0) {
+                    let p = currentPoints;
+                    CAD.addShape('rect_' + Date.now(), [p[0], p[1], p[2], p[3]]);
+                    currentPoints = [];
+                    updateSidebar();
+                } else if (currentTool === 'free' && currentPoints.length > 5) {
+                    let hull = CAD.convexHull(currentPoints);
+                    if (hull.length >= 3) {
+                        CAD.addShape('free_' + Date.now(), hull);
+                    }
+                    currentPoints = [];
+                    updateSidebar();
+                }
+                isDragging = false;
+            }
+        });
+
+        canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            const zoomFactor = 1.1;
+            if (e.deltaY < 0) {
+                zoom *= zoomFactor;
+            } else {
+                zoom /= zoomFactor;
+            }
+            draw();
+        }, { passive: false });
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Shift') { isShiftDown = true; document.getElementById('snap-status').innerText = 'Snap: ON (Grid 20px)'; }
+            if (e.ctrlKey && e.key === 'z') { CAD.undo(); updateSidebar(); draw(); }
+            if (e.ctrlKey && e.key === 'y') { CAD.redo(); updateSidebar(); draw(); }
+        });
+        window.addEventListener('keyup', e => {
+            if (e.key === 'Shift') { isShiftDown = false; document.getElementById('snap-status').innerText = 'Snap: OFF (Hold Shift)'; }
+        });
+
+        // UI Wiring
+        function updateSidebar() {
+            const list = document.getElementById('shape-list');
+            list.innerHTML = '';
+            const shapes = CAD.listShapes();
+            document.getElementById('shape-count').innerText = `Shapes: ${shapes.length}`;
+
+            shapes.forEach(s => {
+                const div = document.createElement('div');
+                div.className = `shape-item ${s.id === selectedShapeId ? 'selected' : ''}`;
+                div.innerHTML = `<span><b>${s.id}</b> (${s.pts.length} pts)</span><span>Area: ${Math.abs(CAD.polygonArea(s.pts)).toFixed(1)}</span>`;
+                div.onclick = () => {
+                    selectedShapeId = s.id;
+                    updateSidebar();
+                    draw();
+                };
+                list.appendChild(div);
+            });
+        }
+
+        // Tool buttons
+        ['select', 'rect', 'poly', 'free'].forEach(t => {
+            document.getElementById(`tool-${t}`).onclick = function() {
+                document.querySelectorAll('.toolbar button').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentTool = t;
+                currentPoints = [];
+            };
+        });
+
+        document.getElementById('btn-undo').onclick = () => { CAD.undo(); updateSidebar(); draw(); };
+        document.getElementById('btn-redo').onclick = () => { CAD.redo(); updateSidebar(); draw(); };
+        
+        document.getElementById('btn-hull').onclick = () => {
+            if (!selectedShapeId) return;
+            const s = CAD.getShape(selectedShapeId);
+            if (s) {
+                const hull = CAD.convexHull(s.pts);
+                CAD.addShape(selectedShapeId + '_hull', hull);
+                updateSidebar();
+                draw();
+            }
+        };
+
+        document.getElementById('btn-bool').onclick = () => {
+            const shapes = CAD.listShapes();
+            if (shapes.length < 2) return;
+            let idA = selectedShapeId || shapes[0].id;
+            let idB = shapes.find(s => s.id !== idA)?.id;
+            if (!idB) return;
+            const op = document.getElementById('bool-op').value;
+            CAD.applyBoolean(idA, idB, op, `bool_${Date.now()}`);
+            updateSidebar();
+            draw();
+        };
+
+        document.getElementById('btn-transform').onclick = () => {
+            if (!selectedShapeId) return;
+            const s = CAD.getShape(selectedShapeId);
+            if (!s) return;
+            const tx = parseFloat(document.getElementById('tr-tx').value) || 0;
+            const ty = parseFloat(document.getElementById('tr-ty').value) || 0;
+            const angleDeg = parseFloat(document.getElementById('tr-angle').value) || 0;
+            const sx = parseFloat(document.getElementById('tr-sx').value) || 1;
+            const sy = parseFloat(document.getElementById('tr-sy').value) || 1;
+            const cent = CAD.centroid(s.pts);
+
+            const newPts = CAD.transform(s.pts, { tx, ty, angleDeg, sx, sy, px: cent.x, py: cent.y });
+            CAD.addShape(selectedShapeId, newPts);
+            updateSidebar();
+            draw();
+        };
+
+        document.getElementById('btn-export').onclick = () => {
+            const svg = CAD.exportSVG();
+            const blob = new Blob([svg], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'studio_export.svg';
+            a.click();
+        };
+
+        document.getElementById('btn-theme').onclick = () => {
+            const body = document.body;
+            const current = body.getAttribute('data-theme');
+            body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+            draw();
+        };
+
+        // Initial setup
+        resizeCanvas();
+        // Add a default demo shape
+        CAD.addShape('demo_rect', [
+            {x: -50, y: -50}, {x: 50, y: -50}, {x: 50, y: 50}, {x: -50, y: 50}
+        ]);
+        updateSidebar();
+        draw();
+    </script>
+</body>
+</html>

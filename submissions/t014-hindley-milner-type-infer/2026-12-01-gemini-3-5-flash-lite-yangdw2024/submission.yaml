@@ -1,0 +1,133 @@
+task_id: t014-hindley-milner-type-infer
+model_id: gemini-3-5-flash-lite
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.001
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-3.5-flash-lite
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: default
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-3-5-flash-lite
+    --task t014-hindley-milner-type-infer --temperature 0.0
+scores:
+  auto_pass_rate: 0.1364
+  rubric_scores:
+    unification_occurs: 1.1
+    let_polymorphism: 1.1
+    adt_pattern_match: 1.1
+    canonical_formatting: 1.1
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 3/22 tests (13.6%)
+    in 20.5s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T03:16:15Z'
+  tests_sha256: 5cea16d5d1627ae71d9a0cd41c2f86149693e7e2ae39d3ab637a11fe2c07b9d7
+  passed_tests: 3
+  total_tests: 22
+  test_cases:
+  - name: tests.test_hm_infer::test_01_literals_and_comments
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_hm_infer::test_02_builtin_env_signatures
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'forall a, b....-> Pair[a, b]' == 'forall a b.\
+      \ ...-> Pair[a, b]'\n  \n  - forall a b. a -> b -> Pair[a, b]\n  + forall a,\
+      \ b. a -> b -> Pair[a, b]\n  ?         +"
+  - name: tests.test_hm_infer::test_03_explicit_app_and_multi_arg_sugar
+    passed: false
+    duration_ms: 1.0
+    message: 'hm_infer.TypeInferenceError: Cannot unify Int -> Int and t1'
+  - name: tests.test_hm_infer::test_04_combinators_id_const_compose_s
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'forall a, b. a -> b -> a' == 'forall a b. a\
+      \ -> b -> a'\n  \n  - forall a b. a -> b -> a\n  + forall a, b. a -> b -> a\n\
+      \  ?         +"
+  - name: tests.test_hm_infer::test_05_let_polymorphism
+    passed: false
+    duration_ms: 0.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_06_lambda_param_not_generalized
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_hm_infer::test_07_ftv_env_prevents_unsound_generalization
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_08_occurs_check_infinite_types
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'UNIFICATION_MISMATCH' == 'OCCURS_CHECK'\n  \n\
+      \  - OCCURS_CHECK\n  + UNIFICATION_MISMATCH"
+  - name: tests.test_hm_infer::test_09_if_expression_and_mismatches
+    passed: false
+    duration_ms: 1.0
+    message: 'hm_infer.TypeInferenceError: Cannot unify Option[t2] and t4'
+  - name: tests.test_hm_infer::test_10_letrec_factorial
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_11_letrec_polymorphic_length
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_12_letrec_polymorphic_map
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_13_letrec_polymorphic_foldl
+    passed: false
+    duration_ms: 0.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_14_option_match_both_orders
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_15_list_match_head_option
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_16_non_exhaustive_match_errors
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_17_match_type_mismatch_errors
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_18_shadow_scoping
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_19_unbound_variable_errors
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_20_syntax_errors
+    passed: false
+    duration_ms: 1.0
+    message: 'TypeError: object of type ''SList'' has no len()'
+  - name: tests.test_hm_infer::test_21_canonical_alpha_normalization_and_parens
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'forall a, b,...> b -> a -> c' == 'forall a b\
+      \ c...> b -> a -> c'\n  \n  - forall a b c. (a -> b -> c) -> b -> a -> c\n \
+      \ + forall a, b, c. (a -> b -> c) -> b -> a -> c\n  ?         +  +"
+  - name: tests.test_hm_infer::test_22_zero_third_party_imports
+    passed: true
+    duration_ms: 7.0
+    message: ''

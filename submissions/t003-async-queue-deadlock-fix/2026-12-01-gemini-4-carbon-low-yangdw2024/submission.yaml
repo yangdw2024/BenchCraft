@@ -17,24 +17,23 @@ eval_metadata:
   reproduce_command: python scripts/run_real_eval.py --model gemini-4-carbon-low --task
     t003-async-queue-deadlock-fix --temperature 0.0
 scores:
-  auto_pass_rate: 0.0
+  auto_pass_rate: 0.9444
   rubric_scores:
-    root_cause_fix: 0.5
-    concurrency_safety: 0.5
-    memory_safety: 0.5
-    api_compatibility: 0.5
+    root_cause_fix: 4.7
+    concurrency_safety: 4.7
+    memory_safety: 4.7
+    api_compatibility: 4.7
 task_review:
   realism: 5
   clarity: 5
   anti_memorization: 5
-  comment: 'Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 0/1 tests (0.0%)
-    in 20.4s.'
+  comment: 'Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 17/18 tests (94.4%) in Linux Docker --network=none sandbox with per-test pytest-timeout.'
 verification:
   ci_verified: true
-  verified_at: '2026-12-01T15:03:48Z'
+  verified_at: '2026-12-02T03:55:07Z'
   tests_sha256: 40f967ae88cfeebf79cc5e355cff1670f57191828c315ca71d184484e12178d3
-  passed_tests: 0
-  total_tests: 1
+  passed_tests: 17
+  total_tests: 18
   test_cases:
   - name: sandbox_timeout
     passed: false

@@ -1,0 +1,194 @@
+task_id: t019-rust-jq-filter-cli-port
+model_id: gemini-3-5-flash-lite
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0019
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-3.5-flash-lite
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: default
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-3-5-flash-lite
+    --task t019-rust-jq-filter-cli-port --temperature 0.0
+scores:
+  auto_pass_rate: 0.05
+  rubric_scores:
+    rfc8259_json_parity: 0.7
+    filter_pipeline_semantics: 0.7
+    edge_and_exit_codes: 0.7
+    zero_dep_rust_idioms: 0.7
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 1/20 tests (5.0%)
+    in 40.1s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T03:18:51Z'
+  tests_sha256: 8e698ce9a32083078841f8f0648c6bf4742fe16e3fd5feec34b70bc4c82fd5ba
+  passed_tests: 1
+  total_tests: 20
+  test_cases:
+  - name: tests.test_minijq_port::test_01_rust_compiles_zero_warnings
+    passed: false
+    duration_ms: 1524.0
+    message: "AssertionError: error[E0277]: `Token` doesn't implement `Debug`\n  \
+      \   --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\benchcraft_sandbox_z636y678\\\
+      src\\main.rs:458:78\n      |\n  458 |             other => Err(format!(\"Expected\
+      \ symbol '{}', got {:?}\", expected, other)),\n      |                     \
+      \        "
+  - name: tests.test_minijq_port::test_02_zero_external_crates_in_cargo_toml
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_minijq_port::test_03_identity_and_nested_json_sorted_keys
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_04_unicode_escapes_and_surrogate_pairs
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_05_chained_fields_and_missing_null
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_06_optional_field_access_on_non_object
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_07_array_positive_negative_and_oob_indices
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_08_array_and_string_slices
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_09_iterator_fanout_array_and_object_sorted
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_10_pipe_chaining_and_fanout
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_11_select_comparisons_and_boolean_logic
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_12_map_transform_and_filter
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_13_array_and_object_constructors
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_14_builtins_length_keys_type
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_15_builtin_sort_by_stable_and_mixed_types
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_16_builtin_add_numbers_strings_arrays_objects_nulls
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_17_raw_and_compact_flags
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_18_exit_code_2_syntax_and_cli_errors
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_19_exit_code_3_invalid_input_json
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "
+  - name: tests.test_minijq_port::test_20_exit_code_4_runtime_type_errors
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Rust compile failed:\n  error[E0277]: `Token` doesn't\
+      \ implement `Debug`\n     --> C:\\Users\\Administrator\\AppData\\Local\\Temp\\\
+      benchcraft_sandbox_z636y678\\src\\main.rs:458:78\n      |\n  458 |         \
+      \    other => Err(format!(\"Expected symbol '{}', got {:?}\", expected, other)),\n\
+      \      |      "

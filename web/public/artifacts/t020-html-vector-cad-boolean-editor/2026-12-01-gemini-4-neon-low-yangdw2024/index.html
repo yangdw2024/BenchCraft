@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Vector CAD &amp; Polygon Geometry Studio</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-alt: #162032;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --danger: #f87171;
+    --success: #34d399;
+    --grid-minor: rgba(148, 163, 184, 0.1);
+    --grid-major: rgba(148, 163, 184, 0.24);
+    --axis: rgba(56, 189, 248, 0.45);
+    --canvas-bg: #0b1220;
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-alt: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --danger: #dc2626;
+    --success: #059669;
+    --grid-minor: rgba(15, 23, 42, 0.06);
+    --grid-major: rgba(15, 23, 42, 0.14);
+    --axis: rgba(2, 132, 199, 0.45);
+    --canvas-bg: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--accent);
+    margin-right: 8px;
+    letter-spacing: 0.3px;
+  }
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-right: 8px;
+    border-right: 1px solid var(--border);
+  }
+  .toolbar-group:last-child { border-right: none; margin-left: auto; padding-right: 0; }
+  button, select, input[type="number"] {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  button:hover { border-color: var(--accent); }
+  button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  button.danger:hover { border-color: var(--danger); color: var(--danger); }
+  input[type="number"] { width: 58px; cursor: text; padding: 4px 6px; }
+  label.inline { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+  .viewport-wrap {
+    flex: 1;
+    position: relative;
+    background: var(--canvas-bg);
+    overflow: hidden;
+  }
+  #cad-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .hud-coords {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--text);
+    pointer-events: none;
+    opacity: 0.92;
+  }
+  .hud-hint {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    pointer-events: none;
+    opacity: 0.9;
+  }
+  aside.inspector {
+    width: 280px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-section {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .transform-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .transform-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .transform-grid input { width: 100%; }
+  .shape-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .shape-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 9px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .shape-item.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .shape-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .shape-info { min-width: 0; }
+  .shape-id { font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shape-stats { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .shape-del { padding: 2px 6px; font-size: 11px; }
+
+  footer.status {
+    padding: 5px 12px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <span class="brand">CAD Studio 2D</span>
+
+    <div class="toolbar-group">
+      <button id="tool-select" class="active" title="Select shapes (Shift+Click for multi-select)">Select</button>
+      <button id="tool-rect" title="Add Rectangle">Rect</button>
+      <button id="tool-poly" title="Add Regular Polygon">Reg Poly</button>
+      <input id="poly-sides" type="number" min="3" max="24" value="6" title="Polygon sides">
+      <button id="tool-freehand" title="Click to place vertices, double-click to finish">Freehand</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="op-union" title="Boolean Union of 2 selected shapes">Union</button>
+      <button id="op-intersect" title="Boolean Intersect of 2 selected shapes">Intersect</button>
+      <button id="op-diff" title="Boolean Diff (A \ B) of 2 selected shapes">Diff</button>
+      <button id="op-hull" title="Convex Hull of selected or all shapes">Convex Hull</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btn-undo" title="Undo">Undo</button>
+      <button id="btn-redo" title="Redo">Redo</button>
+      <button id="btn-export" title="Export SVG">Export SVG</button>
+    </div>
+
+    <div class="toolbar-group">
+      <label class="inline"><input id="chk-snap" type="checkbox" checked> Snap</label>
+      <button id="btn-reset-view" title="Reset Pan/Zoom">Reset View</button>
+      <button id="btn-theme" title="Toggle Dark / Light theme">Theme</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="viewport-wrap">
+      <canvas id="cad-canvas"></canvas>
+      <div class="hud-hint" id="hud-hint">Select: Click shape (Shift+Click for 2nd). Wheel: Zoom. Right/Middle drag: Pan.</div>
+      <div class="hud-coords" id="hud-coords">x: 0.0, y: 0.0</div>
+    </div>
+
+    <aside class="inspector">
+      <div class="panel-section">
+        <div class="panel-title">Transform Selected</div>
+        <div class="transform-grid">
+          <label>Rotate (deg)<input id="tf-angle" type="number" value="15" step="5"></label>
+          <label>Scale X / Y<input id="tf-scale" type="number" value="1.1" step="0.1"></label>
+          <label>Translate X<input id="tf-tx" type="number" value="0" step="10"></label>
+          <label>Translate Y<input id="tf-ty" type="number" value="0" step="10"></label>
+        </div>
+        <button id="btn-apply-tf" style="width:100%">Apply Rotate / Scale / Move</button>
+      </div>
+
+      <div class="panel-section" style="padding-bottom:6px;border-bottom:none;">
+        <div class="panel-title" style="margin-bottom:0;">Shapes Inspector (<span id="shape-count">0</span>)</div>
+      </div>
+      <div class="shape-list" id="shape-list"></div>
+    </aside>
+  </div>
+
+  <footer class="status">
+    <span id="status-msg">Ready.</span>
+    <span>Cartesian +Y Up | window.__CAD__ API Active</span>
+  </footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const EPS = 1e-9;
+  const WELD_EPS = 1e-6;
+  const PALETTE = [
+    '#38bdf8', '#f472b6', '#34d399', '#fbbf24',
+    '#a78bfa', '#fb7185', '#2dd4bf', '#60a5fa'
+  ];
+
+  // =========================================================================
+  // 1. DETERMINISTIC COMPUTATIONAL GEOMETRY KERNEL
+  // =========================================================================
+
+  function clonePts(pts) {
+    if (!Array.isArray(pts)) return [];
+    return pts.map(p => ({ x: Number(p.x), y: Number(p.y) }));
+  }
+
+  function cross2(o, a, b) {
+    return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  }
+
+  function dist2(a, b) {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    return dx * dx + dy * dy;
+  }
+
+  function polygonArea(pts) {
+    if (!Array.isArray(pts) || pts.length < 3) return 0;
+    let sum = 0;
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % n];
+      sum += a.x * b.y - b.x * a.y;
+    }
+    return 0.5 * sum;
+  }
+
+  function normalizeCCW(pts) {
+    const copy = clonePts(pts);
+    if (copy.length < 3) return copy;
+    if (polygonArea(copy) < 0) copy.reverse();
+    return copy;
+  }
+
+  function centroid(pts) {
+    if (!Array.isArray(pts) || pts.length === 0) return { x: 0, y: 0 };
+    const n = pts.length;
+    if (n < 3) {
+      let sx = 0, sy = 0;
+      for (const p of pts) { sx += p.x; sy += p.y; }
+      return { x: sx / n, y: sy / n };
+    }
+    const area = polygonArea(pts);
+    if (Math.abs(area) < 1e-12) {
+      let sx = 0, sy = 0;
+      for (const p of pts) { sx += p.x; sy += p.y; }
+      return { x: sx / n, y: sy / n };
+    }
+    let cx = 0, cy = 0;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % n];
+      const f = a.x * b.y - b.x * a.y;
+      cx += (a.x + b.x) * f;
+      cy += (a.y + b.y) * f;
+    }
+    const denom = 6 * area;
+    return { x: cx / denom, y: cy / denom };
+  }
+
+  function pointOnSegment(pt, a, b, eps = 1e-9) {
+    const abx = b.x - a.x;
+    const aby = b.y - a.y;
+    const apx = pt.x - a.x;
+    const apy = pt.y - a.y;
+    const lenSq = abx * abx + aby * aby;
+    if (lenSq <= eps * eps) {
+      return dist2(pt, a) <= eps * eps;
+    }
+    const cross = Math.abs(abx * apy - aby * apx);
+    if (cross > eps * Math.sqrt(lenSq)) return false;
+    const dot = apx * abx + apy * aby;
+    if (dot < -eps * Math.sqrt(lenSq) || dot > lenSq + eps * Math.sqrt(lenSq)) return false;
+    return true;
+  }
+
+  function pointOnBoundary(pt, pts, eps = 1e-9) {
+    if (!Array.isArray(pts) || pts.length < 2) return false;
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      if (pointOnSegment(pt, pts[i], pts[(i + 1) % n], eps)) return true;
+    }
+    return false;
+  }
+
+  function pointInPolygon(pt, pts) {
+    if (!Array.isArray(pts) || pts.length < 3) return false;
+    if (pointOnBoundary(pt, pts, 1e-9)) return true;
+    let inside = false;
+    const n = pts.length;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const xi = pts[i].x, yi = pts[i].y;
+      const xj = pts[j].x, yj = pts[j].y;
+      const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+        (pt.x < ((xj - xi) * (pt.y - yi)) / (yj - yi) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function convexHull(pts) {
+    if (!Array.isArray(pts) || pts.length === 0) return [];
+    const sorted = clonePts(pts).sort((a, b) => (a.x !== b.x ? a.x - b.x : a.y - b.y));
+    const unique = [];
+    for (const p of sorted) {
+      if (unique.length === 0 || dist2(unique[unique.length - 1], p) > 1e-18) {
+        unique.push(p);
+      }
+    }
+    if (unique.length <= 2) return unique;
+
+    const lower = [];
+    for (const p of unique) {
+      while (lower.length >= 2 && cross2(lower[lower.length - 2], lower[lower.length - 1], p) <= EPS) {
+        lower.pop();
+      }
+      lower.push(p);
+    }
+    const upper = [];
+    for (let i = unique.length - 1; i >= 0; i--) {
+      const p = unique[i];
+      while (upper.length >= 2 && cross2(upper[upper.length - 2], upper[upper.length - 1], p) <= EPS) {
+        upper.pop();
+      }
+      upper.push(p);
+    }
+    lower.pop();
+    upper.pop();
+    return lower.concat(upper);
+  }
+
+  function lineIntersection(a, b, c, d) {
+    const abx = b.x - a.x, aby = b.y - a.y;
+    const cdx = d.x - c.x, cdy = d.y - c.y;
+    const denom = abx * cdy - aby * cdx;
+    if (Math.abs(denom) < 1e-12) return null;
+    const t = ((c.x - a.x) * cdy - (c.y - a.y) * cdx) / denom;
+    return { x: a.x + t * abx, y: a.y + t * aby };
+  }
+
+  function cleanPolygon(pts, eps = 1e-8) {
+    if (!pts || pts.length < 3) return [];
+    const dedup = [];
+    for (const p of pts) {
+      if (dedup.length === 0 || dist2(dedup[dedup.length - 1], p) > eps * eps) {
+        dedup.push({ x: p.x, y: p.y });
+      }
+    }
+    while (dedup.length > 1 && dist2(dedup[0], dedup[dedup.length - 1]) <= eps * eps) {
+      dedup.pop();
+    }
+    if (dedup.length < 3) return [];
+    const out = [];
+    const n = dedup.length;
+    for (let i = 0; i < n; i++) {
+      const prev = dedup[(i - 1 + n) % n];
+      const curr = dedup[i];
+      const next = dedup[(i + 1) % n];
+      const area2 = Math.abs(cross2(prev, curr, next));
+      const base = Math.sqrt(dist2(prev, next));
+      if (area2 > eps * Math.max(1, base)) {
+        out.push(curr);
+      }
+    }
+    return out.length >= 3 ? out : [];
+  }
+
+  function clipConvex(subjectPts, clipPts) {
+    if (!Array.isArray(subjectPts) || subjectPts.length < 3) return [];
+    if (!Array.isArray(clipPts) || clipPts.length < 3) return [];
+    const clip = normalizeCCW(clipPts);
+    let output = normalizeCCW(subjectPts);
+
+    for (let i = 0; i < clip.length; i++) {
+      const c1 = clip[i];
+      const c2 = clip[(i + 1) % clip.length];
+      const input = output;
+      output = [];
+      if (input.length === 0) break;
+
+      let s = input[input.length - 1];
+      let sInside = cross2(c1, c2, s) >= -1e-9;
+
+      for (let j = 0; j < input.length; j++) {
+        const e = input[j];
+        const eInside = cross2(c1, c2, e) >= -1e-9;
+        if (eInside) {
+          if (!sInside) {
+            const inter = lineIntersection(s, e, c1, c2);
+            if (inter) output.push(inter);
+          }
+          output.push(e);
+        } else if (sInside) {
+          const inter = lineIntersection(s, e, c1, c2);
+          if (inter) output.push(inter);
+        }
+        s = e;
+        sInside = eInside;
+      }
+    }
+
+    const cleaned = cleanPolygon(output, 1e-7);
+    if (cleaned.length < 3 || Math.abs(polygonArea(cleaned)) < 1e-8) return [];
+    return normalizeCCW(cleaned);
+  }
+
+  function transform(pts, opts = {}) {
+    const {
+      tx = 0,
+      ty = 0,
+      angleDeg = 0,
+      sx = 1,
+      sy = 1,
+      px = 0,
+      py = 0
+    } = opts || {};
+    const rad = (angleDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    return clonePts(pts).map(p => {
+      const dx = (p.x - px) * sx;
+      const dy = (p.y - py) * sy;
+      const rx = dx * cos - dy * sin;
+      const ry = dx * sin + dy * cos;
+      return {
+        x: rx + px + tx,
+        y: ry + py + ty
+      };
+    });
+  }
+
+  // =========================================================================
+  // 2. EXACT 2D PLANAR ARRANGEMENT BOOLEAN ENGINE (UNION / INTERSECT / DIFF)
+  // =========================================================================
+
+  function segmentSplitParams(a, b, c, d) {
+    const abx = b.x - a.x, aby = b.y - a.y;
+    const cdx = d.x - c.x, cdy = d.y - c.y;
+    const denom = abx * cdy - aby * cdx;
+    const tList = [];
+    if (Math.abs(denom) > 1e-11) {
+      const t = ((c.x - a.x) * cdy - (c.y - a.y) * cdx) / denom;
+      const u = ((c.x - a.x) * aby - (c.y - a.y) * abx) / denom;
+      if (t >= -1e-9 && t <= 1 + 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) {
+        tList.push(Math.max(0, Math.min(1, t)));
+      }
+    } else {
+      // Parallel / collinear: check if c or d lies on segment ab
+      const lenSq = abx * abx + aby * aby;
+      if (lenSq > 1e-18) {
+        if (pointOnSegment(c, a, b, 1e-7)) {
+          const tc = ((c.x - a.x) * abx + (c.y - a.y) * aby) / lenSq;
+          tList.push(Math.max(0, Math.min(1, tc)));
+        }
+        if (pointOnSegment(d, a, b, 1e-7)) {
+          const td = ((d.x - a.x) * abx + (d.y - a.y) * aby) / lenSq;
+          tList.push(Math.max(0, Math.min(1, td)));
+        }
+      }
+    }
+    return tList;
+  }
+
+  function subdividePolygonEdges(poly, otherPoly) {
+    const segs = [];
+    const n = poly.length;
+    const m = otherPoly.length;
+    for (let i = 0; i < n; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % n];
+      const params = [0, 1];
+      for (let j = 0; j < m; j++) {
+        const c = otherPoly[j];
+        const d = otherPoly[(j + 1) % m];
+        const ts = segmentSplitParams(a, b, c, d);
+        for (const t of ts) params.push(t);
+      }
+      params.sort((x, y) => x - y);
+      const uniqueT = [params[0]];
+      for (let k = 1; k < params.length; k++) {
+        if (params[k] - uniqueT[uniqueT.length - 1] > 1e-7) {
+          uniqueT.push(params[k]);
+        }
+      }
+      for (let k = 0; k < uniqueT.length - 1; k++) {
+        const t0 = uniqueT[k];
+        const t1 = uniqueT[k + 1];
+        const p0 = { x: a.x + t0 * (b.x - a.x), y: a.y + t0 * (b.y - a.y) };
+        const p1 = { x: a.x + t1 * (b.x - a.x), y: a.y + t1 * (b.y - a.y) };
+        if (dist2(p0, p1) > WELD_EPS * WELD_EPS) {
+          segs.push({ a: p0, b: p1 });
+        }
+      }
+    }
+    return segs;
+  }
+
+  function computeBooleanPolygons(polyA, polyB, op) {
+    const A = normalizeCCW(polyA);
+    const B = normalizeCCW(polyB);
+    if (A.length < 3 || B.length < 3) return { polygons: [], area: 0 };
+
+    const segsA = subdividePolygonEdges(A, B);
+    const segsB = subdividePolygonEdges(B, A);
+
+    // Weld vertices
+    const verts = [];
+    function getVertId(p) {
+      for (let i = 0; i < verts.length; i++) {
+        if (dist2(verts[i], p) <= WELD_EPS * WELD_EPS) return i;
+      }
+      verts.push({ x: p.x, y: p.y });
+      return verts.length - 1;
+    }
+
+    const edgesA = [];
+    const mapA = new Map();
+    for (const s of segsA) {
+      const u = getVertId(s.a);
+      const v = getVertId(s.b);
+      if (u === v) continue;
+      edgesA.push({ u, v });
+      mapA.set(`${u},${v}`, true);
+    }
+
+    const edgesB = [];
+    const mapB = new Map();
+    for (const s of segsB) {
+      const u = getVertId(s.a);
+      const v = getVertId(s.b);
+      if (u === v) continue;
+      edgesB.push({ u, v });
+      mapB.set(`${u},${v}`, true);
+    }
+
+    const selected = [];
+    const selectedSet = new Set();
+    function addEdge(u, v) {
+      const key = `${u},${v}`;
+      if (!selectedSet.has(key)) {
+        selectedSet.add(key);
+        selected.push({ u, v, used: false });
+      }
+    }
+
+    function classifyMid(u, v, poly) {
+      const mid = { x: 0.5 * (verts[u].x + verts[v].x), y: 0.5 * (verts[u].y + verts[v].y) };
+      if (pointOnBoundary(mid, poly, 1e-6)) return 'on';
+      return pointInPolygon(mid, poly) ? 'in' : 'out';
+    }
+
+    // Select edges from A
+    for (const e of edgesA) {
+      const sameInB = mapB.has(`${e.u},${e.v}`);
+      const oppInB = mapB.has(`${e.v},${e.u}`);
+      if (sameInB) {
+        if (op === 'intersect' || op === 'union') addEdge(e.u, e.v);
+      } else if (oppInB) {
+        if (op === 'diff') addEdge(e.u, e.v);
+      } else {
+        const cls = classifyMid(e.u, e.v, B);
+        if (op === 'intersect' && cls === 'in') addEdge(e.u, e.v);
+        if (op === 'union' && cls === 'out') addEdge(e.u, e.v);
+        if (op === 'diff' && cls === 'out') addEdge(e.u, e.v);
+      }
+    }
+
+    // Select edges from B
+    for (const e of edgesB) {
+      const sameInA = mapA.has(`${e.u},${e.v}`);
+      const oppInA = mapA.has(`${e.v},${e.u}`);
+      if (sameInA || oppInA) continue; // already handled above
+      const cls = classifyMid(e.u, e.v, A);
+      if (op === 'intersect' && cls === 'in') addEdge(e.u, e.v);
+      if (op === 'union' && cls === 'out') addEdge(e.u, e.v);
+      if (op === 'diff' && cls === 'in') addEdge(e.v, e.u); // reversed for A \ B
+    }
+
+    if (selected.length === 0) return { polygons: [], area: 0 };
+
+    // Build outgoing adjacency
+    const outMap = new Map();
+    for (const e of selected) {
+      if (!outMap.has(e.u)) outMap.set(e.u, []);
+      outMap.get(e.u).push(e);
+    }
+
+    // Trace closed loops
+    const loops = [];
+    for (const startEdge of selected) {
+      if (startEdge.used) continue;
+      const loopVerts = [verts[startEdge.u]];
+      let curr = startEdge;
+      curr.used = true;
+      let guard = 0;
+
+      while (curr.v !== startEdge.u && guard++ < selected.length + 5) {
+        loopVerts.push(verts[curr.v]);
+        const candidates = (outMap.get(curr.v) || []).filter(e => !e.used);
+        if (candidates.length === 0) break;
+        if (candidates.length === 1) {
+          curr = candidates[0];
+        } else {
+          // Pick sharpest right turn (largest CCW angle from back-vector) to avoid self-crossing
+          const pPrev = verts[curr.u];
+          const pCurr = verts[curr.v];
+          const backAngle = Math.atan2(pPrev.y - pCurr.y, pPrev.x - pCurr.x);
+          let best = candidates[0];
+          let bestScore = -1;
+          for (const cand of candidates) {
+            const pNext = verts[cand.v];
+            const fwdAngle = Math.atan2(pNext.y - pCurr.y, pNext.x - pCurr.x);
+            let diff = fwdAngle - backAngle;
+            while (diff <= 0) diff += 2 * Math.PI;
+            while (diff > 2 * Math.PI) diff -= 2 * Math.PI;
+            if (diff > bestScore) {
+              bestScore = diff;
+              best = cand;
+            }
+          }
+          curr = best;
+        }
+        curr.used = true;
+      }
+
+      if (curr.v === startEdge.u && loopVerts.length >= 3) {
+        const cleaned = cleanPolygon(loopVerts, 1e-6);
+        if (cleaned.length >= 3 && Math.abs(polygonArea(cleaned)) > 1e-7) {
+          loops.push(cleaned);
+        }
+      }
+    }
+
+    let totalArea = 0;
+    for (const lp of loops) totalArea += polygonArea(lp);
+
+    // Sort outer loops (positive area) first, largest first
+    loops.sort((p1, p2) => polygonArea(p2) - polygonArea(p1));
+    if (totalArea < 1e-7) return { polygons: [], area: 0 };
+    return { polygons: loops, area: totalArea };
+  }
+
+  // =========================================================================
+  // 3. SCENE & STATE MANAGEMENT
+  // =========================================================================
+
+  let shapes = [];
+  let undoStack = [];
+  let redoStack = [];
+  let selectedIds = [];
+  let colorIdx = 0;
+  let shapeCounter = 1;
+
+  function takeSnapshot() {
+    return JSON.stringify(shapes);
+  }
+
+  function pushUndo() {
+    undoStack.push(takeSnapshot());
+    if (undoStack.length > 100) undoStack.shift();
+    redoStack = [];
+  }
+
+  function nextColor() {
+    return PALETTE[colorIdx++ % PALETTE.length];
+  }
+
+  function addShape(id, pts, style) {
+    pushUndo();
+    const normPts = normalizeCCW(pts);
+    const existingIdx = shapes.findIndex(s => s.id === id);
+    const defaultStyle = {
+      fill: nextColor(),
+      fillOpacity: 0.28,
+      stroke: '#e2e8f0',
+      strokeWidth: 1.5
+    };
+    const mergedStyle = Object.assign({}, defaultStyle, style || {});
+    if (style && style.fill && !style.stroke) mergedStyle.stroke = style.fill;
+    else if (!style) mergedStyle.stroke = mergedStyle.fill;
+
+    const shape = { id: String(id), pts: normPts, style: mergedStyle };
+    if (existingIdx >= 0) shapes[existingIdx] = shape;
+    else shapes.push(shape);
+
+    onSceneChanged();
+    return shape;
+  }
+
+  function removeShape(id) {
+    const idx = shapes.findIndex(s => s.id === id);
+    if (idx < 0) return false;
+    pushUndo();
+    shapes.splice(idx, 1);
+    selectedIds = selectedIds.filter(sid => sid !== id);
+    onSceneChanged();
+    return true;
+  }
+
+  function getShape(id) {
+    return shapes.find(s => s.id === id) || null;
+  }
+
+  function listShapes() {
+    return shapes.map(s => ({
+      id: s.id,
+      pts: clonePts(s.pts),
+      style: Object.assign({}, s.style)
+    }));
+  }
+
+  function applyBoolean(idA, idB, op, outId) {
+    const shapeA = getShape(idA);
+    const shapeB = getShape(idB);
+    if (!shapeA || !shapeB) {
+      return { id: outId, op, area: 0, polygons: [], shape: null };
+    }
+    const { polygons, area } = computeBooleanPolygons(shapeA.pts, shapeB.pts, op);
+    if (polygons.length === 0 || area <= 1e-7) {
+      return { id: outId, op, area: 0, polygons: [], shape: null };
+    }
+    const stored = addShape(outId, polygons[0], {
+      fill: op === 'intersect' ? '#34d399' : op === 'union' ? '#38bdf8' : '#fbbf24',
+      fillOpacity: 0.35
+    });
+    return {
+      id: outId,
+      op,
+      area,
+      polygons,
+      shape: stored
+    };
+  }
+
+  function undo() {
+    if (undoStack.length === 0) return false;
+    redoStack.push(takeSnapshot());
+    shapes = JSON.parse(undoStack.pop());
+    selectedIds = selectedIds.filter(id => shapes.some(s => s.id === id));
+    onSceneChanged();
+    return true;
+  }
+
+  function redo() {
+    if (redoStack.length === 0) return false;
+    undoStack.push(takeSnapshot());
+    shapes = JSON.parse(redoStack.pop());
+    selectedIds = selectedIds.filter(id => shapes.some(s => s.id === id));
+    onSceneChanged();
+    return true;
+  }
+
+  function exportSVG() {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const s of shapes) {
+      for (const p of s.pts) {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+      }
+    }
+    if (!isFinite(minX)) { minX = -100; minY = -100; maxX = 100; maxY = 100; }
+    const pad = 20;
+    const vx = (minX - pad).toFixed(2);
+    const vy = (minY - pad).toFixed(2);
+    const vw = (maxX - minX + pad * 2).toFixed(2);
+    const vh = (maxY - minY + pad * 2).toFixed(2);
+
+    const polys = shapes.map(s => {
+      const ptsStr = s.pts.map(p => `${Number(p.x.toFixed(4))},${Number(p.y.toFixed(4))}`).join(' ');
+      const fill = (s.style && s.style.fill) || '#38bdf8';
+      const fillOp = (s.style && s.style.fillOpacity != null) ? s.style.fillOpacity : 0.3;
+      const stroke = (s.style && s.style.stroke) || fill;
+      const sw = (s.style && s.style.strokeWidth) || 1.5;
+      return `  <polygon id="${s.id}" points="${ptsStr}" fill="${fill}" fill-opacity="${fillOp}" stroke="${stroke}" stroke-width="${sw}" />`;
+    }).join('\n');
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" height="${vh}">\n${polys}\n</svg>`;
+  }
+
+  function serialize() {
+    return JSON.stringify({ version: 1, shapes: listShapes() });
+  }
+
+  function deserialize(jsonStr) {
+    const data = JSON.parse(jsonStr);
+    const arr = Array.isArray(data) ? data : (data && Array.isArray(data.shapes) ? data.shapes : []);
+    shapes = arr.map(s => ({
+      id: String(s.id),
+      pts: normalizeCCW(s.pts || []),
+      style: Object.assign({ fill: '#38bdf8', fillOpacity: 0.3, stroke: '#38bdf8', strokeWidth: 1.5 }, s.style || {})
+    }));
+    selectedIds = [];
+    onSceneChanged();
+    return listShapes();
+  }
+
+  // Expose deterministic API on window.__CAD__
+  window.__CAD__ = {
+    polygonArea,
+    normalizeCCW,
+    centroid,
+    pointInPolygon,
+    convexHull,
+    clipConvex,
+    transform,
+    addShape,
+    getShape,
+    listShapes,
+    applyBoolean,
+    undo,
+    redo,
+    exportSVG,
+    serialize,
+    deserialize
+  };
+
+  // =========================================================================
+  // 4. INTERACTIVE CAD VIEWPORT & UI
+  // =========================================================================
+
+  const canvas = document.getElementById('cad-canvas');
+  const ctx = canvas.getContext('2d');
+  const hudCoords = document.getElementById('hud-coords');
+  const hudHint = document.getElementById('hud-hint');
+  const statusMsg = document.getElementById('status-msg');
+  const shapeListEl = document.getElementById('shape-list');
+  const shapeCountEl = document.getElementById('shape-count');
+  const chkSnap = document.getElementById('chk-snap');
+
+  let view = { ox: 0, oy: 0, scale: 1.5 }; // world (0,0) at canvas center + (ox, oy)
+  let activeTool = 'select'; // 'select' | 'rect' | 'poly' | 'freehand'
+  let gridStep = 20;
+  let isPanning = false;
+  let panStart = { x: 0, y: 0, ox: 0, oy: 0 };
+  let dragStartWorld = null;
+  let currentWorld = { x: 0, y: 0 };
+  let freehandPts = [];
+
+  function setStatus(msg) {
+    statusMsg.textContent = msg;
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render();
+  }
+
+  function worldToScreen(wx, wy) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    return {
+      x: rect.width / 2 + view.ox + wx * view.scale,
+      y: rect.height / 2 + view.oy - wy * view.scale
+    };
+  }
+
+  function screenToWorld(sx, sy) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    return {
+      x: (sx - rect.width / 2 - view.ox) / view.scale,
+      y: -(sy - rect.height / 2 - view.oy) / view.scale
+    };
+  }
+
+  function snapWorld(pt) {
+    if (!chkSnap.checked) return pt;
+    return {
+      x: Math.round(pt.x / gridStep) * gridStep,
+      y: Math.round(pt.y / gridStep) * gridStep
+    };
+  }
+
+  function render() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    const styles = getComputedStyle(document.documentElement);
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Draw grid
+    const topLeft = screenToWorld(0, 0);
+    const botRight = screenToWorld(w, h);
+    const minX = Math.floor(topLeft.x / gridStep) * gridStep;
+    const maxX = Math.ceil(botRight.x / gridStep) * gridStep;
+    const minY = Math.floor(botRight.y / gridStep) * gridStep;
+    const maxY = Math.ceil(topLeft.y / gridStep) * gridStep;
+
+    const minorColor = styles.getPropertyValue('--grid-minor').trim();
+    const majorColor = styles.getPropertyValue('--grid-major').trim();
+    const axisColor = styles.getPropertyValue('--axis').trim();
+
+    for (let x = minX; x <= maxX; x += gridStep) {
+      const sx = worldToScreen(x, 0).x;
+      ctx.beginPath();
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx, h);
+      ctx.strokeStyle = (x === 0) ? axisColor : (x % (gridStep * 5) === 0 ? majorColor : minorColor);
+      ctx.lineWidth = x === 0 ? 1.5 : 1;
+      ctx.stroke();
+    }
+    for (let y = minY; y <= maxY; y += gridStep) {
+      const sy = worldToScreen(0, y).y;
+      ctx.beginPath();
+      ctx.moveTo(0, sy);
+      ctx.lineTo(w, sy);
+      ctx.strokeStyle = (y === 0) ? axisColor : (y % (gridStep * 5) === 0 ? majorColor : minorColor);
+      ctx.lineWidth = y === 0 ? 1.5 : 1;
+      ctx.stroke();
+    }
+
+    // Draw shapes
+    for (const s of shapes) {
+      if (!s.pts || s.pts.length < 3) continue;
+      const isSel = selectedIds.includes(s.id);
+      ctx.beginPath();
+      s.pts.forEach((p, idx) => {
+        const sp = worldToScreen(p.x, p.y);
+        if (idx === 0) ctx.moveTo(sp.x, sp.y);
+        else ctx.lineTo(sp.x, sp.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = s.style.fill || '#38bdf8';
+      ctx.globalAlpha = s.style.fillOpacity != null ? s.style.fillOpacity : 0.3;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = isSel ? '#ffffff' : (s.style.stroke || s.style.fill || '#38bdf8');
+      ctx.lineWidth = isSel ? 2.5 : (s.style.strokeWidth || 1.5);
+      ctx.stroke();
+
+      if (isSel) {
+        for (const p of s.pts) {
+          const sp = worldToScreen(p.x, p.y);
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw rubber-band preview for rect / poly
+    if (dragStartWorld && (activeTool === 'rect' || activeTool === 'poly')) {
+      const previewPts = activeTool === 'rect'
+        ? makeRectPts(dragStartWorld, currentWorld)
+        : makeRegPolyPts(dragStartWorld, currentWorld, parseInt(document.getElementById('poly-sides').value, 10) || 6);
+      if (previewPts.length >= 3) {
+        ctx.beginPath();
+        previewPts.forEach((p, i) => {
+          const sp = worldToScreen(p.x, p.y);
+          if (i === 0) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        });
+        ctx.closePath();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Draw freehand preview
+    if (activeTool === 'freehand' && freehandPts.length > 0) {
+      ctx.beginPath();
+      freehandPts.forEach((p, i) => {
+        const sp = worldToScreen(p.x, p.y);
+        if (i === 0) ctx.moveTo(sp.x, sp.y);
+        else ctx.lineTo(sp.x, sp.y);
+      });
+      const curSp = worldToScreen(currentWorld.x, currentWorld.y);
+      ctx.lineTo(curSp.x, curSp.y);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      for (const p of freehandPts) {
+        const sp = worldToScreen(p.x, p.y);
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+      }
+    }
+  }
+
+  function makeRectPts(a, b) {
+    const x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x);
+    const y1 = Math.min(a.y, b.y), y2 = Math.max(a.y, b.y);
+    if (x2 - x1 < 1 || y2 - y1 < 1) return [];
+    return [
+      { x: x1, y: y1 },
+      { x: x2, y: y1 },
+      { x: x2, y: y2 },
+      { x: x1, y: y2 }
+    ];
+  }
+
+  function makeRegPolyPts(center, edgePt, sides) {
+    const r = Math.hypot(edgePt.x - center.x, edgePt.y - center.y);
+    if (r < 2) return [];
+    const baseAngle = Math.atan2(edgePt.y - center.y, edgePt.x - center.x);
+    const pts = [];
+    const n = Math.max(3, Math.min(64, sides));
+    for (let i = 0; i < n; i++) {
+      const a = baseAngle + (2 * Math.PI * i) / n;
+      pts.push({ x: center.x + r * Math.cos(a), y: center.y + r * Math.sin(a) });
+    }
+    return pts;
+  }
+
+  function renderInspector() {
+    shapeCountEl.textContent = String(shapes.length);
+    shapeListEl.innerHTML = '';
+    for (const s of shapes) {
+      const item = document.createElement('div');
+      item.className = 'shape-item' + (selectedIds.includes(s.id) ? ' selected' : '');
+      const area = Math.abs(polygonArea(s.pts)).toFixed(1);
+      item.innerHTML = `
+        <div class="shape-meta">
+          <span class="swatch" style="background:${s.style.fill || '#38bdf8'}"></span>
+          <div class="shape-info">
+            <div class="shape-id">${s.id}</div>
+            <div class="shape-stats">${s.pts.length} verts | A=${area}</div>
+          </div>
+        </div>
+        <button class="shape-del danger" title="Delete">&times;</button>
+      `;
+      item.addEventListener('click', (ev) => {
+        if (ev.target.classList.contains('shape-del')) return;
+        toggleSelect(s.id, ev.shiftKey);
+      });
+      item.querySelector('.shape-del').addEventListener('click', () => {
+        removeShape(s.id);
+        setStatus(`Deleted ${s.id}`);
+      });
+      shapeListEl.appendChild(item);
+    }
+  }
+
+  function toggleSelect(id, multi) {
+    if (multi) {
+      if (selectedIds.includes(id)) {
+        selectedIds = selectedIds.filter(x => x !== id);
+      } else {
+        selectedIds.push(id);
+      }
+    } else {
+      selectedIds = [id];
+    }
+    onSceneChanged();
+  }
+
+  function onSceneChanged() {
+    renderInspector();
+    render();
+  }
+
+  // Tool switching
+  function setTool(tool) {
+    activeTool = tool;
+    freehandPts = [];
+    dragStartWorld = null;
+    document.querySelectorAll('[id^="tool-"]').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById(`tool-${tool}`);
+    if (btn) btn.classList.add('active');
+    const hints = {
+      select: 'Select: Click shape (Shift+Click for 2nd). Wheel: Zoom. Right/Middle drag: Pan.',
+      rect: 'Rectangle: Click and drag on canvas to create a rectangle.',
+      poly: 'Regular Polygon: Click center and drag radius.',
+      freehand: 'Freehand Polygon: Click to add vertices, double-click to finish.'
+    };
+    hudHint.textContent = hints[tool] || '';
+    render();
+  }
+
+  document.getElementById('tool-select').addEventListener('click', () => setTool('select'));
+  document.getElementById('tool-rect').addEventListener('click', () => setTool('rect'));
+  document.getElementById('tool-poly').addEventListener('click', () => setTool('poly'));
+  document.getElementById('tool-freehand').addEventListener('click', () => setTool('freehand'));
+
+  // Canvas pointer events
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  canvas.addEventListener('mousedown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+
+    if (e.button === 1 || e.button === 2) {
+      isPanning = true;
+      panStart = { x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy };
+      return;
+    }
+
+    const rawWorld = screenToWorld(sx, sy);
+    const wPt = snapWorld(rawWorld);
+    currentWorld = wPt;
+
+    if (activeTool === 'select') {
+      let hit = null;
+      for (let i = shapes.length - 1; i >= 0; i--) {
+        if (pointInPolygon(rawWorld, shapes[i].pts)) {
+          hit = shapes[i].id;
+          break;
+        }
+      }
+      if (hit) toggleSelect(hit, e.shiftKey);
+      else if (!e.shiftKey) {
+        selectedIds = [];
+        onSceneChanged();
+      }
+    } else if (activeTool === 'rect' || activeTool === 'poly') {
+      dragStartWorld = wPt;
+    } else if (activeTool === 'freehand') {
+      freehandPts.push(wPt);
+      render();
+    }
+  });
+
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+
+    if (isPanning) {
+      view.ox = panStart.ox + (e.clientX - panStart.x);
+      view.oy = panStart.oy + (e.clientY - panStart.y);
+      render();
+      return;
+    }
+
+    const wPt = snapWorld(screenToWorld(sx, sy));
+    currentWorld = wPt;
+    hudCoords.textContent = `x: ${wPt.x.toFixed(1)}, y: ${wPt.y.toFixed(1)}`;
+    if (dragStartWorld || freehandPts.length > 0) render();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (isPanning) {
+      isPanning = false;
+      return;
+    }
+    if (dragStartWorld && (activeTool === 'rect' || activeTool === 'poly')) {
+      const pts = activeTool === 'rect'
+        ? makeRectPts(dragStartWorld, currentWorld)
+        : makeRegPolyPts(dragStartWorld, currentWorld, parseInt(document.getElementById('poly-sides').value, 10) || 6);
+      dragStartWorld = null;
+      if (pts.length >= 3) {
+        const id = `${activeTool}_${shapeCounter++}`;
+        addShape(id, pts);
+        selectedIds = [id];
+        onSceneChanged();
+        setStatus(`Added ${id}`);
+      } else {
+        render();
+      }
+    }
+  });
+
+  canvas.addEventListener('dblclick', () => {
+    if (activeTool === 'freehand' && freehandPts.length >= 3) {
+      const id = `poly_${shapeCounter++}`;
+      addShape(id, freehandPts);
+      freehandPts = [];
+      selectedIds = [id];
+      onSceneChanged();
+      setStatus(`Added ${id}`);
+    }
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    view.scale = Math.max(0.2, Math.min(20, view.scale * factor));
+    render();
+  }, { passive: false });
+
+  // Boolean & Hull buttons
+  function runBooleanUI(op) {
+    let pair = selectedIds.slice(0, 2);
+    if (pair.length < 2 && shapes.length >= 2) {
+      pair = [shapes[shapes.length - 2].id, shapes[shapes.length - 1].id];
+    }
+    if (pair.length < 2) {
+      setStatus('Select 2 shapes (Shift+Click) for boolean operation.');
+      return;
+    }
+    const outId = `${op}_${shapeCounter++}`;
+    const res = applyBoolean(pair[0], pair[1], op, outId);
+    if (res.shape) {
+      selectedIds = [outId];
+      onSceneChanged();
+      setStatus(`${op.toUpperCase()}(${pair[0]}, ${pair[1]}) -> ${outId} (area=${res.area.toFixed(2)})`);
+    } else {
+      setStatus(`${op.toUpperCase()}(${pair[0]}, ${pair[1]}) produced empty result.`);
+    }
+  }
+
+  document.getElementById('op-union').addEventListener('click', () => runBooleanUI('union'));
+  document.getElementById('op-intersect').addEventListener('click', () => runBooleanUI('intersect'));
+  document.getElementById('op-diff').addEventListener('click', () => runBooleanUI('diff'));
+
+  document.getElementById('op-hull').addEventListener('click', () => {
+    const targetShapes = selectedIds.length > 0
+      ? shapes.filter(s => selectedIds.includes(s.id))
+      : shapes;
+    const allPts = [];
+    for (const s of targetShapes) {
+      for (const p of s.pts) allPts.push(p);
+    }
+    const hull = convexHull(allPts);
+    if (hull.length < 3) {
+      setStatus('Need at least 3 non-collinear points for Convex Hull.');
+      return;
+    }
+    const outId = `hull_${shapeCounter++}`;
+    addShape(outId, hull, { fill: '#a78bfa', fillOpacity: 0.2 });
+    selectedIds = [outId];
+    onSceneChanged();
+    setStatus(`Created Convex Hull ${outId} (${hull.length} verts)`);
+  });
+
+  // Transform button
+  document.getElementById('btn-apply-tf').addEventListener('click', () => {
+    if (selectedIds.length === 0) {
+      setStatus('Select a shape to transform.');
+      return;
+    }
+    const angleDeg = parseFloat(document.getElementById('tf-angle').value) || 0;
+    const sc = parseFloat(document.getElementById('tf-scale').value) || 1;
+    const tx = parseFloat(document.getElementById('tf-tx').value) || 0;
+    const ty = parseFloat(document.getElementById('tf-ty').value) || 0;
+
+    for (const id of selectedIds) {
+      const s = getShape(id);
+      if (!s) continue;
+      const c = centroid(s.pts);
+      const newPts = transform(s.pts, { tx, ty, angleDeg, sx: sc, sy: sc, px: c.x, py: c.y });
+      addShape(id, newPts, s.style);
+    }
+    setStatus(`Transformed ${selectedIds.join(', ')}`);
+  });
+
+  // Undo / Redo / Export / Theme / Reset View
+  document.getElementById('btn-undo').addEventListener('click', () => {
+    setStatus(undo() ? 'Undo applied.' : 'Nothing to undo.');
+  });
+  document.getElementById('btn-redo').addEventListener('click', () => {
+    setStatus(redo() ? 'Redo applied.' : 'Nothing to redo.');
+  });
+  document.getElementById('btn-export').addEventListener('click', () => {
+    const svg = exportSVG();
+    const blob = new Blob([svg], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cad-studio-export.svg';
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatus('Exported SVG.');
+  });
+  document.getElementById('btn-theme').addEventListener('click', () => {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    render();
+  });
+  document.getElementById('btn-reset-view').addEventListener('click', () => {
+    view = { ox: 0, oy: 0, scale: 1.5 };
+    render();
+  });
+
+  // Seed initial demo scene
+  addShape('rect_A', [
+    { x: -80, y: -40 },
+    { x: 40, y: -40 },
+    { x: 40, y: 60 },
+    { x: -80, y: 60 }
+  ], { fill: '#38bdf8', fillOpacity: 0.28 });
+
+  addShape('hex_B', makeRegPolyPts({ x: 30, y: 10 }, { x: 95, y: 10 }, 6), {
+    fill: '#f472b6', fillOpacity: 0.28
+  });
+
+  // Clear initial undo history so demo starts clean
+  undoStack = [];
+  redoStack = [];
+  selectedIds = ['rect_A', 'hex_B'];
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  onSceneChanged();
+})();
+</script>
+</body>
+</html>
