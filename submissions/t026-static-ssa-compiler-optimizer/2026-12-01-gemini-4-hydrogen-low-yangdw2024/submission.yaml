@@ -1,0 +1,126 @@
+task_id: t026-static-ssa-compiler-optimizer
+model_id: gemini-4-hydrogen-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0146
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-hydrogen-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-hydrogen-low
+    --task t026-static-ssa-compiler-optimizer --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    dominators_and_df: 5.0
+    minimal_phi_and_ssa: 5.0
+    sccp_and_dce_soundness: 5.0
+    interpreter_equivalence: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-hydrogen-low, T=0.0): passed 22/22 tests (100.0%)
+    in 37.4s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T06:26:51Z'
+  tests_sha256: 5fa7582d1a091323739c15a241bc95d171c38ca03cd2fe19d7d0da76d522bc0e
+  passed_tests: 22
+  total_tests: 22
+  test_cases:
+  - name: tests.test_ssa_opt::test_01_dominators_and_idom_linear_and_diamond
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_ssa_opt::test_02_dominators_and_df_while_loop
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_03_dominators_and_df_nested_loops
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_04_dominators_and_df_irreducible_cfg
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_05_dominators_ignore_unreachable_and_entry_self_loop
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_06_interpreter_all_binops_and_semantics
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_07_interpreter_parallel_phi_swap_semantics
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_08_to_ssa_diamond_minimal_phi
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_09_to_ssa_factorial_loop
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_10_to_ssa_gcd_loop
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_11_to_ssa_fibonacci_parallel_update
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_12_to_ssa_nested_conditionals_and_loops
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_ssa_opt::test_13_to_ssa_irreducible_cfg_and_entry_self_loop
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_ssa_opt::test_14_to_ssa_prunes_unreachable_and_does_not_mutate_input
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_ssa_opt::test_15_sccp_constant_expression_chain_folding
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_16_sccp_constant_branch_folding_and_block_elimination
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_ssa_opt::test_17_sccp_phi_constant_through_dead_arm_with_param
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_18_sccp_constant_loop_and_overdefined_loop
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_ssa_opt::test_19_sccp_div_by_zero_in_dead_branch_safe
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_20_dce_removes_dead_instructions_and_dead_phis
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_ssa_opt::test_21_full_pipeline_end_to_end_differential
+    passed: true
+    duration_ms: 2.0
+    message: ''
+  - name: tests.test_ssa_opt::test_22_zero_third_party_imports
+    passed: true
+    duration_ms: 8.0
+    message: ''

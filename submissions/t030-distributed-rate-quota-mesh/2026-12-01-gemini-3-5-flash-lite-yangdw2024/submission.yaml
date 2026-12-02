@@ -1,0 +1,130 @@
+task_id: t030-distributed-rate-quota-mesh
+model_id: gemini-3-5-flash-lite
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.001
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-3.5-flash-lite
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: default
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-3-5-flash-lite
+    --task t030-distributed-rate-quota-mesh --temperature 0.0
+scores:
+  auto_pass_rate: 0.4545
+  rubric_scores:
+    exact_integer_gcra: 2.5
+    hierarchical_borrow_and_preempt: 2.5
+    reservation_ttl_atomicity: 2.5
+    priority_shedding_and_clarity: 2.5
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 10/22 tests (45.5%)
+    in 10.3s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T06:26:49Z'
+  tests_sha256: 0b34db31cb8e9aab7a7986505794d3fdd30d5a9bc2540205202075945f1b13d4
+  passed_tests: 10
+  total_tests: 22
+  test_cases:
+  - name: tests.test_quota_mesh::test_01_ast_zero_third_party_imports
+    passed: true
+    duration_ms: 4.0
+    message: ''
+  - name: tests.test_quota_mesh::test_02_tree_validation_rejects_cycles_unknown_parents_and_bad_params
+    passed: false
+    duration_ms: 0.0
+    message: 'Failed: DID NOT RAISE ValueError'
+  - name: tests.test_quota_mesh::test_03_single_tenant_exact_integer_gcra_basic_burst_and_refill
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'EXCEEDS_BURST' == 'RATE_LIMITED'\n  \n  - RATE_LIMITED\n\
+      \  + EXCEEDS_BURST"
+  - name: tests.test_quota_mesh::test_04_exact_non_divisible_gcra_rate_3_over_300_ticks_zero_float_drift
+    passed: false
+    duration_ms: 1.0
+    message: assert -1 == 1
+  - name: tests.test_quota_mesh::test_05_exact_retry_after_ns_boundary_minus_1_fails_exact_succeeds
+    passed: false
+    duration_ms: 1.0
+    message: "assert (True and -1 > 0)\n +  where True = isinstance(-1, int)"
+  - name: tests.test_quota_mesh::test_06_hierarchical_atomic_rollback_when_root_rejects
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_quota_mesh::test_07_hierarchical_atomic_rollback_when_middle_parent_rejects
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_quota_mesh::test_08_multi_level_exact_retry_after_ns_picks_bottleneck_ancestor
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_quota_mesh::test_09_hierarchical_borrowing_succeeds_within_max_borrow
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quota_mesh::test_10_hierarchical_borrowing_partial_excess_and_cap_enforcement
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quota_mesh::test_11_hierarchical_borrowing_blocked_when_parent_lacks_headroom_or_priority_too_low
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quota_mesh::test_12_congestion_priority_shedding_high_passes_low_shed
+    passed: false
+    duration_ms: 1.0
+    message: assert 0 > 0
+  - name: tests.test_quota_mesh::test_13_congestion_priority_shedding_exact_retry_after_ns
+    passed: false
+    duration_ms: 1.0
+    message: assert 0 == 133333334
+  - name: tests.test_quota_mesh::test_14_reservation_commit_full_and_partial_refund
+    passed: false
+    duration_ms: 1.0
+    message: assert 2 == 1
+  - name: tests.test_quota_mesh::test_15_reservation_commit_rejects_over_cost_and_negative_without_mutating
+    passed: false
+    duration_ms: 0.0
+    message: 'ValueError: Invalid actual_cost'
+  - name: tests.test_quota_mesh::test_16_reservation_release_full_refund_across_hierarchy
+    passed: false
+    duration_ms: 0.0
+    message: assert 1 == 0
+  - name: tests.test_quota_mesh::test_17_reservation_ttl_expiration_auto_refunds_at_exact_boundary
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_quota_mesh::test_18_reservation_idempotent_double_commit_and_double_release
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quota_mesh::test_19_reservation_with_borrowing_and_partial_refund_metrics
+    passed: false
+    duration_ms: 1.0
+    message: assert 8 == 1
+  - name: tests.test_quota_mesh::test_20_exceeds_burst_returns_minus_one_without_mutating_state
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert {'allowed': F...RATE_LIMITED'} == {'allowed':\
+      \ F...XCEEDS_BURST'}\n  \n  Omitting 2 identical items, use -vv to show\n  Differing\
+      \ items:\n  {'retry_after_ns': 2500000001} != {'retry_after_ns': -1}\n  {'reason':\
+      \ 'RATE_LIMITED'} != {'reason': 'EXCEEDS_BURST'}\n  Use -v to get more diff"
+  - name: tests.test_quota_mesh::test_21_snapshot_metrics_complete_accounting_and_multiple_roots
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_quota_mesh::test_22_deterministic_500_event_multi_tenant_simulator_conservation_invariant
+    passed: false
+    duration_ms: 3.0
+    message: assert 0 > 0
