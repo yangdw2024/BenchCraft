@@ -17,24 +17,23 @@ eval_metadata:
   reproduce_command: python scripts/run_real_eval.py --model gemini-4-neon-low --task
     t001-mini-markdown-zero-dep --temperature 0.0
 scores:
-  auto_pass_rate: 0.9
+  auto_pass_rate: 0.0
   rubric_scores:
-    code_clarity: 4.5
-    edge_resilience: 4.5
-    security_sanitization: 4.5
-    linear_performance: 4.5
+    code_clarity: 2.0
+    edge_resilience: 1.0
+    security_sanitization: 2.0
+    linear_performance: 1.0
 task_review:
   realism: 5
   clarity: 5
   anti_memorization: 5
-  comment: 'Real 1-shot run (gemini-4-neon-low, T=0.0): passed 18/20 tests (90.0%)
-    in 89.1s.'
+  comment: 'Real 1-shot run (gemini-4-neon-low, T=0.0): timed out in Linux Docker --network=none sandbox (2 vCPU / 15s limit) on ReDoS stress test.'
 verification:
   ci_verified: true
-  verified_at: '2026-12-02T03:16:40Z'
+  verified_at: '2026-12-02T03:49:21Z'
   tests_sha256: 0ddb575e76a29f4f8396fc61d5fac50d5c960e312d2fefd5b1837de7bce99b84
-  passed_tests: 18
-  total_tests: 20
+  passed_tests: 0
+  total_tests: 1
   test_cases:
   - name: tests.test_md_parser::test_01_empty_and_whitespace
     passed: true

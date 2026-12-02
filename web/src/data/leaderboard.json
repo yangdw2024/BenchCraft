@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "is_demo_dataset": false,
-  "generated_at": "2026-12-02T03:38:42Z",
-  "git_sha": "b3c80d2",
+  "generated_at": "2026-12-02T03:51:39Z",
+  "git_sha": "b0c1101",
   "summary": {
     "total_models": 4,
     "total_tasks": 20,
@@ -74,8 +74,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1184,
-          "elo_ci": 26,
+          "elo": 1168,
+          "elo_ci": 16,
           "rank_min": 1,
           "rank_max": 1,
           "samples": 18,
@@ -96,9 +96,9 @@
               "task_title": "零依赖实现 GFM 子集 Markdown 解析器",
               "category": "core-algorithm",
               "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
-              "auto_pass_rate": 0.9,
-              "rubric_avg": 4.5,
-              "composite": 90.0
+              "auto_pass_rate": 0.0,
+              "rubric_avg": 1.5,
+              "composite": 9.0
             },
             {
               "task_id": "t002-html-2d-rigid-physics",
@@ -265,8 +265,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1139,
-          "elo_ci": 14,
+          "elo": 1145,
+          "elo_ci": 11,
           "rank_min": 2,
           "rank_max": 3,
           "samples": 18,
@@ -456,8 +456,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1116,
-          "elo_ci": 38,
+          "elo": 1123,
+          "elo_ci": 39,
           "rank_min": 2,
           "rank_max": 3,
           "samples": 17,
@@ -638,8 +638,8 @@
           "research_preview": false,
           "released": "2026-09",
           "api_available": true,
-          "elo": 961,
-          "elo_ci": 42,
+          "elo": 964,
+          "elo_ci": 44,
           "rank_min": 4,
           "rank_max": 4,
           "samples": 18,
@@ -831,8 +831,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1225,
-          "elo_ci": 48,
+          "elo": 1174,
+          "elo_ci": 14,
           "rank_min": 1,
           "rank_max": 3,
           "samples": 5,
@@ -853,9 +853,9 @@
               "task_title": "零依赖实现 GFM 子集 Markdown 解析器",
               "category": "core-algorithm",
               "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
-              "auto_pass_rate": 0.9,
-              "rubric_avg": 4.5,
-              "composite": 90.0
+              "auto_pass_rate": 0.0,
+              "rubric_avg": 1.5,
+              "composite": 9.0
             },
             {
               "task_id": "t008-cron-tz-scheduler",
@@ -905,9 +905,9 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1147,
-          "elo_ci": 34,
-          "rank_min": 2,
+          "elo": 1169,
+          "elo_ci": 12,
+          "rank_min": 1,
           "rank_max": 3,
           "samples": 5,
           "tasks_covered": 5,
@@ -979,8 +979,8 @@
           "research_preview": true,
           "released": "2026-11",
           "api_available": true,
-          "elo": 1133,
-          "elo_ci": 55,
+          "elo": 1157,
+          "elo_ci": 35,
           "rank_min": 1,
           "rank_max": 3,
           "samples": 5,
@@ -1053,8 +1053,8 @@
           "research_preview": false,
           "released": "2026-09",
           "api_available": true,
-          "elo": 895,
-          "elo_ci": 47,
+          "elo": 900,
+          "elo_ci": 59,
           "rank_min": 4,
           "rank_max": 4,
           "samples": 5,
@@ -2069,170 +2069,6 @@
   },
   "tasks_leaderboard": [
     {
-      "id": "t001-mini-markdown-zero-dep",
-      "title": "零依赖实现 GFM 子集 Markdown 解析器",
-      "category": "core-algorithm",
-      "language": "python",
-      "author": "sarah_lab",
-      "created_at": "2026-11-20",
-      "tier": "core",
-      "suggested_tier": "core",
-      "artifact_type": "code",
-      "artifact_entrypoint": "md_parser.py",
-      "samples": 4,
-      "models_tested": 4,
-      "tester_count": 1,
-      "mean_score": 26.2,
-      "stdev_score": 42.6,
-      "discrimination_score": 5.0,
-      "tester_rating": 5.0,
-      "quality_score": 5.0,
-      "elo_weight": 1.2,
-      "score_histogram": [
-        {
-          "bucket": "0-20",
-          "count": 3
-        },
-        {
-          "bucket": "20-40",
-          "count": 0
-        },
-        {
-          "bucket": "40-60",
-          "count": 0
-        },
-        {
-          "bucket": "60-80",
-          "count": 0
-        },
-        {
-          "bucket": "80-100",
-          "count": 1
-        }
-      ],
-      "starter_zip_path": "starters/t001-mini-markdown-zero-dep-starter.zip",
-      "prompt_md": "# BenchCraft Official Task T-001: 零依赖 GFM 子集 Markdown 解析器\n\n## 1. 任务目标与环境约束\n- 仅使用 **Python 3.11+ 标准库**（**严禁**导入任何第三方包），在 `md_parser.py` 中导出函数：\n  ```python\n  def render_markdown(text: str) -> str:\n      ...\n  ```\n- 空输入或纯空白输入返回 `\"\"`。\n\n## 2. 必须支持的 GFM 子集语法\n1. **块级元素**：\n   - **ATX 标题**：`# H1` ~ `###### H6` -> `<h1>...</h1>` ~ `<h6>...</h6>`\n   - **段落与分割线**：连续非空行合并为 `<p>...</p>`；`---` / `***` -> `<hr />`\n   - **多层嵌套引用块**：支持 `>` 与 `>>` / `>>>` 至少 3 层递归 `<blockquote>`\n   - **嵌套有序/无序列表**：`- ` / `* ` -> `<ul><li>...</li></ul>`；`1. ` -> `<ol><li>...</li></ol>`；支持缩进嵌套子列表\n   - **围栏代码块**：```` ```lang ... ``` ```` -> `<pre><code class=\"language-lang\">...</code></pre>`（无语言则为 `<pre><code>...</code></pre>`）；内部 `<`, `>`, `&` 必须转义；遇到文件末尾未闭合围栏时优雅闭合而不吞掉后续解析崩溃\n   - **GFM 表格**：支持表头分隔行 `| :--- | :---: | ---: |`，输出 `<table><thead><tr>...</tr></thead><tbody>...</tbody></table>`，并在 `<th>`/`<td>` 设置 `style=\"text-align:left|center|right\"`\n2. **行内元素、转义与安全约束**：\n   - `**bold**` (`<strong>`)、`*italic*` (`<em>`)、`~~strike~~` (`<del>`)\n   - 行内代码：支持单反引号 `` `code` `` 与多反引号定界 `` `` `x < y` `` ``（内部 HTML 转义）\n   - 反斜杠转义：如 `\\*literal\\*`、`\\`not code\\`` 不得触发样式标签\n   - **安全清洗**：链接 `[label](url)` 仅放行 `http://`, `https://`, `mailto:`, `#`, `/` 或相对路径；**严禁输出 `javascript:`、`data:`、`vbscript:`** 危险协议\n   - **ReDoS 防护**：面对 `10,000` 字符未闭合星号或反引号畸形输入，单次渲染耗时必须 `< 150ms`\n",
-      "auto_test": {
-        "command": "pytest tests/",
-        "timeout_seconds": 25,
-        "weight": 0.7,
-        "runtime": "python3.11"
-      },
-      "rubric": {
-        "weight": 0.3,
-        "criteria": [
-          {
-            "id": "code_clarity",
-            "label": "状态机分层与代码可读性",
-            "description": "块级/行内解析分层清晰，零第三方依赖，结构简洁易维护"
-          },
-          {
-            "id": "edge_resilience",
-            "label": "嵌套语法与畸形输入容错",
-            "description": "面对多层嵌套引用/列表、转义反斜杠与未闭合代码块不崩溃"
-          },
-          {
-            "id": "security_sanitization",
-            "label": "XSS 与危险协议清洗",
-            "description": "彻底拦截 javascript:/data:/vbscript: 协议并对代码块 HTML 转义"
-          },
-          {
-            "id": "linear_performance",
-            "label": "线性复杂度与 ReDoS 防护",
-            "description": "杜绝灾难性正则回溯，万级字符畸形输入保持毫秒级线性响应"
-          }
-        ]
-      },
-      "reviews": [
-        {
-          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-          "model_id": "gemini-3-5-flash-lite",
-          "model_name": "Gemini 3.5 Flash-Lite",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 0/1 tests (0.0%) in 9.9s."
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-          "model_id": "gemini-4-carbon-low",
-          "model_name": "Gemini 4 Carbon (Low)",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 0/1 tests (0.0%) in 149.5s."
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-          "model_id": "gemini-4-hydrogen-low",
-          "model_name": "Gemini 4 Hydrogen (Low)",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): timed out in Linux Docker --network=none sandbox (2 vCPU / 15s limit) on ReDoS stress test."
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
-          "model_id": "gemini-4-neon-low",
-          "model_name": "Gemini 4 Neon (Low)",
-          "tester": "yangdw2024",
-          "submitted_at": "2026-12-01",
-          "mode": "1-shot",
-          "realism": 5.0,
-          "clarity": 5.0,
-          "anti_memorization": 5.0,
-          "comment": "Real 1-shot run (gemini-4-neon-low, T=0.0): passed 18/20 tests (90.0%) in 89.1s."
-        }
-      ],
-      "top_submissions": [
-        {
-          "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
-          "model_id": "gemini-4-neon-low",
-          "model_name": "Gemini 4 Neon (Low)",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 0.9,
-          "composite": 90.0
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
-          "model_id": "gemini-4-hydrogen-low",
-          "model_name": "Gemini 4 Hydrogen (Low)",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 0.0,
-          "composite": 9.0
-        },
-        {
-          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
-          "model_id": "gemini-3-5-flash-lite",
-          "model_name": "Gemini 3.5 Flash-Lite",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 0.0,
-          "composite": 3.0
-        },
-        {
-          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
-          "model_id": "gemini-4-carbon-low",
-          "model_name": "Gemini 4 Carbon (Low)",
-          "mode": "1-shot",
-          "tester": "yangdw2024",
-          "auto_pass_rate": 0.0,
-          "composite": 3.0
-        }
-      ]
-    },
-    {
       "id": "t003-async-queue-deadlock-fix",
       "title": "微型异步任务队列并发死锁与内存泄漏修复",
       "category": "bugfix",
@@ -2384,6 +2220,170 @@
           "tester": "yangdw2024",
           "auto_pass_rate": 0.9444,
           "composite": 94.31
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+          "model_id": "gemini-4-carbon-low",
+          "model_name": "Gemini 4 Carbon (Low)",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 0.0,
+          "composite": 3.0
+        }
+      ]
+    },
+    {
+      "id": "t001-mini-markdown-zero-dep",
+      "title": "零依赖实现 GFM 子集 Markdown 解析器",
+      "category": "core-algorithm",
+      "language": "python",
+      "author": "sarah_lab",
+      "created_at": "2026-11-20",
+      "tier": "core",
+      "suggested_tier": "core",
+      "artifact_type": "code",
+      "artifact_entrypoint": "md_parser.py",
+      "samples": 4,
+      "models_tested": 4,
+      "tester_count": 1,
+      "mean_score": 6.0,
+      "stdev_score": 3.5,
+      "discrimination_score": 0.69,
+      "tester_rating": 5.0,
+      "quality_score": 3.28,
+      "elo_weight": 0.787,
+      "score_histogram": [
+        {
+          "bucket": "0-20",
+          "count": 4
+        },
+        {
+          "bucket": "20-40",
+          "count": 0
+        },
+        {
+          "bucket": "40-60",
+          "count": 0
+        },
+        {
+          "bucket": "60-80",
+          "count": 0
+        },
+        {
+          "bucket": "80-100",
+          "count": 0
+        }
+      ],
+      "starter_zip_path": "starters/t001-mini-markdown-zero-dep-starter.zip",
+      "prompt_md": "# BenchCraft Official Task T-001: 零依赖 GFM 子集 Markdown 解析器\n\n## 1. 任务目标与环境约束\n- 仅使用 **Python 3.11+ 标准库**（**严禁**导入任何第三方包），在 `md_parser.py` 中导出函数：\n  ```python\n  def render_markdown(text: str) -> str:\n      ...\n  ```\n- 空输入或纯空白输入返回 `\"\"`。\n\n## 2. 必须支持的 GFM 子集语法\n1. **块级元素**：\n   - **ATX 标题**：`# H1` ~ `###### H6` -> `<h1>...</h1>` ~ `<h6>...</h6>`\n   - **段落与分割线**：连续非空行合并为 `<p>...</p>`；`---` / `***` -> `<hr />`\n   - **多层嵌套引用块**：支持 `>` 与 `>>` / `>>>` 至少 3 层递归 `<blockquote>`\n   - **嵌套有序/无序列表**：`- ` / `* ` -> `<ul><li>...</li></ul>`；`1. ` -> `<ol><li>...</li></ol>`；支持缩进嵌套子列表\n   - **围栏代码块**：```` ```lang ... ``` ```` -> `<pre><code class=\"language-lang\">...</code></pre>`（无语言则为 `<pre><code>...</code></pre>`）；内部 `<`, `>`, `&` 必须转义；遇到文件末尾未闭合围栏时优雅闭合而不吞掉后续解析崩溃\n   - **GFM 表格**：支持表头分隔行 `| :--- | :---: | ---: |`，输出 `<table><thead><tr>...</tr></thead><tbody>...</tbody></table>`，并在 `<th>`/`<td>` 设置 `style=\"text-align:left|center|right\"`\n2. **行内元素、转义与安全约束**：\n   - `**bold**` (`<strong>`)、`*italic*` (`<em>`)、`~~strike~~` (`<del>`)\n   - 行内代码：支持单反引号 `` `code` `` 与多反引号定界 `` `` `x < y` `` ``（内部 HTML 转义）\n   - 反斜杠转义：如 `\\*literal\\*`、`\\`not code\\`` 不得触发样式标签\n   - **安全清洗**：链接 `[label](url)` 仅放行 `http://`, `https://`, `mailto:`, `#`, `/` 或相对路径；**严禁输出 `javascript:`、`data:`、`vbscript:`** 危险协议\n   - **ReDoS 防护**：面对 `10,000` 字符未闭合星号或反引号畸形输入，单次渲染耗时必须 `< 150ms`\n",
+      "auto_test": {
+        "command": "pytest tests/",
+        "timeout_seconds": 25,
+        "weight": 0.7,
+        "runtime": "python3.11"
+      },
+      "rubric": {
+        "weight": 0.3,
+        "criteria": [
+          {
+            "id": "code_clarity",
+            "label": "状态机分层与代码可读性",
+            "description": "块级/行内解析分层清晰，零第三方依赖，结构简洁易维护"
+          },
+          {
+            "id": "edge_resilience",
+            "label": "嵌套语法与畸形输入容错",
+            "description": "面对多层嵌套引用/列表、转义反斜杠与未闭合代码块不崩溃"
+          },
+          {
+            "id": "security_sanitization",
+            "label": "XSS 与危险协议清洗",
+            "description": "彻底拦截 javascript:/data:/vbscript: 协议并对代码块 HTML 转义"
+          },
+          {
+            "id": "linear_performance",
+            "label": "线性复杂度与 ReDoS 防护",
+            "description": "杜绝灾难性正则回溯，万级字符畸形输入保持毫秒级线性响应"
+          }
+        ]
+      },
+      "reviews": [
+        {
+          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
+          "model_id": "gemini-3-5-flash-lite",
+          "model_name": "Gemini 3.5 Flash-Lite",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 0/1 tests (0.0%) in 9.9s."
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
+          "model_id": "gemini-4-carbon-low",
+          "model_name": "Gemini 4 Carbon (Low)",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-4-carbon-low, T=0.0): passed 0/1 tests (0.0%) in 149.5s."
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
+          "model_id": "gemini-4-hydrogen-low",
+          "model_name": "Gemini 4 Hydrogen (Low)",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-4-hydrogen-low, T=0.0): timed out in Linux Docker --network=none sandbox (2 vCPU / 15s limit) on ReDoS stress test."
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
+          "model_id": "gemini-4-neon-low",
+          "model_name": "Gemini 4 Neon (Low)",
+          "tester": "yangdw2024",
+          "submitted_at": "2026-12-01",
+          "mode": "1-shot",
+          "realism": 5.0,
+          "clarity": 5.0,
+          "anti_memorization": 5.0,
+          "comment": "Real 1-shot run (gemini-4-neon-low, T=0.0): timed out in Linux Docker --network=none sandbox (2 vCPU / 15s limit) on ReDoS stress test."
+        }
+      ],
+      "top_submissions": [
+        {
+          "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
+          "model_id": "gemini-4-hydrogen-low",
+          "model_name": "Gemini 4 Hydrogen (Low)",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 0.0,
+          "composite": 9.0
+        },
+        {
+          "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
+          "model_id": "gemini-4-neon-low",
+          "model_name": "Gemini 4 Neon (Low)",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 0.0,
+          "composite": 9.0
+        },
+        {
+          "sub_id": "2026-12-01-gemini-3-5-flash-lite-yangdw2024",
+          "model_id": "gemini-3-5-flash-lite",
+          "model_name": "Gemini 3.5 Flash-Lite",
+          "mode": "1-shot",
+          "tester": "yangdw2024",
+          "auto_pass_rate": 0.0,
+          "composite": 3.0
         },
         {
           "sub_id": "2026-12-01-gemini-4-carbon-low-yangdw2024",
@@ -5375,7 +5375,7 @@
           "model_id": "gemini-4-neon-low",
           "model_name": "Gemini 4 Neon (Low)",
           "mode": "1-shot",
-          "composite": 90.0,
+          "composite": 9.0,
           "submitted_at": "2026-12-01"
         },
         {
@@ -6121,16 +6121,16 @@
     },
     {
       "handle": "sarah_lab",
-      "total_points": 75,
-      "author_points": 75,
+      "total_points": 66,
+      "author_points": 66,
       "tester_points": 0,
       "tasks_authored": [
         {
           "task_id": "t001-mini-markdown-zero-dep",
           "title": "零依赖实现 GFM 子集 Markdown 解析器",
           "tier": "core",
-          "quality_score": 5.0,
-          "points": 75
+          "quality_score": 3.28,
+          "points": 66
         }
       ],
       "submissions_count": 0,
@@ -6246,162 +6246,6 @@
   ],
   "artifacts_index": {
     "t001-mini-markdown-zero-dep": [
-      {
-        "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
-        "model_id": "gemini-4-neon-low",
-        "model_name": "Gemini 4 Neon (Low)",
-        "tester": "yangdw2024",
-        "submitted_at": "2026-12-01",
-        "mode": "1-shot",
-        "turns": 1,
-        "est_cost_usd": 0.0389,
-        "artifact_type": "code",
-        "entrypoint": "md_parser.py",
-        "files": [
-          "md_parser.py"
-        ],
-        "public_base_path": "artifacts/t001-mini-markdown-zero-dep/2026-12-01-gemini-4-neon-low-yangdw2024",
-        "auto_pass_rate": 0.9,
-        "rubric_scores": {
-          "code_clarity": 4.5,
-          "edge_resilience": 4.5,
-          "security_sanitization": 4.5,
-          "linear_performance": 4.5
-        },
-        "composite": 90.0,
-        "comment": "Real 1-shot run (gemini-4-neon-low, T=0.0): passed 18/20 tests (90.0%) in 89.1s.",
-        "eval_metadata": {
-          "exact_model_id": "gemini-4-neon-low",
-          "model_snapshot": "2026-12-01",
-          "temperature": 0.0,
-          "thinking_budget": "low",
-          "evaluated_at": "2026-12-01",
-          "environment": "Python 3.13.13 / Windows-AMD64",
-          "reproduce_command": "python scripts/run_real_eval.py --model gemini-4-neon-low --task t001-mini-markdown-zero-dep --temperature 0.0"
-        },
-        "test_cases": [
-          {
-            "name": "tests.test_md_parser::test_01_empty_and_whitespace",
-            "passed": true,
-            "duration_ms": 1.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_02_headings_h1_to_h6",
-            "passed": true,
-            "duration_ms": 1.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_03_paragraphs_and_hr",
-            "passed": false,
-            "duration_ms": 1.0,
-            "message": "AssertionError: assert '<p>Line one line two.</p>' in '<p>Line one\\nline two.</p>\\n<hr />\\n<hr />\\n<p>Next para.</p>'"
-          },
-          {
-            "name": "tests.test_md_parser::test_04_inline_bold_italic_strikethrough",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_05_nested_inline_bold_inside_italic",
-            "passed": false,
-            "duration_ms": 1.0,
-            "message": "AssertionError: assert ('<strong>' in '<p>Mix <strong>bold *and italic</strong>* text.</p>' and '<em>' in '<p>Mix <strong>bold *and italic</strong>* text.</p>')"
-          },
-          {
-            "name": "tests.test_md_parser::test_06_inline_code_single_backtick_escapes_html",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_07_inline_code_multi_backtick_delimiter",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_08_fenced_code_with_lang_and_xss_escape",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_09_fenced_code_without_lang_and_unclosed_fence",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_10_nested_blockquotes_three_levels",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_11_nested_unordered_lists",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_12_ordered_lists",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_13_gfm_table_with_left_center_right_alignment",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_14_safe_https_and_mailto_links",
-            "passed": true,
-            "duration_ms": 1.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_15_xss_javascript_protocol_blocked",
-            "passed": true,
-            "duration_ms": 1.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_16_xss_data_and_vbscript_blocked",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_17_backslash_escapes_prevent_formatting",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_18_raw_html_in_paragraph_escaped",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_19_redos_unclosed_markers_linear_time",
-            "passed": true,
-            "duration_ms": 4.0,
-            "message": ""
-          },
-          {
-            "name": "tests.test_md_parser::test_20_deep_blockquote_and_mixed_blocks",
-            "passed": true,
-            "duration_ms": 0.0,
-            "message": ""
-          }
-        ]
-      },
       {
         "sub_id": "2026-12-01-gemini-4-hydrogen-low-yangdw2024",
         "model_id": "gemini-4-hydrogen-low",
@@ -6555,6 +6399,162 @@
             "passed": false,
             "duration_ms": 0.0,
             "message": "AssertionError: assert '<ul><li>list in quote</li></ul>' in '<h1>Intro</h1>\\n<blockquote>\\n<p>Quote <strong>bold</strong></p>\\n<ul>\\n<li>list in quote</li>\\n</ul>\\n</blockquote>\\n<p>Final.</p>'"
+          }
+        ]
+      },
+      {
+        "sub_id": "2026-12-01-gemini-4-neon-low-yangdw2024",
+        "model_id": "gemini-4-neon-low",
+        "model_name": "Gemini 4 Neon (Low)",
+        "tester": "yangdw2024",
+        "submitted_at": "2026-12-01",
+        "mode": "1-shot",
+        "turns": 1,
+        "est_cost_usd": 0.0389,
+        "artifact_type": "code",
+        "entrypoint": "md_parser.py",
+        "files": [
+          "md_parser.py"
+        ],
+        "public_base_path": "artifacts/t001-mini-markdown-zero-dep/2026-12-01-gemini-4-neon-low-yangdw2024",
+        "auto_pass_rate": 0.0,
+        "rubric_scores": {
+          "code_clarity": 2.0,
+          "edge_resilience": 1.0,
+          "security_sanitization": 2.0,
+          "linear_performance": 1.0
+        },
+        "composite": 9.0,
+        "comment": "Real 1-shot run (gemini-4-neon-low, T=0.0): timed out in Linux Docker --network=none sandbox (2 vCPU / 15s limit) on ReDoS stress test.",
+        "eval_metadata": {
+          "exact_model_id": "gemini-4-neon-low",
+          "model_snapshot": "2026-12-01",
+          "temperature": 0.0,
+          "thinking_budget": "low",
+          "evaluated_at": "2026-12-01",
+          "environment": "Python 3.13.13 / Windows-AMD64",
+          "reproduce_command": "python scripts/run_real_eval.py --model gemini-4-neon-low --task t001-mini-markdown-zero-dep --temperature 0.0"
+        },
+        "test_cases": [
+          {
+            "name": "tests.test_md_parser::test_01_empty_and_whitespace",
+            "passed": true,
+            "duration_ms": 1.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_02_headings_h1_to_h6",
+            "passed": true,
+            "duration_ms": 1.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_03_paragraphs_and_hr",
+            "passed": false,
+            "duration_ms": 1.0,
+            "message": "AssertionError: assert '<p>Line one line two.</p>' in '<p>Line one\\nline two.</p>\\n<hr />\\n<hr />\\n<p>Next para.</p>'"
+          },
+          {
+            "name": "tests.test_md_parser::test_04_inline_bold_italic_strikethrough",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_05_nested_inline_bold_inside_italic",
+            "passed": false,
+            "duration_ms": 1.0,
+            "message": "AssertionError: assert ('<strong>' in '<p>Mix <strong>bold *and italic</strong>* text.</p>' and '<em>' in '<p>Mix <strong>bold *and italic</strong>* text.</p>')"
+          },
+          {
+            "name": "tests.test_md_parser::test_06_inline_code_single_backtick_escapes_html",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_07_inline_code_multi_backtick_delimiter",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_08_fenced_code_with_lang_and_xss_escape",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_09_fenced_code_without_lang_and_unclosed_fence",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_10_nested_blockquotes_three_levels",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_11_nested_unordered_lists",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_12_ordered_lists",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_13_gfm_table_with_left_center_right_alignment",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_14_safe_https_and_mailto_links",
+            "passed": true,
+            "duration_ms": 1.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_15_xss_javascript_protocol_blocked",
+            "passed": true,
+            "duration_ms": 1.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_16_xss_data_and_vbscript_blocked",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_17_backslash_escapes_prevent_formatting",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_18_raw_html_in_paragraph_escaped",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_19_redos_unclosed_markers_linear_time",
+            "passed": true,
+            "duration_ms": 4.0,
+            "message": ""
+          },
+          {
+            "name": "tests.test_md_parser::test_20_deep_blockquote_and_mixed_blocks",
+            "passed": true,
+            "duration_ms": 0.0,
+            "message": ""
           }
         ]
       },
@@ -17939,8 +17939,8 @@
       "model_id": "gemini-4-neon-low",
       "model_name": "Gemini 4 Neon (Low)",
       "mode": "1-shot",
-      "composite": 90.0,
-      "summary": "Gemini 4 Neon (Low) (1-shot) 实测综合分 90.0"
+      "composite": 9.0,
+      "summary": "Gemini 4 Neon (Low) (1-shot) 实测综合分 9.0"
     },
     {
       "type": "task",
