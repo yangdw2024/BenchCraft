@@ -1,0 +1,126 @@
+task_id: t021-incremental-datalog-stratified-engine
+model_id: gemini-4-neon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0653
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-neon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-neon-low --task
+    t021-incremental-datalog-stratified-engine --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    stratification_and_negation: 5.0
+    dred_incremental_delete: 5.0
+    aggregation_semantics: 5.0
+    performance_and_clarity: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-neon-low, T=0.0): passed 22/22 tests (100.0%)
+    in 128.8s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T04:27:58Z'
+  tests_sha256: dcd939fc7625241279643cbb7d4d55ccbd841bf46294c56fa0dfe9c2a4e350df
+  passed_tests: 22
+  total_tests: 22
+  test_cases:
+  - name: tests.test_dred_datalog::test_01_base_facts_insert_delete_idempotent
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_02_simple_projection_selection_and_joins
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_03_transitive_closure_dag
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_04_transitive_closure_cyclic_graph
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_05_dred_diamond_alternative_derivation_preservation
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_06_dred_cyclic_triangle_alternative_path_vs_cut
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_07_dred_isolated_cycle_ghost_elimination
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_08_dred_edb_and_idb_same_predicate
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dred_datalog::test_09_stratified_negation_dynamic_flip_on_insert_and_delete
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_10_stratification_stratum_map_values
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dred_datalog::test_11_unstratifiable_direct_negative_self_cycle
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dred_datalog::test_12_unstratifiable_indirect_3node_negative_cycle
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dred_datalog::test_13_unstratifiable_aggregation_cycle
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dred_datalog::test_14_range_restriction_validation_errors
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dred_datalog::test_15_aggregation_count_and_sum_grouped_insert_delete
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_16_aggregation_min_and_max_grouped_insert_delete
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_17_aggregation_global_empty_group_vars
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_18_multi_stratum_cascading_four_strata
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_dred_datalog::test_19_repeated_variables_and_constants_in_body_and_head
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dred_datalog::test_20_rules_added_after_facts_and_mutually_recursive_predicates
+    passed: true
+    duration_ms: 0.0
+    message: ''
+  - name: tests.test_dred_datalog::test_21_randomized_200_step_differential_fuzz
+    passed: true
+    duration_ms: 820.0
+    message: ''
+  - name: tests.test_dred_datalog::test_22_zero_third_party_imports
+    passed: true
+    duration_ms: 7.0
+    message: ''

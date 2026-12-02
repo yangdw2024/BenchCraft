@@ -1,0 +1,118 @@
+task_id: t024-rust-bytecode-vm-gc-port
+model_id: gemini-4-neon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0816
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-neon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-neon-low --task
+    t024-rust-bytecode-vm-gc-port --temperature 0.0
+scores:
+  auto_pass_rate: 1.0
+  rubric_scores:
+    closure_upvalue_parity: 5.0
+    tco_and_exception_unwinding: 5.0
+    mark_sweep_gc_safety: 5.0
+    zero_dep_rust_idioms: 5.0
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-neon-low, T=0.0): passed 20/20 tests (100.0%)
+    in 101.5s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T04:30:32Z'
+  tests_sha256: 79f46812cf59346e1c5a3de872eaac47284b2ccc2d7c1d5312490451ece7bc09
+  passed_tests: 20
+  total_tests: 20
+  test_cases:
+  - name: tests.test_minivm_port::test_01_rust_compiles_zero_warnings
+    passed: true
+    duration_ms: 1196.0
+    message: ''
+  - name: tests.test_minivm_port::test_02_zero_external_crates_in_cargo_toml
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_minivm_port::test_03_arithmetic_trunc_div_mod_and_strings
+    passed: true
+    duration_ms: 108.0
+    message: ''
+  - name: tests.test_minivm_port::test_04_comparisons_equality_truthiness_and_dup_pop
+    passed: true
+    duration_ms: 81.0
+    message: ''
+  - name: tests.test_minivm_port::test_05_lists_creation_mutation_len_and_nested_print
+    passed: true
+    duration_ms: 86.0
+    message: ''
+  - name: tests.test_minivm_port::test_06_control_flow_loop_sum_and_factorial
+    passed: true
+    duration_ms: 79.0
+    message: ''
+  - name: tests.test_minivm_port::test_07_function_calls_and_recursion_fibonacci
+    passed: true
+    duration_ms: 78.0
+    message: ''
+  - name: tests.test_minivm_port::test_08_closure_single_capture_counter
+    passed: true
+    duration_ms: 70.0
+    message: ''
+  - name: tests.test_minivm_port::test_09_shared_mutable_upvalue_between_sibling_closures
+    passed: true
+    duration_ms: 69.0
+    message: ''
+  - name: tests.test_minivm_port::test_10_nested_three_level_closure_upvalue_chain
+    passed: true
+    duration_ms: 61.0
+    message: ''
+  - name: tests.test_minivm_port::test_11_tail_call_optimization_50000_depth
+    passed: true
+    duration_ms: 502.0
+    message: ''
+  - name: tests.test_minivm_port::test_12_mutual_tail_recursion_even_odd
+    passed: true
+    duration_ms: 346.0
+    message: ''
+  - name: tests.test_minivm_port::test_13_try_catch_same_frame_and_try_end
+    passed: true
+    duration_ms: 61.0
+    message: ''
+  - name: tests.test_minivm_port::test_14_nested_try_catch_unwind_across_multiple_frames
+    passed: true
+    duration_ms: 63.0
+    message: ''
+  - name: tests.test_minivm_port::test_15_gc_stress_5000_unreachable_lists_preserves_live_closures_and_lists
+    passed: true
+    duration_ms: 106.0
+    message: ''
+  - name: tests.test_minivm_port::test_16_gc_cyclic_lists_reclaimed_without_leak
+    passed: true
+    duration_ms: 62.0
+    message: ''
+  - name: tests.test_minivm_port::test_17_exit_code_5_frame_overflow
+    passed: true
+    duration_ms: 59.0
+    message: ''
+  - name: tests.test_minivm_port::test_18_exit_code_6_gas_exhausted
+    passed: true
+    duration_ms: 57.0
+    message: ''
+  - name: tests.test_minivm_port::test_19_exit_code_7_uncaught_exception
+    passed: true
+    duration_ms: 67.0
+    message: ''
+  - name: tests.test_minivm_port::test_20_exit_codes_3_and_8_invalid_program_and_runtime_errors
+    passed: true
+    duration_ms: 397.0
+    message: ''

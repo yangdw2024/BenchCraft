@@ -1,0 +1,6 @@
+[package]
+name = "t024_rust_bytecode_vm_gc_port"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
