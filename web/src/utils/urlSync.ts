@@ -13,9 +13,10 @@ export interface AppQueryState {
   pkTask: string;
   task: string;
   theme: ThemeMode;
+  rule?: string;
 }
 
-const VALID_TABS: TabId[] = ['models', 'arena', 'tasks', 'contributors', 'ecosystem', 'submit'];
+const VALID_TABS: TabId[] = ['models', 'custom-arena', 'arena', 'tasks', 'contributors', 'ecosystem', 'submit'];
 const VALID_TRACKS: ExecutionMode[] = ['1-shot', 'multi-turn', 'agentic'];
 const VALID_CATEGORIES: CategoryFilter[] = [
   'overall',
@@ -49,6 +50,7 @@ export function readInitialQueryState(): AppQueryState {
     pkTask: params.get('pkTask') || '',
     task: params.get('task') || '',
     theme: themeRaw === 'dark' || themeRaw === 'light' ? themeRaw : storedTheme === 'dark' ? 'dark' : 'light',
+    rule: params.get('rule') || '',
   };
 }
 
@@ -65,6 +67,7 @@ export function buildQueryString(state: AppQueryState): string {
   if (state.pkB) params.set('pkB', state.pkB);
   if (state.pkTask) params.set('pkTask', state.pkTask);
   if (state.task) params.set('task', state.task);
+  if (state.rule) params.set('rule', state.rule);
   if (state.theme === 'dark') params.set('theme', 'dark');
   const s = params.toString();
   return s ? `?${s}` : '';

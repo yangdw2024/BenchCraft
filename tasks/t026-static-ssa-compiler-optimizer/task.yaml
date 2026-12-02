@@ -1,0 +1,31 @@
+id: t026-static-ssa-compiler-optimizer
+title: "零依赖最小 SSA 构造、稀疏条件常量传播（SCCP）与死代码消除编译器"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "core-algorithm"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "ssa_opt.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: dominators_and_df
+      label: "支配树与支配边界计算准确性"
+      description: "在菱形分支、单/嵌套循环、入口自环与不可约多入口环 CFG 上准确计算可达块支配集、直接支配节点（idom）与支配边界（DF），并排除不可达块"
+    - id: minimal_phi_and_ssa
+      label: "最小 φ 节点插入与 SSA 静态单赋值不变量"
+      description: "基于迭代支配边界与活跃分析插入最小 φ 节点并完成支配树重命名，确保全图严格满足单次定义、支配使用与 φ 前驱精确匹配不变量"
+    - id: sccp_and_dce_soundness
+      label: "稀疏条件常量传播与死代码消除正确性"
+      description: "实现 Wegman-Zadeck 格值 SCCP（沿可执行边折叠 φ 与常量条件跳转、安全处理除零与不可达分支）以及基于 SSA 定义-使用链的标记清除 DCE"
+    - id: interpreter_equivalence
+      label: "并行 φ 解释器语义与端到端等价性"
+      description: "解释器严格执行块入口并行 φ 赋值语义（支持循环内 a,b=b,a 交换），原 CFG、to_ssa 与 optimize_ssa 三阶段在全部基准程序上执行结果 100% 一致"

@@ -1,0 +1,31 @@
+id: t027-ot-rich-text-quill-composer
+title: "零依赖 Quill-Delta 富文本操作转换（OT）合成与反转引擎"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "core-algorithm"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "ot_delta.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: canonical_delta_normalization
+      label: "规范化 Delta 表示与相邻操作合并"
+      description: "准确剥离零长度操作与空 attributes，按属性相等性合并相邻 insert/retain/delete，规范 insert-before-delete 顺序，并剥离尾部无属性 retain"
+    - id: compose_associativity
+      label: "Delta 合成与属性空值传播结合律"
+      description: "正确区分 insert(keep_null=False) 与 retain(keep_null=True) 的属性合成规则，确保任意复合操作严格满足 (a∘b)∘c == a∘(b∘c)"
+    - id: tp1_transform_convergence
+      label: "TP1 并发操作转换与光标位置变换"
+      description: "在 insert/delete/retain-attr 全组合冲突与双优先级下严格满足 TP1 收敛律，且 transform_position 与标记插入变换代数等价"
+    - id: invert_and_attr_diff
+      label: "富文本可逆变换与跨段属性差分"
+      description: "跨多属性区间精确构造最小逆操作，严格满足 base.compose(d).compose(d.invert(base)) == base，同时保持零第三方依赖与输入校验"

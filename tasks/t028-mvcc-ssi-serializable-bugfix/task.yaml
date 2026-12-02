@@ -1,0 +1,31 @@
+id: t028-mvcc-ssi-serializable-bugfix
+title: "MVCC 可串行化快照隔离（SSI）引擎并发异常与缺陷修复"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "bugfix"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "ssi_db.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: dangerous_structure_detection
+      label: "危险结构（Dangerous Structure）与 SIREAD 保留"
+      description: "完整实现 Cahill/Fekete 危险结构检测（含三事务只读异常与多事务写偏斜），在提交后正确保留 SIREAD 锁直至所有并发事务结束，且不对无冲突并发事务误中止"
+    - id: predicate_siread_locks
+      label: "谓词范围 SIREAD 锁与幻读写偏斜防护"
+      description: "scan(tx, lo, hi) 正确登记区间谓词锁并检测空区间/部分区间内的并发幻影插入与删除，同时修复删除-更新并发的先提交者胜（FCW）检测"
+    - id: savepoint_and_visibility
+      label: "保存点回滚、自写可见性与安全垃圾回收"
+      description: "rollback_to 彻底清除保存点之后新增与删除的写缓冲；scan 按键序正确合并本事务未提交增删改；gc 严格保留所有活跃快照及并发冲突检测所需历史版本"
+    - id: fuzz_serializability
+      label: "150 组随机并发调度严格可串行化验证"
+      description: "在 150 组混合读写/扫描/保存点/GC 的随机并发调度中，每组已提交事务集合均存在等价串行执行顺序且保持合理提交活性与零第三方依赖"

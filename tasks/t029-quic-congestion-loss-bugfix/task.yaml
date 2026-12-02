@@ -1,0 +1,31 @@
+id: t029-quic-congestion-loss-bugfix
+title: "RFC 9002 QUIC 丢包检测、NewReno 拥塞控制与持续拥塞恢复缺陷修复"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "bugfix"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "quic_cc.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: rfc9002_rtt_and_loss
+      label: "RFC 9002 RTT 估计与丢包阈值判定准确性"
+      description: "update_rtt 正确按 max_ack_delay 限幅并仅在 latest_rtt >= min_rtt + adjusted_ack_delay 时扣除 ack_delay；detect_lost_packets 使用 max(latest_rtt, smoothed_rtt) 计算 9/8 倍时间丢包阈值"
+    - id: newreno_recovery_epoch
+      label: "NewReno 单次恢复纪元防重入与拥塞避免增速"
+      description: "同一恢复纪元内（sent_time <= congestion_recovery_start_time）绝不二次折半 cwnd；拥塞避免阶段按 max_datagram_size * acked_bytes / cwnd 线性增速而非每 ACK 递增整包"
+    - id: pto_and_persistent_congestion
+      label: "PTO 指数退避重置与持续拥塞窗口坍缩"
+      description: "PTO 定时器按 2**pto_count 指数退避且新 ACK 确认后清零 pto_count；无间断确认的丢包跨度达到 3*PTO 基线时按 RFC 9002 §7.6 将 cwnd 坍缩至 2*MSS"
+    - id: ecn_and_inflight_accounting
+      label: "ECN-CE 响应与非在途纯 ACK 包字节核算严谨性"
+      description: "非 in_flight 纯 ACK 包不计入也不扣减 bytes_in_flight；ECN-CE 计数递增正确触发拥塞事件；多步网络仿真全程无字节泄漏与负值异常且零第三方依赖"

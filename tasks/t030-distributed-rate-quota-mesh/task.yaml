@@ -1,0 +1,31 @@
+id: t030-distributed-rate-quota-mesh
+title: "零依赖分层多租户精确整数 GCRA 限流与原子配额预留网格"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "fullstack"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "quota_mesh.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: exact_integer_gcra
+      label: "精确整数纳秒 GCRA 与零浮点漂移"
+      description: "使用精确整数缩放 TAT 实现 GCRA，对 rate_per_sec=3 等不可整除速率经 300 步以上无浮点漂移，且精确返回纳秒级 retry_after_ns（-1 ns 失败、+0 ns 成功）"
+    - id: hierarchical_borrow_and_preempt
+      label: "分层原子校验、回滚与受限借用机制"
+      description: "校验环/未知父节点/非法参数；沿租户至根节点全链路原子校验与回滚；子租户在 max_borrow 上限与父节点优先级门槛内可向父节点借用配额"
+    - id: reservation_ttl_atomicity
+      label: "多租户预留 TTL 自动退款与幂等提交释放"
+      description: "完整支持 reserve/commit/release，支持 commit 部分退款、release 全额退款、到期自动退款及重复 commit/release 幂等安全"
+    - id: priority_shedding_and_clarity
+      label: "拥塞优先级卸载、指标观测与全局守恒性"
+      description: "祖先剩余容量低于 20% 时按 priority_floor 卸载低优先级请求；snapshot_metrics 准确无误，500 事件多租户仿真严格满足全局令牌守恒且零第三方依赖"

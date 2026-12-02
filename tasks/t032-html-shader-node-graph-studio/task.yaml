@@ -1,0 +1,31 @@
+id: t032-html-shader-node-graph-studio
+title: "单文件 HTML 过程化着色器节点图工作台与惰性脏传播求值引擎"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "frontend-ui"
+language: "html-single"
+tier: "verified"
+artifact_type: "html-single"
+artifact_entrypoint: "index.html"
+
+auto_test:
+  command: "node tests/verify_nodegraph.mjs"
+  timeout_seconds: 20
+  weight: 0.70
+  runtime: "node20"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: dag_and_dirty_caching
+      label: "DAG 环检测与惰性脏传播缓存求值引擎"
+      description: "严格拒绝自环与传递环，支持菱形 DAG 共享上游单次求值、重复求值零开销命中缓存，以及下游参数变更仅重算受影响子树"
+    - id: procedural_pixel_kernels
+      label: "过程化像素着色器算子与卷积核数学精度"
+      description: "精确实现 ConstantColor/Checkerboard/Gradient/确定性 ValueNoise/MathOp/Blend 四种混合模式/能量守恒 Blur3x3/SobelEdge 梯度检测"
+    - id: undo_redo_serialization
+      label: "撤销重做历史栈与 JSON 往返序列化"
+      description: "支持完整 undo/redo（新编辑清空 redo 栈）、节点与连线删除清理以及带环校验的 JSON 序列化往返恢复"
+    - id: interactive_node_studio_ux
+      label: "交互式节点图画布、实时预览与单文件零外链体验"
+      description: "提供可拖拽节点与三次贝塞尔连线、实时 2D 过程化预览画布、参数检视器、预设场景与零 CDN 单文件（<200KB）打包"

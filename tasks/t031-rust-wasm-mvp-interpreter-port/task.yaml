@@ -1,0 +1,31 @@
+id: t031-rust-wasm-mvp-interpreter-port
+title: "WebAssembly Text (WAT-MVP) 子集解释器无损移植至零依赖 Rust"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "port"
+language: "rust"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "src/main.rs"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 45
+  weight: 0.70
+  runtime: "multi"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: wat_parser_and_i32_semantics
+      label: "WAT S-表达式解析与 32 位整型运算语义等价"
+      description: "完整解析嵌套注释与 S-表达式模块，精确实现 i32 二进制补码回绕运算、有符号/无符号乘除取余、位移循环移位、clz/popcnt 及全部比较指令"
+    - id: structured_control_flow_and_calls
+      label: "结构化控制流、函数调用与间接分派"
+      description: "准确实现多层嵌套 block/loop/if/else 与按深度展开的 br/br_if、局部变量与可变全局变量、递归调用以及带签名校验的 call_indirect"
+    - id: linear_memory_and_traps
+      label: "线性内存小端读写与完整陷阱退出码对齐"
+      description: "实现带 offset=K 的小端 i32.load/store 及符号/零扩展 8 位读写，防 32 位地址回绕越界，并与 Python 参考实现严格对齐 0/2/5/6/7/8/9 退出码"
+    - id: zero_dep_rust163_idioms
+      label: "零第三方依赖 Rust 1.63+ 兼容性与工程规范"
+      description: "Cargo.toml 零外部依赖，兼容 rustc 1.63+ --edition 2021（无 let-else 等高版本语法），编译零警告、运行时零 panic"

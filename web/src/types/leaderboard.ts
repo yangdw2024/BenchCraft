@@ -2,7 +2,7 @@ export type ExecutionMode = '1-shot' | 'multi-turn' | 'agentic';
 export type TaskCategory = 'core-algorithm' | 'frontend-ui' | 'bugfix' | 'port' | 'fullstack';
 export type CategoryFilter = 'overall' | TaskCategory;
 export type TaskTier = 'sandbox' | 'verified' | 'core' | 'saturated';
-export type TabId = 'models' | 'arena' | 'tasks' | 'contributors' | 'ecosystem' | 'submit';
+export type TabId = 'models' | 'custom-arena' | 'arena' | 'tasks' | 'contributors' | 'ecosystem' | 'submit';
 export type ThemeMode = 'light' | 'dark';
 
 export interface ModelRegistryEntry {

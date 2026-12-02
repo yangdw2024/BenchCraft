@@ -8,9 +8,13 @@
 
 ## 核心特性
 
-1. **20 道跨领域硬核题库（18 道认证题 + 1 沙盒 + 1 饱和归档，全部参考答案 100% 校验）**
-   - 覆盖五大工程赛道：核心算法（Markdown+ReDoS、Cron+夏令时、RGA CRDT、B+Tree+MVCC+CRC32 WAL、Hindley-Milner 类型推导）、工程修 Bug（异步队列死锁、Raft 共识 6 处协议缺陷、HTTP/2+HPACK 帧编解码、PikeVM Thompson NFA 正则引擎）、跨语言 Rust 移植（LogSlice / Unified Diff / mini-`jq` CLI）、全栈工程（异构脏数据清洗、内存 SQL 引擎、多维资源 DAG 调度与断点续跑）、以及前端单文件交互（2D 物理引擎、公式电子表格、2D 矢量 CAD 多边形布尔内核）。
-   - 每道题均附带独立 `tests/`（15–22 项真实自动化测试 + `pytest-timeout` 单用例超时隔离）与经 CI 断网沙箱验证 100% 通过的 `reference_solution/`。
+1. **32 道跨领域硬核题库（30 道认证题 + 1 沙盒 + 1 饱和归档，全部参考答案 100% 校验）**
+   - 覆盖五大工程赛道：核心算法（Markdown+ReDoS、Cron+DST、RGA CRDT、B+Tree+MVCC+WAL、Hindley-Milner 类型推导、DRed 分层 Datalog、CDCL+差分 SMT、Merkle Patricia Trie、SSA+SCCP 编译器优化、富文本 OT Delta）、工程修 Bug（异步队列死锁、Raft 共识、HTTP/2+HPACK、PikeVM 正则、LSM-Tree 存储引擎、Cahill/Fekete SSI 数据库、QUIC RFC 9002 拥塞控制）、跨语言 Rust 移植（LogSlice / Unified Diff / mini-`jq` / 闭包+GC 字节码 VM / WebAssembly WAT 解释器）、全栈工程（脏数据清洗、内存 SQL、多维资源 DAG、层级精确整数 GCRA 配额网格）、以及前端单文件交互（2D 物理引擎、公式电子表格、2D 矢量 CAD 布尔内核、程序化 Shader 节点图工作室）。
+   - 每道题均附带独立 `tests/`（15–22 项真实自动化测试 + 随机差分 Fuzz + `pytest-timeout` 单用例超时隔离）与经 CI 断网沙箱验证 100% 通过的 `reference_solution/`。
+2. **自定义评分逻辑与专属竞技场工坊（Custom Scoring & Arena Studio）**
+   - 基于同一份断网 Docker 真实实测数据，在浏览器本地实时切换 **SWE-bench 严苛 Pass@1**、**去饱和高难 Crucible**、**Artificial Analysis 性价比优先**、**系统可靠性**、**前端 WebDev** 或完全自定义权重/公式/题集，实时查看 `Δ Rank` 波动、逐题热力矩阵，并支持一键分享专属规则链接与 JSON 导入导出。
+3. **AI 评测生态与模型聚合导航（Benchmarks & Aggregators Hub）**
+   - 由 `resources/ecosystem.yaml` 驱动，收录 14 家全球权威模型评测榜单站与 12 家 OpenAI 兼容聚合路由平台，便于交叉对照外部基准与接入实测数据源。
 2. **强制可复现评测元数据（`eval_metadata`）与隐私防泄漏校验**
    - 每份 `submission.yaml` 强制记录 `exact_model_id`、`model_snapshot`、`temperature`、`thinking_budget`、`evaluated_at`、`environment` 与脱敏 `reproduce_command`。
    - `scripts/schema.py` 在本地与 CI 双端自动拦截 API Key、Token、内网地址及本机绝对路径，确保仓库零敏感信息泄漏。
@@ -56,7 +60,7 @@ BenchCraft/
 │   ├── ISSUE_TEMPLATE/        # 免 Git 网页交卷 / 出题 / 评题表单
 │   └── workflows/             # ci / pr-verify / issue-to-pr / weekly-maintenance / build-deploy
 ├── models/registry.yaml       # 真实评测模型注册表 (is_demo_dataset: false)
-├── tasks/<task_id>/           # 20 道考题（task.yaml, prompt.md, starter/, tests/, reference_solution/）
+├── tasks/<task_id>/           # 32 道考题（task.yaml, prompt.md, starter/, tests/, reference_solution/）
 ├── submissions/<task_id>/     # 真实模型交卷记录（submission.yaml + eval_metadata + artifact/）
 ├── scripts/                   # 零重型依赖 Python 引擎、沙箱校验、实测执行器与 E2E 巡检
 ├── tests/                     # 平台引擎、Schema、安全与工作流 pytest 测试

@@ -3,6 +3,12 @@ import App from '../App';
 import { computeParetoPoints } from '../utils/pareto';
 import { buildZipBlob } from '../utils/zipBuilder';
 import { buildQueryString, readInitialQueryState } from '../utils/urlSync';
+import {
+  SCORING_PRESETS,
+  decodeCustomRule,
+  encodeCustomRule,
+  evaluateCustomArena,
+} from '../utils/customScoring';
 import rawLeaderboard from '../data/leaderboard.json';
 import type { LeaderboardPayload, ModelLeaderboardRow } from '../types/leaderboard';
 
@@ -26,6 +32,9 @@ describe('BenchCraft Frontend Core Modules', () => {
   it('switches across all 5 main tabs without errors', () => {
     window.history.replaceState(null, '', '/');
     render(<App />);
+
+    fireEvent.click(screen.getByText('自定义竞技场'));
+    expect(screen.getByText(/自定义评分逻辑与专属竞技场工坊/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('正面 PK & 产物馆'));
     expect(screen.getByText('Head-to-Head PK')).toBeInTheDocument();
@@ -107,5 +116,23 @@ describe('BenchCraft Frontend Core Modules', () => {
     expect(parsed.q).toBe('gemini');
     expect(parsed.hideProvisional).toBe(true);
     expect(parsed.theme).toBe('dark');
+  });
+
+  it('re-ranks models live across custom scoring presets and roundtrips encoded rule URL', () => {
+    for (const preset of SCORING_PRESETS) {
+      const res = evaluateCustomArena(data, '1-shot', preset.config);
+      expect(res.rows.length).toBeGreaterThanOrEqual(1);
+      expect(res.activeTasks.length).toBeGreaterThanOrEqual(1);
+      for (const r of res.rows) {
+        expect(Number.isFinite(r.score)).toBe(true);
+        expect(r.strictPass1Pct).toBeGreaterThanOrEqual(0);
+        expect(r.strictPass1Pct).toBeLessThanOrEqual(100);
+      }
+      const enc = encodeCustomRule(preset.config);
+      const dec = decodeCustomRule(enc);
+      expect(dec).not.toBeNull();
+      expect(dec?.method).toBe(preset.config.method);
+      expect(dec?.maxTaskMeanPassPct).toBe(preset.config.maxTaskMeanPassPct);
+    }
   });
 });

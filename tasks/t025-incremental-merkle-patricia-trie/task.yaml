@@ -1,0 +1,31 @@
+id: t025-incremental-merkle-patricia-trie
+title: "零依赖规范十六进制 Merkle Patricia Trie 与增删坍缩证明引擎"
+author: "yangdw2024"
+created_at: "2026-12-01"
+category: "core-algorithm"
+language: "python"
+tier: "verified"
+artifact_type: "code"
+artifact_entrypoint: "mpt_trie.py"
+
+auto_test:
+  command: "pytest tests/"
+  timeout_seconds: 25
+  weight: 0.70
+  runtime: "python3.11"
+
+rubric:
+  weight: 0.30
+  criteria:
+    - id: nibble_prefix_compression
+      label: "半字节前缀压缩与规范节点编码"
+      description: "准确实现 bytes 到十六进制 nibble 展开、Extension/Branch/Leaf 路径压缩与确定性规范 JSON + SHA-256 哈希，确保任意插入顺序产生完全一致的 root_hash"
+    - id: delete_collapse_canonicality
+      label: "删除后节点坍缩与历史无关规范性"
+      description: "删除键时严格维护规范不变量：Branch 剩余单子节点坍缩为 Leaf/Extension 并与父 Extension 合并，确保删后 root_hash 与从零构造等价集合完全一致"
+    - id: merkle_proof_verification
+      label: "存在性与不存在性 Merkle 证明验证"
+      description: "prove/verify_proof 完整支持存在性证明与四类不存在性证明（空树、Branch 空槽/空值、Leaf 路径失配、Extension 前缀失配），并严格拒绝篡改、截断与多余节点"
+    - id: fuzz_and_clarity
+      label: "增量哈希性能、随机差分稳健性与代码清晰度"
+      description: "采用按路径增量哈希缓存而非全树重算，高强度随机增删差分压测 100% 通过，结构清晰且零第三方依赖"
