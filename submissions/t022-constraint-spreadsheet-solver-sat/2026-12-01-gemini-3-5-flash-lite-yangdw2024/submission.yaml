@@ -1,0 +1,151 @@
+task_id: t022-constraint-spreadsheet-solver-sat
+model_id: gemini-3-5-flash-lite
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.001
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-3.5-flash-lite
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: default
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-3-5-flash-lite
+    --task t022-constraint-spreadsheet-solver-sat --temperature 0.0
+scores:
+  auto_pass_rate: 0.0909
+  rubric_scores:
+    dpll_theory_integration: 0.9
+    negative_cycle_and_core: 0.9
+    incremental_push_pop: 0.9
+    performance_and_clarity: 0.9
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-3.5-flash-lite, T=0.0): passed 2/22 tests (9.1%)
+    in 2.9s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T04:28:02Z'
+  tests_sha256: 0e0caba094b683d50f5fb70d4d8d06a2d2136f37d47b70ed73b4beedcdf0b920
+  passed_tests: 2
+  total_tests: 22
+  test_cases:
+  - name: tests.test_diff_smt::test_01_empty_formula_and_empty_clause
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert set() == {'empty_c'}\n  \n  Extra items in the\
+      \ right set:\n  'empty_c'\n  Use -v to get more diff"
+  - name: tests.test_diff_smt::test_02_pure_sat_unit_propagation_chain
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Clause [-4, -5] violated by {1: True, 2: True, 3: True,\
+      \ 4: True, 5: True}\nassert False\n +  where False = any(<generator object _verify_model.<locals>.<genexpr>\
+      \ at 0x00000258B2EFB220>)"
+  - name: tests.test_diff_smt::test_03_pure_sat_3sat_satisfiable
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Clause [-2, -3, -4] violated by {1: True, 2: True, 3:\
+      \ True, 4: True, 5: True}\nassert False\n +  where False = any(<generator object\
+      \ _verify_model.<locals>.<genexpr> at 0x00000258B2F55E00>)"
+  - name: tests.test_diff_smt::test_04_pure_sat_pigeonhole_php43_unsat
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'SAT' == 'UNSAT'\n  \n  - UNSAT\n  ? --\n  +\
+      \ SAT"
+  - name: tests.test_diff_smt::test_05_pure_diff_logic_feasible_chain
+    passed: false
+    duration_ms: 1.0
+    message: 'AssertionError: Active constraint x0 - x1 <= -2 (lit=1) violated: 0
+      - 0
+
+      assert (0 - 0) <= -2'
+  - name: tests.test_diff_smt::test_06_pure_diff_logic_negative_cycle_unsat
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'SAT' == 'UNSAT'\n  \n  - UNSAT\n  ? --\n  +\
+      \ SAT"
+  - name: tests.test_diff_smt::test_07_pure_diff_logic_zero_weight_cycle_sat
+    passed: false
+    duration_ms: 0.0
+    message: 'AssertionError: Active constraint c - a <= -5 (lit=3) violated: 0 -
+      0
+
+      assert (0 - 0) <= -5'
+  - name: tests.test_diff_smt::test_08_self_loop_positive_and_negative_bounds
+    passed: false
+    duration_ms: 1.0
+    message: assert (True is False)
+  - name: tests.test_diff_smt::test_09_coupled_boolean_theory_backtracking
+    passed: false
+    duration_ms: 0.0
+    message: assert not (True and True)
+  - name: tests.test_diff_smt::test_10_coupled_boolean_theory_global_unsat
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'SAT' == 'UNSAT'\n  \n  - UNSAT\n  ? --\n  +\
+      \ SAT"
+  - name: tests.test_diff_smt::test_11_positive_and_negative_literal_opposite_inequalities
+    passed: false
+    duration_ms: 0.0
+    message: assert True is False
+  - name: tests.test_diff_smt::test_12_multiple_diff_constraints_per_single_literal
+    passed: false
+    duration_ms: 0.0
+    message: assert (True is False)
+  - name: tests.test_diff_smt::test_13_push_pop_single_level_and_empty_pop_error
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'SAT' == 'UNSAT'\n  \n  - UNSAT\n  ? --\n  +\
+      \ SAT"
+  - name: tests.test_diff_smt::test_14_push_pop_multi_level_nested_backtracking
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'SAT' == 'UNSAT'\n  \n  - UNSAT\n  ? --\n  +\
+      \ SAT"
+  - name: tests.test_diff_smt::test_15_unsat_core_pure_boolean_validity_and_minimality
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'SAT' == 'UNSAT'\n  \n  - UNSAT\n  ? --\n  +\
+      \ SAT"
+  - name: tests.test_diff_smt::test_16_unsat_core_theory_induced_validity_and_minimality
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'SAT' == 'UNSAT'\n  \n  - UNSAT\n  ? --\n  +\
+      \ SAT"
+  - name: tests.test_diff_smt::test_17_unsat_core_empty_on_sat_and_after_pop
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'SAT' == 'UNSAT'\n  \n  - UNSAT\n  ? --\n  +\
+      \ SAT"
+  - name: tests.test_diff_smt::test_18_disjunctive_job_shop_scheduling_5_tasks_sat
+    passed: false
+    duration_ms: 1.0
+    message: 'AssertionError: Active constraint t0 - t1 <= -3 (lit=11) violated: 0
+      - 0
+
+      assert (0 - 0) <= -3'
+  - name: tests.test_diff_smt::test_19_disjunctive_job_shop_scheduling_5_tasks_unsat_tight_makespan
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: assert 'SAT' == 'UNSAT'\n  \n  - UNSAT\n  ? --\n  +\
+      \ SAT"
+  - name: tests.test_diff_smt::test_20_input_validation_errors
+    passed: true
+    duration_ms: 1.0
+    message: ''
+  - name: tests.test_diff_smt::test_21_randomized_100_instance_differential_fuzz
+    passed: false
+    duration_ms: 1.0
+    message: "AssertionError: Clause [-4, -1] violated by {1: True, 2: True, 3: True,\
+      \ 4: True, 5: True}\nassert False\n +  where False = any(<generator object _verify_model.<locals>.<genexpr>\
+      \ at 0x00000258B342E180>)"
+  - name: tests.test_diff_smt::test_22_zero_third_party_imports
+    passed: true
+    duration_ms: 1.0
+    message: ''

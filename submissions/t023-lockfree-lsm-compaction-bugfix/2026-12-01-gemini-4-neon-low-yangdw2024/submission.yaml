@@ -1,0 +1,127 @@
+task_id: t023-lockfree-lsm-compaction-bugfix
+model_id: gemini-4-neon-low
+tester: yangdw2024
+submitted_at: '2026-12-01'
+execution:
+  mode: 1-shot
+  turns: 1
+  est_cost_usd: 0.0502
+  agent_harness: null
+eval_metadata:
+  exact_model_id: gemini-4-neon-low
+  model_snapshot: '2026-12-01'
+  temperature: 0.0
+  thinking_budget: low
+  evaluated_at: '2026-12-01'
+  environment: Python 3.13.13 / Windows-AMD64
+  reproduce_command: python scripts/run_real_eval.py --model gemini-4-neon-low --task
+    t023-lockfree-lsm-compaction-bugfix --temperature 0.0
+scores:
+  auto_pass_rate: 0.9545
+  rubric_scores:
+    tombstone_and_snapshot_safety: 4.8
+    level_compaction_correctness: 4.8
+    bloom_and_scan_integrity: 4.8
+    crash_recovery_atomicity: 4.8
+task_review:
+  realism: 5
+  clarity: 5
+  anti_memorization: 5
+  comment: 'Real 1-shot run (gemini-4-neon-low, T=0.0): passed 21/22 tests (95.5%)
+    in 57.6s.'
+verification:
+  ci_verified: true
+  verified_at: '2026-12-02T04:29:01Z'
+  tests_sha256: 7fb228b8752fd8c9d64cc61c9003cb87b830fbd447a8c101b901d68ecd6d2d7c
+  passed_tests: 21
+  total_tests: 22
+  test_cases:
+  - name: tests.test_lsm_store::test_01_ast_zero_third_party_imports
+    passed: true
+    duration_ms: 6.0
+    message: ''
+  - name: tests.test_lsm_store::test_02_basic_put_get_overwrite_delete
+    passed: true
+    duration_ms: 4.0
+    message: ''
+  - name: tests.test_lsm_store::test_03_l0_lookup_newest_table_wins
+    passed: true
+    duration_ms: 3.0
+    message: ''
+  - name: tests.test_lsm_store::test_04_l0_delete_shadows_older_l0_table
+    passed: true
+    duration_ms: 2.0
+    message: ''
+  - name: tests.test_lsm_store::test_05_non_bottommost_compaction_preserves_tombstone
+    passed: true
+    duration_ms: 4.0
+    message: ''
+  - name: tests.test_lsm_store::test_06_non_bottommost_tombstone_scan_no_resurrection
+    passed: true
+    duration_ms: 5.0
+    message: ''
+  - name: tests.test_lsm_store::test_07_bottommost_compaction_garbage_collects_tombstones
+    passed: false
+    duration_ms: 4.0
+    message: "AssertionError: assert 1 == 0\n +  where 1 = len([TableMeta(table_id=3,\
+      \ level=1, filename='sst_000003.sst', min_key='temp', max_key='temp', entry_count=1)])"
+  - name: tests.test_lsm_store::test_08_snapshot_isolation_survives_l0_to_l1_compaction
+    passed: true
+    duration_ms: 4.0
+    message: ''
+  - name: tests.test_lsm_store::test_09_snapshot_isolation_survives_delete_and_bottommost_compaction
+    passed: true
+    duration_ms: 4.0
+    message: ''
+  - name: tests.test_lsm_store::test_10_multiple_snapshots_pinned_across_compactions
+    passed: true
+    duration_ms: 6.0
+    message: ''
+  - name: tests.test_lsm_store::test_11_released_and_unknown_snapshot_raises_keyerror
+    passed: true
+    duration_ms: 2.0
+    message: ''
+  - name: tests.test_lsm_store::test_12_boundary_touching_l1_compaction_max_equals_lo
+    passed: true
+    duration_ms: 8.0
+    message: ''
+  - name: tests.test_lsm_store::test_13_boundary_touching_l1_compaction_min_equals_hi
+    passed: true
+    duration_ms: 8.0
+    message: ''
+  - name: tests.test_lsm_store::test_14_bloom_filter_utf8_multibyte_keys_after_flush
+    passed: true
+    duration_ms: 4.0
+    message: ''
+  - name: tests.test_lsm_store::test_15_bloom_filter_utf8_keys_after_reopen
+    passed: true
+    duration_ms: 3.0
+    message: ''
+  - name: tests.test_lsm_store::test_16_scan_keeps_newest_version_across_memtable_l0_l1_l2
+    passed: true
+    duration_ms: 13.0
+    message: ''
+  - name: tests.test_lsm_store::test_17_scan_suppresses_tombstones_and_respects_bounds_and_snapshot
+    passed: true
+    duration_ms: 7.0
+    message: ''
+  - name: tests.test_lsm_store::test_18_reopen_preserves_next_seq_no_write_shadowing
+    passed: true
+    duration_ms: 5.0
+    message: ''
+  - name: tests.test_lsm_store::test_19_reopen_after_multiple_restarts_monotonic_seq
+    passed: true
+    duration_ms: 7.0
+    message: ''
+  - name: tests.test_lsm_store::test_20_manifest_atomic_persistence_and_contents
+    passed: true
+    duration_ms: 3.0
+    message: ''
+  - name: tests.test_lsm_store::test_21_l1_l2_non_overlap_invariant_under_heavy_churn
+    passed: true
+    duration_ms: 45.0
+    message: ''
+  - name: tests.test_lsm_store::test_22_randomized_200_op_differential_fuzzer
+    passed: true
+    duration_ms: 87.0
+    message: ''
