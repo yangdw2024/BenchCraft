@@ -4,6 +4,8 @@
 
 **Live Leaderboard:** https://yangdw2024.github.io/BenchCraft/
 
+![BenchCraft Automated Verification Harness Demo](docs/media/demo.gif)
+
 **BenchCraft** 是一个**全链路零服务器费用（\$0/月）**、**Git-as-a-Database**、完全自动化的双边 AI 模型实战评测平台。通过 GitHub Repo + GitHub Actions 断网容器沙箱（`--network=none`）+ GitHub Pages，实现**「模型天梯榜 × 跨领域高区分度题库 × 贡献者荣誉榜 × 产物实景对比（Artifact Arena）」**的闭环治理。
 
 ---
