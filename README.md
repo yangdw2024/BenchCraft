@@ -1,5 +1,7 @@
 # BenchCraft — Zero-Cost, GitHub-Native Dual AI Benchmark
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24932678.svg)](https://doi.org/10.5281/zenodo.24932678)
+
 **Live Leaderboard:** https://yangdw2024.github.io/BenchCraft/
 
 **BenchCraft** 是一个**全链路零服务器费用（\$0/月）**、**Git-as-a-Database**、完全自动化的双边 AI 模型实战评测平台。通过 GitHub Repo + GitHub Actions 断网容器沙箱（`--network=none`）+ GitHub Pages，实现**「模型天梯榜 × 跨领域高区分度题库 × 贡献者荣誉榜 × 产物实景对比（Artifact Arena）」**的闭环治理。
