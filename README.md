@@ -1,6 +1,7 @@
 # BenchCraft — Zero-Cost, GitHub-Native Dual AI Benchmark
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24932678.svg)](https://doi.org/10.5281/zenodo.24932678)
+[![Release](https://img.shields.io/github/v/release/yangdw2024/BenchCraft?style=flat-square&color=2563eb&label=Release)](https://github.com/yangdw2024/BenchCraft/releases) [![CI](https://img.shields.io/github/actions/workflow/status/yangdw2024/BenchCraft/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/yangdw2024/BenchCraft/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/yangdw2024/BenchCraft?style=flat-square)](LICENSE) [![Platform](https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-475569?style=flat-square)](https://yangdw2024.github.io/BenchCraft/)
 
 **Live Leaderboard:** https://yangdw2024.github.io/BenchCraft/
 
@@ -77,3 +78,10 @@ BenchCraft/
 ## License
 
 [MIT](./LICENSE)
+
+---
+
+## Governance & Resources
+
+- **Interactive Website**: [https://yangdw2024.github.io/BenchCraft/](https://yangdw2024.github.io/BenchCraft/)
+- **Trust & Policies**: [Security Policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
